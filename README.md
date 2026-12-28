@@ -33,6 +33,7 @@ Dùng `npm run watch` khi chỉnh giao diện để Tailwind tự cập nhật `
 | --- | --- |
 | `#/components` | Lọc theo danh mục, tag, từ khóa và thứ tự. Ctrl/Cmd + K mở tìm kiếm toàn thư viện. |
 | `#/component/glass-dashboard` | Thử đổi tuần, kích thước, nền preview. Copy Code lấy tài liệu HTML hoàn chỉnh. Copy All kèm thông tin và hướng dẫn. |
+| `#/icons` | Rê chuột hoặc nhấn để xem hoạt ảnh, chọn kiểu hoạt ảnh. Copy động lấy SVG kèm CSS chuyển động. |
 | `#/studio` | Bắt đầu từ mẫu có sẵn, chèn icon và theme, xem ở ba kích thước, theo dõi Console, tự giữ nội dung chưa lưu, lưu nháp hoặc xuất bản trên thiết bị, nhập và xuất JSON, tải HTML. |
 | `#/inspector` | Chọn component, chỉnh phần tử gốc đầu tiên và sao chép CSS hoặc HTML. |
 | `#/ai` | Thử “Create a purple pricing card”. Demo chọn mẫu theo từ khóa và thay màu. |
