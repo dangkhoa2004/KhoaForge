@@ -332,7 +332,7 @@
         width: 62px;
         flex: none;
       }
-      #lamp:not(:has(#pull[aria-label])) {
+      #lamp:not([data-ready]) {
         visibility: hidden;
       }
       #pull {
@@ -873,6 +873,16 @@
           ><a href="#/settings">Hồ sơ &amp; cài đặt</a><a href="#/help">Trợ giúp</a>
         </nav>
       </div>
+      <address class="wrap border-t border-line py-5 not-italic">
+        <p>
+          <b>Đơn vị chủ quản và người chịu trách nhiệm:</b> Cao Đăng Khoa (Chủ sở hữu website).
+        </p>
+        <p>
+          <b>Mã số thuế / Số CCCD:</b> 070204000188, cấp ngày 31/08/2021 tại Cục Cảnh sát QLHC về TTXH
+          (CCS).
+        </p>
+        <p><b>Địa chỉ:</b> Hải An, Hải Phòng</p>
+      </address>
       <div class="wrap border-t border-line py-5">© <span id="copyright-year">2026</span> KhoaForge</div>
     </footer>
     <canvas id="matrix" aria-hidden="true"></canvas>
@@ -3588,6 +3598,166 @@
       "line": "#dfcfba",
       "tone": "#a24a16"
     }
+  },
+  {
+    "id": "rose",
+    "name": "Rose Noir",
+    "description": "Hồng đào nổi trên nền rượu trầm.",
+    "light": false,
+    "colors": {
+      "bg": "#170b10",
+      "stage": "#311c25",
+      "raise": "#22121a",
+      "hover": "#44293a",
+      "ink": "#fff1f5",
+      "ink2": "#d6b0bf",
+      "line": "#4a2a37",
+      "tone": "#ff8fb1"
+    }
+  },
+  {
+    "id": "ember",
+    "name": "Ember",
+    "description": "Than hồng và cam cháy.",
+    "light": false,
+    "colors": {
+      "bg": "#140c08",
+      "stage": "#2e1e15",
+      "raise": "#20140d",
+      "hover": "#41291c",
+      "ink": "#fff3eb",
+      "ink2": "#d4b5a2",
+      "line": "#452e21",
+      "tone": "#ff9a5c"
+    }
+  },
+  {
+    "id": "coffee",
+    "name": "Coffee House",
+    "description": "Nâu rang đậm với sắc caramel.",
+    "light": false,
+    "colors": {
+      "bg": "#15110d",
+      "stage": "#2d251e",
+      "raise": "#1f1914",
+      "hover": "#3d3329",
+      "ink": "#f8efe4",
+      "ink2": "#c9b8a5",
+      "line": "#41362c",
+      "tone": "#e0b074"
+    }
+  },
+  {
+    "id": "graphite",
+    "name": "Graphite",
+    "description": "Xám than lạnh, nhấn xanh thép.",
+    "light": false,
+    "colors": {
+      "bg": "#0e1114",
+      "stage": "#20262c",
+      "raise": "#161b20",
+      "hover": "#2d353d",
+      "ink": "#eef2f6",
+      "ink2": "#a9b4bf",
+      "line": "#303940",
+      "tone": "#8fc1e8"
+    }
+  },
+  {
+    "id": "neon",
+    "name": "Neon Night",
+    "description": "Đen tím với xanh chanh điện tử.",
+    "light": false,
+    "colors": {
+      "bg": "#0b0714",
+      "stage": "#1f1735",
+      "raise": "#140e24",
+      "hover": "#2e224c",
+      "ink": "#f5f2ff",
+      "ink2": "#b6acd4",
+      "line": "#33284f",
+      "tone": "#b8f34a"
+    }
+  },
+  {
+    "id": "aurora",
+    "name": "Aurora",
+    "description": "Xanh khuya và ngọc cực quang.",
+    "light": false,
+    "colors": {
+      "bg": "#07141a",
+      "stage": "#142c35",
+      "raise": "#0d1f27",
+      "hover": "#1e3e49",
+      "ink": "#ecfdfa",
+      "ink2": "#a3c6c8",
+      "line": "#21414b",
+      "tone": "#5eead4"
+    }
+  },
+  {
+    "id": "sakura",
+    "name": "Sakura",
+    "description": "Trắng hồng dịu và sắc hoa anh đào.",
+    "light": true,
+    "colors": {
+      "bg": "#fff7f9",
+      "stage": "#f8e5ea",
+      "raise": "#ffffff",
+      "hover": "#f2d6de",
+      "ink": "#35202a",
+      "ink2": "#7a4f60",
+      "line": "#ecd0d9",
+      "tone": "#b42660"
+    }
+  },
+  {
+    "id": "mint",
+    "name": "Fresh Mint",
+    "description": "Bạc hà sáng cho giao diện tươi mát.",
+    "light": true,
+    "colors": {
+      "bg": "#f3fbf7",
+      "stage": "#deefe6",
+      "raise": "#ffffff",
+      "hover": "#cde5d9",
+      "ink": "#14291f",
+      "ink2": "#456655",
+      "line": "#c6dfd2",
+      "tone": "#0c704b"
+    }
+  },
+  {
+    "id": "lavender",
+    "name": "Lavender",
+    "description": "Tím oải hương nhẹ và thoáng.",
+    "light": true,
+    "colors": {
+      "bg": "#f9f7ff",
+      "stage": "#ebe6f9",
+      "raise": "#ffffff",
+      "hover": "#ddd5f3",
+      "ink": "#241c3a",
+      "ink2": "#5f5480",
+      "line": "#d8d0ec",
+      "tone": "#6d3fd1"
+    }
+  },
+  {
+    "id": "sky",
+    "name": "Clear Sky",
+    "description": "Trời quang với xanh lam rõ nét.",
+    "light": true,
+    "colors": {
+      "bg": "#f5faff",
+      "stage": "#e0edf9",
+      "raise": "#ffffff",
+      "hover": "#cfe1f3",
+      "ink": "#13253a",
+      "ink2": "#48617c",
+      "line": "#c9dcee",
+      "tone": "#0b62ad"
+    }
   }
 ]
 </script>
@@ -3804,6 +3974,506 @@
     "name": "layers",
     "category": "Settings",
     "path": "m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"
+  },
+  {
+    "name": "left",
+    "category": "Navigation",
+    "path": "m15 6-6 6 6 6"
+  },
+  {
+    "name": "up",
+    "category": "Navigation",
+    "path": "m6 15 6-6 6 6"
+  },
+  {
+    "name": "arrowup",
+    "category": "Navigation",
+    "path": "M12 20V4m-7 7 7-7 7 7"
+  },
+  {
+    "name": "arrowdown",
+    "category": "Navigation",
+    "path": "M12 4v16m-7-7 7 7 7-7"
+  },
+  {
+    "name": "compass",
+    "category": "Navigation",
+    "path": "M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0zM16 8l-2.5 5.500L8 16l2.5-5.500z"
+  },
+  {
+    "name": "map",
+    "category": "Navigation",
+    "path": "M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15M15 6v15"
+  },
+  {
+    "name": "pin",
+    "category": "Navigation",
+    "path": "M12 22c5-6 8-9 8-13a8 8 0 0 0-16 0c0 4 3 7 8 13zM9 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0z"
+  },
+  {
+    "name": "route",
+    "category": "Navigation",
+    "path": "M2.5 19a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0zM16.5 5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0zM7.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7.5"
+  },
+  {
+    "name": "signpost",
+    "category": "Navigation",
+    "path": "M12 2v2m0 7v11m-4 0h8M4 4h13l3 3.5-3 3.500H4z"
+  },
+  {
+    "name": "globe",
+    "category": "Navigation",
+    "path": "M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0zM2 12h20M12 2c3 3 4 6 4 10s-1 7-4 10c-3-3-4-6-4-10s1-7 4-10z"
+  },
+  {
+    "name": "navigate",
+    "category": "Navigation",
+    "path": "M3 11 21 3l-8 18-2-8z"
+  },
+  {
+    "name": "expand",
+    "category": "Navigation",
+    "path": "M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"
+  },
+  {
+    "name": "collapse",
+    "category": "Navigation",
+    "path": "M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"
+  },
+  {
+    "name": "sidebar",
+    "category": "Navigation",
+    "path": "M3 4h18v16h-18zM9 4v16"
+  },
+  {
+    "name": "minus",
+    "category": "Actions",
+    "path": "M4 12h16"
+  },
+  {
+    "name": "filter",
+    "category": "Actions",
+    "path": "M3 4h18l-7 9v6l-4 2v-8z"
+  },
+  {
+    "name": "sort",
+    "category": "Actions",
+    "path": "M7 4v16m-4-4 4 4 4-4M17 20V4m-4 4 4-4 4 4"
+  },
+  {
+    "name": "link",
+    "category": "Actions",
+    "path": "M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"
+  },
+  {
+    "name": "save",
+    "category": "Actions",
+    "path": "M4 3h13l4 4v14H4zM8 3v5h7V3M8 21v-7h9v7"
+  },
+  {
+    "name": "undo",
+    "category": "Actions",
+    "path": "M9 4 4 9l5 5M4 9h10a6 6 0 0 1 0 12H9"
+  },
+  {
+    "name": "redo",
+    "category": "Actions",
+    "path": "m15 4 5 5-5 5M20 9H10a6 6 0 0 0 0 12h5"
+  },
+  {
+    "name": "refresh",
+    "category": "Actions",
+    "path": "M20 4v5h-5M4 20v-5h5M20 9A8.5 8.5 0 0 0 5 7M4 15a8.5 8.5 0 0 0 15 2"
+  },
+  {
+    "name": "scissors",
+    "category": "Actions",
+    "path": "M3 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0zM3 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0zM8.5 8 20 19M8.5 16 20 5"
+  },
+  {
+    "name": "print",
+    "category": "Actions",
+    "path": "M7 8V3h10v5M7 17H3V8h18v9h-4M7 14h10v7h-10z"
+  },
+  {
+    "name": "send",
+    "category": "Actions",
+    "path": "M22 2 11 13M22 2l-7 20-4-9-9-4z"
+  },
+  {
+    "name": "eye",
+    "category": "Actions",
+    "path": "M1 12c3-5 7-7 11-7s8 2 11 7c-3 5-7 7-11 7s-8-2-11-7zM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0z"
+  },
+  {
+    "name": "hide",
+    "category": "Actions",
+    "path": "M3 3l18 18M10 5.200A11 11 0 0 1 12 5c4 0 8 2 11 7a18 18 0 0 1-3 3.600M6.5 6.800A17 17 0 0 0 1 12c3 5 7 7 11 7a11 11 0 0 0 5-1.200M10 10a3 3 0 0 0 4 4"
+  },
+  {
+    "name": "lock",
+    "category": "Actions",
+    "path": "M4 10h16v11h-16zM8 10V7a4 4 0 0 1 8 0v3M12 14v3"
+  },
+  {
+    "name": "unlock",
+    "category": "Actions",
+    "path": "M4 10h16v11h-16zM8 10V7a4 4 0 0 1 7.5-2M12 14v3"
+  },
+  {
+    "name": "key",
+    "category": "Actions",
+    "path": "M3 16.5a4.5 4.5 0 1 0 9 0 4.5 4.5 0 1 0-9 0zM11 13 21 3M16 8l3 3"
+  },
+  {
+    "name": "login",
+    "category": "Actions",
+    "path": "M14 3h7v18h-7M3 12h12m-5-5 5 5-5 5"
+  },
+  {
+    "name": "logout",
+    "category": "Actions",
+    "path": "M10 3H3v18h7M9 12h12m-5-5 5 5-5 5"
+  },
+  {
+    "name": "archive",
+    "category": "Files",
+    "path": "M2 3h20v5h-20zM4 8v13h16V8M10 12h4"
+  },
+  {
+    "name": "clipboard",
+    "category": "Files",
+    "path": "M8 4H5v17h14V4h-3M8 2h8v4h-8z"
+  },
+  {
+    "name": "report",
+    "category": "Files",
+    "path": "M5 2h9l5 5v15H5zM14 2v5h5M8.5 12h7M8.5 16h7"
+  },
+  {
+    "name": "fileplus",
+    "category": "Files",
+    "path": "M5 2h9l5 5v15H5zM14 2v5h5M12 11v6M9 14h6"
+  },
+  {
+    "name": "folderplus",
+    "category": "Files",
+    "path": "M2 5h8l2 3h10v12H2zM12 11v6M9 14h6"
+  },
+  {
+    "name": "paperclip",
+    "category": "Files",
+    "path": "m21 11-9 9a6 6 0 0 1-8.5-8.500l9-9a4 4 0 0 1 5.7 5.700l-9 9a2 2 0 0 1-2.9-2.900L14.5 6"
+  },
+  {
+    "name": "book",
+    "category": "Files",
+    "path": "M12 6C9 4 6 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2zM12 6v15"
+  },
+  {
+    "name": "note",
+    "category": "Files",
+    "path": "M3 3h18v12l-6 6H3zM21 15h-6v6M7 8h10M7 12h6"
+  },
+  {
+    "name": "stop",
+    "category": "Media",
+    "path": "M5 5h14v14h-14z"
+  },
+  {
+    "name": "record",
+    "category": "Media",
+    "path": "M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0zM8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0z"
+  },
+  {
+    "name": "forward",
+    "category": "Media",
+    "path": "M3 5v14l9-7zM12 5v14l9-7z"
+  },
+  {
+    "name": "rewind",
+    "category": "Media",
+    "path": "M21 5v14l-9-7zM12 5v14l-9-7z"
+  },
+  {
+    "name": "volume",
+    "category": "Media",
+    "path": "M3 9h4l5-5v16l-5-5H3zM16 9a4 4 0 0 1 0 6M19 6a8.5 8.5 0 0 1 0 12"
+  },
+  {
+    "name": "mute",
+    "category": "Media",
+    "path": "M3 9h4l5-5v16l-5-5H3zM16 9l6 6M22 9l-6 6"
+  },
+  {
+    "name": "microphone",
+    "category": "Media",
+    "path": "M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1M12 19v3M8 22h8"
+  },
+  {
+    "name": "camera",
+    "category": "Media",
+    "path": "M2 7h5l2-3h6l2 3h5v13H2zM8 13a4 4 0 1 0 8 0 4 4 0 1 0-8 0z"
+  },
+  {
+    "name": "video",
+    "category": "Media",
+    "path": "M2 5h14v14h-14zM16 10l6-4v12l-6-4"
+  },
+  {
+    "name": "music",
+    "category": "Media",
+    "path": "M9 18V5l12-2v13M9 9l12-2M3 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0zM15 16a3 3 0 1 0 6 0 3 3 0 1 0-6 0z"
+  },
+  {
+    "name": "headphones",
+    "category": "Media",
+    "path": "M3 18v-6a9 9 0 0 1 18 0v6M3 14h4v7h-4zM17 14h4v7h-4z"
+  },
+  {
+    "name": "users",
+    "category": "Social",
+    "path": "M5 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0zM1 21a8 7 0 0 1 16 0M16 3.500a4 4 0 0 1 0 7M19 14.500a7 7 0 0 1 4 6.5"
+  },
+  {
+    "name": "userplus",
+    "category": "Social",
+    "path": "M5 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0zM1 21a8 7 0 0 1 16 0M20 7v6M17 10h6"
+  },
+  {
+    "name": "mail",
+    "category": "Social",
+    "path": "M2 4h20v16h-20zM2 6l10 8L22 6"
+  },
+  {
+    "name": "phone",
+    "category": "Social",
+    "path": "M8 3H3c0 10 8 18 18 18v-5l-5-2-2 3c-3-1-6-4-7-7l3-2z"
+  },
+  {
+    "name": "smile",
+    "category": "Social",
+    "path": "M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0zM8 14c1 2 2.5 3 4 3s3-1 4-3M8.5 9v.500M15.5 9v.5"
+  },
+  {
+    "name": "thumbsup",
+    "category": "Social",
+    "path": "M2 10h5v11H2zM7 11l4-9c2 0 3 1 3 3v4h7l-2 12H7"
+  },
+  {
+    "name": "megaphone",
+    "category": "Social",
+    "path": "M3 9h5l11-6v18L8 15H3zM8 15l2 7h3l-2-5.500M22 10v4"
+  },
+  {
+    "name": "hash",
+    "category": "Social",
+    "path": "M9 3 7 21M17 3l-2 18M4 8h17M3 16h17"
+  },
+  {
+    "name": "info",
+    "category": "Status",
+    "path": "M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0zM12 11v6M12 7v.5"
+  },
+  {
+    "name": "warning",
+    "category": "Status",
+    "path": "M12 3 1.5 21h21zM12 10v5M12 18v.5"
+  },
+  {
+    "name": "help",
+    "category": "Status",
+    "path": "M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0zM9 9.500a3 3 0 1 1 4.5 2.600c-1 .6-1.5 1.2-1.5 2.400M12 17.500v.5"
+  },
+  {
+    "name": "blocked",
+    "category": "Status",
+    "path": "M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0zM5 5l14 14"
+  },
+  {
+    "name": "battery",
+    "category": "Status",
+    "path": "M1 7h19v10h-19zM23 11v2M5 11v2M9 11v2M13 11v2"
+  },
+  {
+    "name": "wifi",
+    "category": "Status",
+    "path": "M1.5 9a15 15 0 0 1 21 0M5 13a10 10 0 0 1 14 0M8.5 16.500a5 5 0 0 1 7 0M12 20v.5"
+  },
+  {
+    "name": "signal",
+    "category": "Status",
+    "path": "M4 20v-3M9 20v-7M14 20V9M19 20V4"
+  },
+  {
+    "name": "loader",
+    "category": "Status",
+    "path": "M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.5 3.500M15.5 15.5 19 19M5 19l3.5-3.500M15.5 8.5 19 5"
+  },
+  {
+    "name": "shield",
+    "category": "Status",
+    "path": "M12 2l9 3v7c0 5-4 8-9 10-5-2-9-5-9-10V5zM8 12l3 3 5-6"
+  },
+  {
+    "name": "bolt",
+    "category": "Status",
+    "path": "M13 2 4 14h7l-1 8 9-12h-7z"
+  },
+  {
+    "name": "settings",
+    "category": "Settings",
+    "path": "M10.1 4.2L10.4 1.6L13.6 1.6L13.9 4.2L16.1 5.1L18.2 3.5L20.5 5.8L18.9 7.9L19.8 10.1L22.4 10.4L22.4 13.6L19.8 13.9L18.9 16.1L20.5 18.2L18.2 20.5L16.1 18.9L13.9 19.8L13.6 22.4L10.4 22.4L10.1 19.8L7.9 18.9L5.8 20.5L3.5 18.2L5.1 16.1L4.2 13.9L1.6 13.6L1.6 10.4L4.2 10.1L5.1 7.9L3.5 5.8L5.8 3.5L7.9 5.1zM8.8 12a3.2 3.2 0 1 0 6.4 0 3.2 3.2 0 1 0-6.4 0z"
+  },
+  {
+    "name": "power",
+    "category": "Settings",
+    "path": "M12 2v10M6 6a8.5 8.5 0 1 0 12 0"
+  },
+  {
+    "name": "toggle",
+    "category": "Settings",
+    "path": "M8 6h8a6 6 0 0 1 0 12H8A6 6 0 0 1 8 6zM13.5 12a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0z"
+  },
+  {
+    "name": "palette",
+    "category": "Settings",
+    "path": "M12 2a10 10 0 0 0 0 20c2 0 2.5-1.5 1.8-3-.8-2 .2-3.5 2.2-3.500h3c2 0 3-1.5 3-3.500a10 10 0 0 0-10-10zM7 12v.500M9 7.500V8M14.5 7v.5"
+  },
+  {
+    "name": "brush",
+    "category": "Settings",
+    "path": "M21 3c-6 2-10 6-12 10l2.5 2.500C15.5 13 19 9 21 3zM9 13c-4 0-3 5-7 6 4 3 9 2 9.5-3.5"
+  },
+  {
+    "name": "gauge",
+    "category": "Settings",
+    "path": "M4.5 19a10 10 0 1 1 15 0zM12 14l4-5"
+  },
+  {
+    "name": "wrench",
+    "category": "Settings",
+    "path": "M21 6l-4 4-3-3 4-4a6 6 0 0 0-8 7.500L3 17.5 6.5 21l7-7A6 6 0 0 0 21 6z"
+  },
+  {
+    "name": "cart",
+    "category": "Commerce",
+    "path": "M1 3h4l3 12h11l3-8H6M7.5 19.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0zM16.5 19.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0z"
+  },
+  {
+    "name": "bag",
+    "category": "Commerce",
+    "path": "M4 8h16l1 14H3zM8 11V6a4 4 0 0 1 8 0v5"
+  },
+  {
+    "name": "card",
+    "category": "Commerce",
+    "path": "M2 4h20v16h-20zM2 9h20M6 15h4"
+  },
+  {
+    "name": "tag",
+    "category": "Commerce",
+    "path": "M2 3h10l10 10-9 9L2 12zM7 8v.5"
+  },
+  {
+    "name": "gift",
+    "category": "Commerce",
+    "path": "M2 7h20v5h-20zM4 12v10h16V12M12 7v15M12 7C6 7 6 2 9 2s3 5 3 5 0-5 3-5 3 5-3 5"
+  },
+  {
+    "name": "receipt",
+    "category": "Commerce",
+    "path": "M4 2l3 2 2.5-2L12 4l2.5-2L17 4l3-2v20l-3-2-2.5 2L12 20l-2.5 2L7 20l-3 2zM8 9h8M8 14h8"
+  },
+  {
+    "name": "truck",
+    "category": "Commerce",
+    "path": "M1 5h13v12H1zM14 9h5l4 4v4h-9M4 18.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0zM16 18.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0z"
+  },
+  {
+    "name": "wallet",
+    "category": "Commerce",
+    "path": "M19 7V3H4a2 2 0 0 0 0 4h17v14H4a2 2 0 0 1-2-2V5M17 14v.5"
+  },
+  {
+    "name": "coin",
+    "category": "Commerce",
+    "path": "M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0zM15 9c0-1.5-1.3-2-3-2s-3 .8-3 2.400c0 3.6 6 1.6 6 5.2 0 1.6-1.3 2.4-3 2.400s-3-.8-3-2.300M12 5v14"
+  },
+  {
+    "name": "chart",
+    "category": "Commerce",
+    "path": "M3 3v18h18M8 17v-5M13 17V7M18 17v-8"
+  },
+  {
+    "name": "trend",
+    "category": "Commerce",
+    "path": "M2 18l7-7 4 4 9-10M16 5h6v6"
+  },
+  {
+    "name": "pie",
+    "category": "Commerce",
+    "path": "M11 3a9 9 0 1 0 10 10H11zM15 2v7h7a8 8 0 0 0-7-7z"
+  },
+  {
+    "name": "terminal",
+    "category": "Development",
+    "path": "M2 3h20v18h-20zM6 8l4 4-4 4M13 16h5"
+  },
+  {
+    "name": "database",
+    "category": "Development",
+    "path": "M4 5c0-4 16-4 16 0s-16 4-16 0zM4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"
+  },
+  {
+    "name": "server",
+    "category": "Development",
+    "path": "M3 3h18v7h-18zM3 14h18v7h-18zM7 6.500v.500M7 17.500v.500M11 6.500h6M11 17.500h6"
+  },
+  {
+    "name": "branch",
+    "category": "Development",
+    "path": "M3.5 5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0zM3.5 19a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0zM15.5 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0zM6 7.500v9M18 9.500c0 5-6 3.5-11 7.5"
+  },
+  {
+    "name": "bug",
+    "category": "Development",
+    "path": "M7 10a5 5 0 0 1 10 0v5a5 5 0 0 1-10 0zM12 10v10M9 6 6 3M15 6l3-3M7 12H2M17 12h5M7.5 16 3 19M16.5 16l4.5 3M7.5 9h9"
+  },
+  {
+    "name": "cpu",
+    "category": "Development",
+    "path": "M5 5h14v14h-14zM9 9h6v6h-6zM9 5V1M15 5V1M9 23v-4M15 23v-4M5 9H1M5 15H1M23 9h-4M23 15h-4"
+  },
+  {
+    "name": "package",
+    "category": "Development",
+    "path": "M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.500l9 5"
+  },
+  {
+    "name": "braces",
+    "category": "Development",
+    "path": "M9 3C5 3 7 10 3 12c4 2 2 9 6 9M15 3c4 0 2 7 6 9-4 2-2 9-6 9"
+  },
+  {
+    "name": "cloud",
+    "category": "Weather",
+    "path": "M7 19a5 5 0 0 1-.5-10A6.5 6.5 0 0 1 19 10.5 4.3 4.3 0 0 1 18 19z"
+  },
+  {
+    "name": "rain",
+    "category": "Weather",
+    "path": "M7 15a5 5 0 0 1-.5-10A6.5 6.5 0 0 1 19 6.5 4.3 4.3 0 0 1 18 15zM8 18l-1 4M13 18l-1 4M18 18l-1 4"
+  },
+  {
+    "name": "drop",
+    "category": "Weather",
+    "path": "M12 2c5 6 7 9 7 13a7 7 0 0 1-14 0c0-4 2-7 7-13z"
+  },
+  {
+    "name": "leaf",
+    "category": "Weather",
+    "path": "M21 3C9 3 4 8 4 14c0 3 2 5 5 5C16 19 21 14 21 3zM3 22c2-6 6-9 11-12"
   }
 ]
 </script>
@@ -4192,6 +4862,7 @@ async function init() {
   for (const key of ['components', 'templates', 'themes', 'icons', 'categories']) {
     db[key] = JSON.parse($('#' + key + '-data').textContent)
   }
+  db.paths = new Map(db.icons.map((i) => [i.name, i.path]))
   db.base = $('#preview-base').textContent
   db.utilities = $('#preview-utilities').textContent
   // Reuse compiled utilities when the browser permits access to the stylesheet.
@@ -4302,11 +4973,14 @@ ${js}
   return { HTML: v.html, CSS: css, JavaScript: v.javascript, 'Full Code': full }
 }
 // Restrict embedded previews only. Exported documents are independent files.
-function mount(frame, v, theme) {
+function mount(frame, v, theme, extra = '') {
   const policy = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'">`
   const selection =
     '<style>body{-webkit-user-select:none;user-select:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}</style>'
-  const source = bundle(v, theme)['Full Code'].replace('<head>', '<head>' + policy + selection)
+  const source = bundle(v, theme)['Full Code'].replace(
+    '<head>',
+    () => '<head>' + policy + selection + extra,
+  )
   // Recreate the browsing context on refresh so Back skips preview changes.
   if (frame.hasAttribute('srcdoc')) {
     const parent = frame.parentNode,
@@ -4352,6 +5026,7 @@ const lamp = $('#lamp'),
 function lampState() {
   const on = root.dataset.theme !== 'dark'
   lamp.classList.toggle('on', on)
+  lamp.dataset.ready = ''
   pull.setAttribute(
     'aria-label',
     on ? 'Kéo dây tắt đèn, chuyển sang giao diện tối' : 'Kéo dây bật đèn, chuyển sang giao diện sáng',
@@ -4367,15 +5042,20 @@ const L = {
   run: false,
   last: 0,
 }
-const wide = () => innerWidth >= 1024 && !!$('.hero'),
+// The scroll and resize listeners keep these. Reading scrollY or innerWidth in the
+// animation loop would force a synchronous layout on every frame.
+let sy = scrollY,
+  vw = innerWidth,
+  hero = false
+const wide = () => vw >= 1024 && hero,
   goalT = () =>
     performance.now() < L.peek || L.drag
-      ? wide() && scrollY < 160
+      ? wide() && sy < 160
         ? 1
-        : innerWidth < 768
+        : vw < 768
           ? 0.2
           : 0.5
-      : wide() && scrollY < 160
+      : wide() && sy < 160
         ? 1
         : 0
 const dims = () => ({ len: 16 + 104 * L.t, s: 1 + 0.9 * L.t, c: 62 + 24 * L.t })
@@ -4445,17 +5125,17 @@ function lampDraw() {
     X = 60,
     d = Math.hypot(p.x - q.x, p.y - q.y),
     sag = Math.max(0, c - d) * 0.6
-  $('#cord').setAttribute('d', `M${X} -40L${X} 0L${X + b.x} ${b.y}`)
-  $('#bulb').setAttribute(
+  cord.setAttribute('d', `M${X} -40L${X} 0L${X + b.x} ${b.y}`)
+  bulb.setAttribute(
     'transform',
     `translate(${X + b.x} ${b.y}) rotate(${-Math.atan2(b.x, b.y) * 57.3}) scale(${s})`,
   )
-  $('#chain').setAttribute(
+  chain.setAttribute(
     'd',
     `M${X + q.x} ${q.y}Q${X + (q.x + p.x) / 2} ${(q.y + p.y) / 2 + sag} ${X + p.x} ${p.y}`,
   )
-  $('#knob').setAttribute('cx', X + p.x)
-  $('#knob').setAttribute('cy', p.y)
+  knob.setAttribute('cx', X + p.x)
+  knob.setAttribute('cy', p.y)
   const top = Math.min(b.y, p.y) - 4
   const center = L.t < 0.1 ? 0 : (b.x + p.x) / 2
   pull.style.transform = `translate(${X + center - 24}px,${top}px)`
@@ -4495,6 +5175,9 @@ function wake() {
   })
 }
 function placeLamp() {
+  vw = innerWidth
+  sy = scrollY
+  hero = !!$('.hero')
   if (!lamp.style.translate) lampRest()
   const r = $('#lampSlot').getBoundingClientRect()
   L.ax = r.left + r.width / 2
@@ -4585,12 +5268,17 @@ pull.onclick = (e) => {
   wake()
   setTimeout(flip, still.matches ? 0 : 170)
 }
-let sy = scrollY
+const cord = $('#cord'),
+  bulb = $('#bulb'),
+  chain = $('#chain'),
+  knob = $('#knob')
 addEventListener(
   'scroll',
   () => {
-    const d = scrollY - sy
-    sy = scrollY
+    const top = scrollY,
+      d = top - sy
+    sy = top
+    if (!d) return
     const m = 30 + 90 * L.t
     L.b.vx = Math.max(-m, Math.min(m, L.b.vx + d * 0.5))
     wake()
@@ -4810,10 +5498,10 @@ const reveal = new IntersectionObserver(
       else
         t.animate(
           [
-            { opacity: 0, transform: 'translateY(56px) scale(.95)' },
+            { opacity: 0, transform: 'translateY(28px)' },
             { opacity: 1, transform: 'none' },
           ],
-          { duration: 900, delay: Math.min(6, order++) * 70, easing: EASE, fill: 'backwards' },
+          { duration: 550, delay: Math.min(4, order++) * 50, easing: EASE, fill: 'backwards' },
         )
     }
   },
@@ -4843,9 +5531,7 @@ function observeEntries(elements) {
 }
 
 function enterPage() {
-  stopScroll()
   moveActive()
-  if (!lamp.style.translate) lampRest()
   placeLamp()
   reveal.disconnect()
   slideObserver?.disconnect()
@@ -4917,7 +5603,6 @@ function setupMotion(change) {
     refresh()
     mxSize()
   })
-  setupScroll()
   setupNavigation()
   addEventListener('filterchange', () => observeEntries($$('#results .tile')))
   document.addEventListener('pointerover', (e) => {
@@ -4952,62 +5637,6 @@ function setupMotion(change) {
     attributeFilter: ['data-theme', 'class'],
   })
   media.addEventListener('change', sync)
-}
-
-// Follow wheel input at the reference's 0.09 interpolation per 60 Hz frame.
-// Touch scrolling and nested scroll areas keep their native behavior.
-let frameId = 0,
-  targetY = 0,
-  positionY = 0,
-  lastFrame = 0
-function stopScroll() {
-  cancelAnimationFrame(frameId)
-  frameId = 0
-}
-function glideScroll(now) {
-  if (still.matches || $('dialog[open]')) return stopScroll()
-  const dt = Math.min(64, Math.max(1, now - lastFrame))
-  lastFrame = now
-  positionY += (targetY - positionY) * (1 - Math.pow(0.91, (dt * 60) / 1000))
-  const done = Math.abs(targetY - positionY) < 0.5
-  scrollTo({ top: done ? targetY : positionY, behavior: 'instant' })
-  frameId = done ? 0 : requestAnimationFrame(glideScroll)
-}
-function setupScroll() {
-  addEventListener(
-    'wheel',
-    (e) => {
-      if (
-        still.matches ||
-        !e.cancelable ||
-        e.defaultPrevented ||
-        e.ctrlKey ||
-        e.shiftKey ||
-        !e.deltaY ||
-        Math.abs(e.deltaX) > Math.abs(e.deltaY) ||
-        $('dialog[open]')
-      )
-        return
-      if (e.target.closest('textarea,select,input,pre,[contenteditable],.pop')) return stopScroll()
-      for (let el = e.target; el && el !== document.body; el = el.parentElement) {
-        if (el.scrollHeight > el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY))
-          return stopScroll()
-      }
-      const max = document.documentElement.scrollHeight - innerHeight
-      if (max <= 0) return
-      e.preventDefault()
-      if (!frameId) {
-        targetY = positionY = scrollY
-        lastFrame = performance.now()
-        frameId = requestAnimationFrame(glideScroll)
-      }
-      const step = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1
-      targetY = Math.max(0, Math.min(max, targetY + step * e.deltaY))
-    },
-    { passive: false },
-  )
-  for (const event of ['pointerdown', 'keydown', 'touchstart', 'resize', 'blur', 'hashchange'])
-    addEventListener(event, stopScroll, { passive: true })
 }
 
 const navSize = new ResizeObserver(moveActive)
@@ -5069,7 +5698,7 @@ function setupNavigation() {
 // ===== Thư viện và trang chủ =====
 const main = $('main')
 const icon = (name, size = 19, color = 'currentColor', stroke = 1.7) =>
-  `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${esc(color)}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round"><path d="${esc(db.icons.find((i) => i.name === name)?.path)}"/></svg>`
+  `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${esc(color)}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round"><path d="${esc(db.paths.get(name))}"/></svg>`
 const btn = (id, label, symbol = '', cls = 'pill pill-soft') =>
   `<button type="button" data-do="${id}" class="${cls}">${symbol ? icon(symbol, 17) : ''}${label}</button>`
 const ib = (id, label, symbol) =>
@@ -5135,48 +5764,95 @@ const scale = new ResizeObserver((entries) => {
     })
   }
 })
+// Mounting an iframe is the most expensive step on a list page. Mount one per idle
+// period, nearest to the viewport first, and keep it: browsers throttle offscreen frames.
+const MAX_LIVE = 60
+const pending = new Set()
+let pumping = false
+const idle = window.requestIdleCallback
+  ? (task) => requestIdleCallback(task, { timeout: 250 })
+  : (task) => setTimeout(task, 32)
+const TALL = new Set([
+  'Pricing',
+  'Sign Up',
+  'CTA',
+  'Textarea',
+  'Tables',
+  'Dashboards',
+  'Sign In',
+  'Checkbox',
+  'Radio',
+  'Sidebar',
+  'Hero',
+])
+function distance(t) {
+  const { top, bottom } = t.getBoundingClientRect()
+  return Math.max(0, top - innerHeight, -bottom)
+}
+function enqueue(t) {
+  pending.add(t)
+  if (pumping) return
+  pumping = true
+  idle(pump)
+}
+function pump() {
+  let next,
+    gap = Infinity
+  for (const t of pending) {
+    if (!t.isConnected) {
+      pending.delete(t)
+      continue
+    }
+    const d = distance(t)
+    if (d < gap) {
+      gap = d
+      next = t
+    }
+  }
+  if (next) {
+    pending.delete(next)
+    mountStage(next)
+  }
+  pumping = pending.size > 0
+  if (pumping) idle(pump)
+}
+function mountStage(t) {
+  const v = all().find((v) => v.id === t.dataset.preview)
+  if (!v) return
+  if (t.firstChild) return mount(t.firstChild, v)
+  const live = [...main.querySelectorAll('.stage iframe')]
+  if (live.length >= MAX_LIVE) {
+    const far = live.map((f) => f.parentNode).reduce((a, b) => (distance(b) > distance(a) ? b : a))
+    scale.unobserve(far)
+    far.replaceChildren()
+  }
+  t.innerHTML = frame(v.name, 'mini')
+  const f = t.firstChild
+  f.tabIndex = -1
+  f.setAttribute('inert', '')
+  const tall = TALL.has(v.category) || v.id === 'product-card'
+  f.dataset.width = v.template ? 1060 : tall ? 510 : 400
+  f.dataset.height = v.template ? 700 : tall ? 380 : 275
+  scale.observe(t)
+  mount(f, v)
+}
 const lazy = new IntersectionObserver(
   (entries) => {
     for (const { target: t, isIntersecting } of entries) {
       if (!t.isConnected) continue
       if (t.dataset.preview) {
-        if (isIntersecting && !t.firstChild) {
-          const v = all().find((v) => v.id === t.dataset.preview)
-          t.innerHTML = frame(v.name, 'mini')
-          const f = t.firstChild
-          f.tabIndex = -1
-          f.setAttribute('inert', '')
-          const tall =
-            [
-              'Pricing',
-              'Sign Up',
-              'CTA',
-              'Textarea',
-              'Tables',
-              'Dashboards',
-              'Sign In',
-              'Checkbox',
-              'Radio',
-              'Sidebar',
-              'Hero',
-            ].includes(v.category) || v.id === 'product-card'
-          f.dataset.width = v.template ? 1060 : tall ? 510 : 400
-          f.dataset.height = v.template ? 700 : tall ? 380 : 275
-          scale.observe(t)
-          mount(f, v)
-        } else if (!isIntersecting) {
-          scale.unobserve(t)
-          t.replaceChildren()
-        }
+        if (!isIntersecting) pending.delete(t)
+        else if (!t.firstChild) enqueue(t)
       } else if (isIntersecting) {
         t.classList.add('step')
         lazy.unobserve(t)
       }
     }
   },
-  { rootMargin: '180px' },
+  { rootMargin: '900px' },
 )
 function watch() {
+  pending.clear()
   lazy.disconnect()
   scale.disconnect()
   main.querySelectorAll('[data-preview],.reveal').forEach((t) => lazy.observe(t))
@@ -5533,7 +6209,7 @@ const sample = () => ({
     responsive: 'Nhãn tự xuống dòng.',
   },
   html: '<button class="flex items-center gap-2">Hello</button>',
-  css: 'button { background: #b7a0ff; border-radius: 32px; }',
+  css: 'button { background: var(--accent); border-radius: 32px; }',
   javascript:
     "document.querySelector('button').addEventListener('click', event => {\n  event.currentTarget.textContent = 'Hello, KhoaForge!'\n})",
 })
@@ -5548,14 +6224,76 @@ function check(v) {
   if (JSON.stringify(v).length > 180000 || v.name.length > 90 || v.author.length > 80)
     throw Error('Mẫu quá lớn. Tối đa 180.000 ký tự, tên 90 và tác giả 80.')
 }
+// Map a site palette onto the variables declared in preview-base.
+const themeCSS = (t) => `/* Theme: ${t.name} */
+:root[data-theme] {
+  color-scheme: ${t.light ? 'light' : 'dark'};
+  --canvas: ${t.colors.bg};
+  --card: ${t.colors.raise};
+  --soft: ${t.colors.stage};
+  --text: ${t.colors.ink};
+  --muted: ${t.colors.ink2};
+  --accent: ${t.colors.tone};
+}
+button { color: var(--canvas); }
+/* End theme */
+`
+const THEME_BLOCK = /\/\* Theme: [^*]*\*\/[\s\S]*?\/\* End theme \*\/\n?/
+// Runs inside the sandbox before the user's code and reports logs and errors, at most 100 per run.
+const consoleBridge = `<script>{
+let left=100
+const send=(level,args)=>{if(left-->0)parent.postMessage({studioLog:{level,text:args.map(a=>{try{return typeof a==='string'?a:a instanceof Error?String(a):JSON.stringify(a)??String(a)}catch{return String(a)}}).join(' ').slice(0,500)}},'*')}
+for(const level of ['log','info','warn','error']){const native=console[level];console[level]=(...args)=>{send(level,args);native.apply(console,args)}}
+addEventListener('error',e=>send('error',[e.message]))
+addEventListener('unhandledrejection',e=>send('error',['Promise: '+(e.reason?.message??e.reason)]))
+}<\/script>`
+function pickIcon(insert) {
+  if (modal.open) return
+  modal.innerHTML = `<div class="flex items-center gap-3">${icon('search', 22)}<input type="search" class="grow min-w-0 py-3" placeholder="Tìm trong ${db.icons.length} icon…" aria-label="Tìm icon" autofocus>${ib('close', 'Đóng', 'close')}</div><div id="picker" class="mt-3"></div>`
+  const field = $('input', modal)
+  const draw = () => {
+    $('#picker').innerHTML =
+      db.icons
+        .filter((i) => norm(i.name + ' ' + i.category).includes(norm(field.value.trim())))
+        .map(
+          (i) =>
+            `<button type="button" class="ib" data-icon="${i.name}" aria-label="${i.name}" title="${i.name}">${icon(i.name, 22)}</button>`,
+        )
+        .join('') || '<p class="text-ink2">Không tìm thấy icon.</p>'
+  }
+  field.oninput = draw
+  modal.onclick = (e) => {
+    const name = e.target.closest('[data-icon]')?.dataset.icon
+    if (!name) return
+    modal.close()
+    insert(icon(name, 20))
+  }
+  draw()
+  modal.showModal()
+}
 function studio(params) {
+  const saved = read('studio', {})
   let current = state.items.find((v) => v.id === params.get('id')),
-    timer
+    timer,
+    dirty = false,
+    theme = '',
+    size = 'desktop'
   main.innerHTML =
     intro('Creator Studio', 'Lưu và xuất bản trên thiết bị này. Chỉ chạy mã bạn tin cậy.') +
     `<div class="toolbar mb-5"><div class="flex flex-wrap gap-2">
- ${btn('new', 'Tạo mới', 'plus') + btn('import', 'Import JSON', 'upload') + btn('export', 'Export JSON', 'download')}</div>
+ ${btn('new', 'Tạo mới', 'plus') + btn('import', 'Import JSON', 'upload') + btn('export', 'Export JSON', 'download') + btn('html', 'Tải HTML', 'code')}</div>
  <input hidden id="file" type="file" accept=".json,application/json"><span id="status" class="text-ink2"></span></div>
+ <div class="toolbar mb-5"><label class="field grow">Bắt đầu từ mẫu có sẵn<select id="starter"><option value="">Chọn component hoặc template…</option>${[
+   ['Components', components()],
+   ['Templates', db.templates],
+ ]
+   .map(
+     ([group, list]) =>
+       `<optgroup label="${group}">${list.map((v) => `<option value="${v.id}">${esc(v.name)} · ${esc(v.category)}</option>`).join('')}</optgroup>`,
+   )
+   .join('')}</select></label>
+ <label class="field grow">Theme cho preview<select id="paint"><option value="">Theo website</option>${db.themes.map((t) => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label>
+ <div class="flex flex-wrap gap-2 self-end">${btn('paint', 'Chèn theme vào CSS', 'palette')}${btn('symbol', 'Chèn icon', 'star')}</div></div>
  <div class="grid lg:grid-cols-2 gap-6 items-start">
  <form class="box grid sm:grid-cols-2 gap-4" id="creator">${Object.entries(fields)
    .map(
@@ -5563,18 +6301,76 @@ function studio(params) {
        `<label class="field ${code.includes(key) ? 'sm:col-span-2' : ''}">${label}${key === 'category' ? `<select name="category">${options(db.cats)}</select>` : i < 4 ? `<input name="${key}" ${key === 'tags' ? '' : 'required'}>` : `<textarea spellcheck="false" rows="${i > 8 ? 6 : 2}" name="${key}" ${['css', 'javascript'].includes(key) ? '' : 'required'} class="${code.includes(key) ? 'font-mono text-[13px]' : ''}"></textarea>`}</label>`,
    )
    .join('')}</form>
- <div class="lg:sticky lg:top-24 min-w-0"><div class="toolbar mb-4"><b>Live Preview</b>${btn('refresh', 'Chạy lại', 'reset', 'chip')}</div>
+ <div class="lg:sticky lg:top-24 min-w-0"><div class="toolbar mb-4"><b>Live Preview</b><div class="flex items-center">${['desktop', 'tablet', 'mobile'].map((s) => ib('size-' + s, s, s)).join('')}${ib('expand', 'Mở toàn màn hình', 'expand')}${btn('refresh', 'Chạy lại', 'reset', 'chip')}</div></div>
  ${frame('Studio')}
+ <details class="box !p-3 mt-4" id="logs"><summary class="flex items-center justify-between text-sm font-medium">Console <span id="log-count" class="text-ink2">0</span></summary><pre tabindex="0" class="mt-3" aria-label="Console"></pre></details>
  <div class="flex gap-3 flex-wrap mt-4">${btn('draft', 'Save Draft', 'file')}${btn('publish', 'Publish Locally', 'upload', 'pill pill-main')}</div>
+ <p class="text-sm text-ink2 mt-3">Ctrl/Cmd + S lưu mẫu. Nội dung đang sửa được tự động giữ lại trên thiết bị này.</p>
  </div></div>
  <h2 class="mt-10 mb-5 text-xl font-semibold">Mẫu của tôi</h2><div id="mine" class="grid gap-3"></div>`
   const form = $('#creator'),
     file = $('#file'),
-    status = $('#status')
+    status = $('#status'),
+    logs = $('#logs pre')
+  let logged = 0
   form.onsubmit = (e) => e.preventDefault()
+  // Keep unsaved edits so that a reload or a page change does not lose them.
+  function keep() {
+    if (dirty) save('studio', { id: current?.id || '', fields: Object.fromEntries(new FormData(form)) })
+  }
+  function clean() {
+    dirty = false
+    localStorage.removeItem(prefix + 'studio')
+  }
+  const leave = () => !dirty || confirm('Bỏ những thay đổi chưa lưu trong Studio?')
+  function touch() {
+    dirty = true
+    status.textContent = 'Chưa lưu'
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      keep()
+      preview()
+    }, 400)
+  }
+  // execCommand keeps the browser's undo history. setRangeText is the fallback.
+  function put(field, text, from, to) {
+    field.focus()
+    field.setSelectionRange(from, to)
+    if (!document.execCommand('insertText', false, text)) field.setRangeText(text, from, to, 'end')
+    touch()
+  }
+  function resize() {
+    $('.live', main).style.maxWidth = { desktop: '100%', tablet: '768px', mobile: '390px' }[size]
+    for (const b of main.querySelectorAll('[data-do^="size-"]'))
+      b.setAttribute('aria-pressed', b.dataset.do === 'size-' + size)
+  }
+  // The palette goes first so that the author's own rules win.
+  function painted() {
+    const v = model(),
+      t = db.themes.find((t) => t.id === theme)
+    return t
+      ? [{ ...v, css: themeCSS(t) + v.css.replace(THEME_BLOCK, '') }, t.light ? 'light' : 'dark']
+      : [v, mode()]
+  }
+  function onLog(e) {
+    const log = e.data?.studioLog
+    if (e.source !== $('.live', main)?.contentWindow || typeof log?.text !== 'string') return
+    if (logged >= 100) return
+    const line = document.createElement('div')
+    line.textContent = (log.level === 'error' ? '✕ ' : log.level === 'warn' ? '! ' : '› ') + log.text
+    logs.append(line)
+    $('#log-count').textContent = ++logged
+    if (log.level === 'error') $('#logs').open = true
+  }
+  addEventListener('message', onLog)
   function load(v) {
+    clean()
     current = v
-    const source = v || sample()
+    fill(v || sample())
+    status.textContent = v ? (v.published ? 'Đã xuất bản' : 'Bản nháp') : 'Mẫu mới'
+    preview()
+  }
+  function fill(source) {
     const flat = {
       ...source,
       ...source.overview,
@@ -5582,8 +6378,6 @@ function studio(params) {
       features: source.overview.features.join('\n'),
     }
     for (const field of form.elements) field.value = flat[field.name] || ''
-    status.textContent = v ? (v.published ? 'Đã xuất bản' : 'Bản nháp') : 'Mẫu mới'
-    preview()
   }
   function model() {
     const values = Object.fromEntries(new FormData(form))
@@ -5636,7 +6430,20 @@ function studio(params) {
   }
   function preview() {
     clearTimeout(timer)
-    mount($('.live'), model())
+    logs.replaceChildren()
+    logged = 0
+    $('#log-count').textContent = 0
+    mount($('.live', main), ...painted(), consoleBridge)
+  }
+  function persistForm(published, message) {
+    if (form.reportValidity()) persist({ ...model(), published }, message)
+  }
+  function download(text, type, name) {
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([text], { type }))
+    a.download = name
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000)
   }
   function list() {
     $('#mine').innerHTML =
@@ -5675,10 +6482,34 @@ function studio(params) {
     counters()
     toast('Đã xóa mẫu')
   }
-  form.oninput = () => {
-    status.textContent = 'Chưa lưu'
-    clearTimeout(timer)
-    timer = setTimeout(preview, 400)
+  form.oninput = touch
+  function onKey(e) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.key.toLowerCase() !== 's' || modal.open) return
+    e.preventDefault()
+    try {
+      persistForm(!!current?.published, 'Đã lưu mẫu')
+    } catch (err) {
+      toast(err.message)
+    }
+  }
+  addEventListener('keydown', onKey)
+  $('#paint').onchange = (e) => {
+    theme = e.target.value
+    preview()
+  }
+  $('#starter').onchange = (e) => {
+    const v = all().find((v) => v.id === e.target.value)
+    e.target.value = ''
+    if (!v || !leave()) return
+    load()
+    fill({
+      ...v,
+      name: v.name.slice(0, 82) + ' (copy)',
+      author: state.prefs.name,
+      category: db.cats.includes(v.category) ? v.category : db.cats[0],
+    })
+    touch()
+    toast('Đã mở ' + v.name)
   }
   file.onchange = async () => {
     const f = file.files[0]
@@ -5705,15 +6536,44 @@ function studio(params) {
     const action = b.dataset.do,
       v = state.items.find((r) => r.id === b.closest('[data-record]')?.dataset.record)
     try {
-      if (action === 'new') load()
+      if (action === 'new' && leave()) load()
+      if (action.startsWith('size-')) {
+        size = action.slice(5)
+        resize()
+      }
+      if (action === 'symbol') {
+        const field = form.elements.html,
+          from = field.selectionStart,
+          to = field.selectionEnd
+        pickIcon((svg) => put(field, svg, from, to))
+      }
+      if (action === 'paint') {
+        const t = db.themes.find((t) => t.id === theme),
+          field = form.elements.css,
+          old = field.value.match(THEME_BLOCK)
+        if (!t) return toast('Chọn một theme cho preview trước.')
+        put(field, themeCSS(t), old?.index ?? 0, old ? old.index + old[0].length : 0)
+        toast('Đã chèn theme ' + t.name)
+      }
+      if (action === 'html') {
+        const item = model()
+        check(item)
+        download(bundle(item)['Full Code'], 'text/html', (slug(item.name) || 'khoaforge') + '.html')
+      }
+      if (action === 'expand') {
+        modal.className = 'expanded'
+        modal.innerHTML = `<div class="toolbar p-2">Live Preview ${ib('close', 'Đóng', 'close')}</div>${frame('Studio')}`
+        modal.showModal()
+        mount($('iframe', modal), ...painted())
+      }
       if (action === 'import') file.click()
       if (action === 'refresh') preview()
       if (action === 'delete') remove(v.id)
-      if (action === 'edit') {
+      if (action === 'edit' && leave()) {
         load(v)
         form.scrollIntoView()
       }
-      if (action === 'duplicate') {
+      if (action === 'duplicate' && leave()) {
         const id = generateID()
         persist(
           {
@@ -5736,29 +6596,42 @@ function studio(params) {
         )
           return
         const publish = action === 'publish'
-        persist(
-          { ...model(), published: publish },
-          publish ? 'Đã xuất bản trên thiết bị' : 'Đã lưu bản nháp',
-        )
+        persistForm(publish, publish ? 'Đã xuất bản trên thiết bị' : 'Đã lưu bản nháp')
       }
       if (action === 'export') {
         const item = model()
         check(item)
-        const a = document.createElement('a')
-        a.href = URL.createObjectURL(
-          new Blob([JSON.stringify(item, null, 2)], { type: 'application/json' }),
-        )
-        a.download = item.id + '.json'
-        a.click()
-        setTimeout(() => URL.revokeObjectURL(a.href), 3000)
+        download(JSON.stringify(item, null, 2), 'application/json', item.id + '.json')
       }
     } catch (err) {
       toast(err.message)
     }
   }
   list()
-  load(current)
-  return () => clearTimeout(timer)
+  resize()
+  const wanted = params.get('id')
+  const restore =
+    saved.fields &&
+    typeof saved.fields === 'object' &&
+    typeof saved.fields.html === 'string' &&
+    (!wanted || wanted === saved.id)
+  load(restore ? state.items.find((v) => v.id === saved.id) : current)
+  if (restore) {
+    for (const field of form.elements)
+      if (typeof saved.fields[field.name] === 'string') field.value = saved.fields[field.name]
+    dirty = true
+    keep()
+    preview()
+    status.textContent = 'Đã khôi phục nội dung chưa lưu'
+  }
+  addEventListener('pagehide', keep)
+  return () => {
+    clearTimeout(timer)
+    keep()
+    removeEventListener('message', onLog)
+    removeEventListener('keydown', onKey)
+    removeEventListener('pagehide', keep)
+  }
 }
 
 // ===== Tạo UI theo từ khóa =====
@@ -5819,9 +6692,19 @@ function icons(params) {
   const [query, size, width, color] = main.querySelectorAll('input'),
     cat = $('select', main)
   const svg = (k) => icon(k, size.value, color.value, width.value)
-  function draw() {
+  function draw(event) {
     size.previousElementSibling.textContent = size.value + 'px'
     width.previousElementSibling.textContent = width.value
+    // Dragging a slider restyles the existing SVGs instead of rebuilding every card.
+    if ([size, width, color].includes(event?.target)) {
+      for (const s of main.querySelectorAll('#symbols svg')) {
+        s.setAttribute('width', size.value)
+        s.setAttribute('height', size.value)
+        s.setAttribute('stroke', color.value)
+        s.setAttribute('stroke-width', width.value)
+      }
+      return
+    }
     $('#symbols').innerHTML =
       db.icons
         .filter(
@@ -6047,7 +6930,7 @@ function tools(page, params) {
         ],
         [
           'Tạo component với Studio',
-          'Điền thông tin, viết HTML, CSS và JavaScript. Preview chạy trong iframe sandbox. Save Draft lưu riêng, Publish Locally đưa vào Explorer của trình duyệt này. Edit mở lại mẫu để cập nhật.',
+          'Điền thông tin, viết HTML, CSS và JavaScript. Preview chạy trong iframe sandbox. Save Draft lưu riêng, Publish Locally đưa vào Explorer của trình duyệt này. Edit mở lại mẫu để cập nhật. Bạn có thể bắt đầu từ mẫu có sẵn, chèn icon hoặc theme, xem ở ba kích thước và theo dõi lỗi trong Console.',
         ],
         [
           'Import và Export JSON',
@@ -6143,6 +7026,7 @@ function dismiss(focus = false) {
 }
 function changeTheme(theme) {
   if (!save('prefs', { ...state.prefs, theme })) return
+  const before = mode()
   apply()
   notify('Đã áp dụng giao diện')
   const page = location.hash.slice(2).split(/[/?]/)[0]
@@ -6154,10 +7038,8 @@ function changeTheme(theme) {
     }
     const auto = main.querySelector('[data-do="theme-auto"]')
     if (auto) auto.innerHTML = icon('desktop', 17) + (theme === 'auto' ? '✓ ' : '') + 'Theo hệ thống'
-    main.querySelectorAll('.stage iframe').forEach((f) => {
-      const v = all().find((v) => v.id === f.parentNode.dataset.preview)
-      mount(f, v)
-    })
+    // Previews only know light and dark, so a palette swap within one mode costs nothing.
+    if (mode() !== before) main.querySelectorAll('.stage iframe').forEach((f) => enqueue(f.parentNode))
   }
 }
 function action(e) {
