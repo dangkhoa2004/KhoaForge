@@ -12,6 +12,12 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Cpath%20fill%3D%22%23a38aff%22%20d%3D%22M2%205%2010%202v19L2%2031zm11%2010L25%202h10L7%2034H1z%22%2F%3E%3Cpath%20fill%3D%22%238662ff%22%20d%3D%22m16%2023%206-7%2013%2018H24z%22%2F%3E%3C%2Fsvg%3E"
     />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="KhoaForge" />
     <link id="compiled" rel="stylesheet" href="./style.css" />
     <style id="motion">
       /* Bóng đèn kéo dây */
@@ -4935,6 +4941,7 @@ function apply() {
     root = document.documentElement
   root.dataset.theme = t.light ? 'light' : 'dark'
   root.classList.toggle('reduce', !!reduce)
+  $('meta[name=theme-color]').content = t.colors.bg
   for (const [k, v] of Object.entries({
     ...t.colors,
     btn: t.colors.ink,
@@ -6941,6 +6948,10 @@ function tools(page, params) {
           'Nhấn bóng đèn hoặc kéo dây xuống rồi thả để đổi sáng và tối. Dùng Tab và Enter nếu thao tác bằng bàn phím. Chọn Themes để áp dụng bảng màu hoặc Auto trong cài đặt để theo hệ thống.',
         ],
         [
+          'Cài KhoaForge lên điện thoại',
+          'Android: mở bằng Chrome, chọn menu ⋮ rồi Thêm vào màn hình chính, sau đó chọn Cài đặt. iPhone và iPad: mở bằng Safari, chọn Chia sẻ rồi Thêm vào MH chính. Ứng dụng mở được cả khi mất mạng sau lần truy cập đầu tiên.',
+        ],
+        [
           'Phím tắt',
           'Ctrl + K hoặc Cmd + K mở tìm kiếm khi đang ở trang chính. Dùng ↑ ↓ để chọn, Enter để mở và Escape để đóng. Dùng Tab để chuyển tiêu điểm.',
         ],
@@ -7125,6 +7136,8 @@ async function start() {
   render()
 }
 start()
+// Offline support. Service workers need HTTPS or localhost, not file://.
+if (location.protocol.startsWith('http')) navigator.serviceWorker?.register('./sw.js').catch(console.warn)
 </script>
 </body>
 </html>
