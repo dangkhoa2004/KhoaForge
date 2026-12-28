@@ -6131,6 +6131,12 @@
 </script>
 
 <script type="text/plain" id="preview-base">
+:root:has(dialog) {
+  scrollbar-gutter: stable;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
 :root {
   color-scheme: dark;
   --text: #f5f5fa;
@@ -6226,6 +6232,11 @@ select {
   padding: 12px;
   color: inherit;
   min-width: 0;
+}
+:where(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, select):focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 75%, transparent);
+  caret-color: var(--accent);
 }
 input:is([type='checkbox'], [type='radio']) {
   appearance: none;
@@ -8067,11 +8078,15 @@ function notifications() {
             read: n.read || b.dataset.do === 'read' || i === Number(b.dataset.index),
           })),
     )
+    const target = b.dataset.index === undefined
+      ? '[data-do="' + b.dataset.do + '"]'
+      : '[data-index="' + b.dataset.index + '"]'
     render()
+    $(target, modal)?.focus({ preventScroll: true })
   }
 }
 function search() {
-  if (modal.open) return
+  if (modal.open || menu.open) return
   modal.innerHTML = `<div class="flex items-center gap-3">${icon('search', 22)}<input type="search" class="grow min-w-0 py-3" placeholder="Tìm component, template, tác giả…" aria-label="Tìm kiếm" autofocus>${ib('close', 'Đóng', 'close')}</div>
  <div id="history"></div><div id="matches"></div><p class="mt-3 text-xs text-ink2">↑ ↓ Di chuyển　 Enter Mở　 Esc Đóng</p>`
   modal.showModal()
@@ -9314,6 +9329,7 @@ addEventListener('filterchange', () => {
   current = location.hash
 })
 function render(restore = false) {
+  const focused = restore && main.contains(document.activeElement) ? document.activeElement : null
   const [path, q] = location.hash.slice(2).split('?'),
     params = new URLSearchParams(q)
   const [page, id, ...rest] = path.split('/')
@@ -9362,6 +9378,12 @@ function render(restore = false) {
   main.querySelectorAll('select').forEach(dressSelect)
   watch()
   enterPage()
+  if (focused?.name && page === 'settings') {
+    const replacement = $$('input, textarea', main).find(
+      (field) => field.name === focused.name && (field.type !== 'radio' || field.checked),
+    )
+    replacement?.focus({ preventScroll: true })
+  }
   if (!restore) {
     main.focus({ preventScroll: true })
     scrollTo({ top: positions.get(current) || 0, behavior: 'instant' })

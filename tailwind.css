@@ -588,7 +588,6 @@
     background: var(--c-stage);
     border: 1px solid var(--c-line);
     border-radius: 12px;
-    transition: border-color 0.2s;
   }
   .select span {
     overflow: hidden;
@@ -599,8 +598,24 @@
     color: var(--c-ink2);
     transition: rotate 0.25s;
   }
-  .select:hover,
+  :is(.filters, .field) :is(input:not([type='range'], [type='checkbox']), textarea),
+  .help-find,
+  .select {
+    caret-color: var(--c-tone);
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+  :is(.filters, .field) :is(input:not([type='range'], [type='checkbox']), textarea):focus,
+  .help-find:focus-within,
+  .select:focus-visible,
   .select[aria-expanded='true'] {
+    outline: 2px solid transparent;
+    border-color: var(--c-tone);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-tone) 16%, transparent);
+  }
+  .help-find:focus-within > svg {
+    color: var(--c-tone);
+  }
+  .select:hover {
     border-color: var(--c-tone);
   }
   .select[aria-expanded='true'] svg {
@@ -623,7 +638,6 @@
   }
   #options [role='listbox'] {
     overflow: auto;
-    overscroll-behavior: contain;
   }
   #options h3 {
     padding: 12px 12px 6px;
@@ -711,6 +725,19 @@
   input[type='range'] {
     width: 100%;
     margin-block: 14px;
+  }
+  input[type='range']:focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: 8px;
+    --thumb-ring: 0 0 0 4px color-mix(in srgb, var(--c-tone) 25%, transparent);
+  }
+  input[type='range']:focus-visible::-webkit-slider-thumb {
+    background: var(--c-tone);
+    box-shadow: var(--thumb-ring);
+  }
+  input[type='range']:focus-visible::-moz-range-thumb {
+    background: var(--c-tone);
+    box-shadow: var(--thumb-ring);
   }
   .field textarea {
     min-height: 96px;
@@ -871,6 +898,16 @@
     #modal input[type='search']:focus-visible {
       outline: 2px solid Highlight;
     }
+  }
+  #matches,
+  #picker,
+  #options [role='listbox'] {
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
+  }
+  #matches .result,
+  #picker .ib {
+    outline-offset: -2px;
   }
   #matches {
     max-height: 48vh;
@@ -1265,9 +1302,6 @@
     border-radius: 18px;
     background: var(--c-raise);
     color: var(--c-ink2);
-  }
-  .help-find:focus-within {
-    border-color: var(--c-tone);
   }
   .help-find input {
     flex: 1;
