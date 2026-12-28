@@ -2,7 +2,7 @@
 
 **Design. Build. Create.** · Đăng Khoa
 
-Thư viện UI tiếng Việt viết bằng HTML5, Tailwind CSS, ES Modules và JSON. Bản đầu gồm 51 component, 8 template, 17 theme và 142 icon SVG.
+Thư viện UI tiếng Việt viết bằng HTML5, Tailwind CSS, ES Modules và JSON. Bản đầu gồm 51 component, 16 template, 17 theme và 142 icon SVG.
 
 ## Chạy local
 

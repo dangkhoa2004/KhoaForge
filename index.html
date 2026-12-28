@@ -830,8 +830,8 @@
       <p class="p-10 text-center" role="status">Đang tải KhoaForge…</p>
     </main>
     <footer class="border-t border-line">
-      <div class="wrap grid gap-8 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr] py-12">
-        <div>
+      <div class="wrap grid grid-cols-3 gap-x-4 gap-y-8 lg:grid-cols-[2fr_1fr_1fr_1fr] py-8 lg:py-12">
+        <div class="col-span-3 lg:col-span-1">
           <a class="logo" href="#/"
             ><svg
               width="33"
@@ -844,7 +844,7 @@
               <path fill="#8662ff" d="m16 23 6-7 13 18H24z" /></svg
             >KhoaForge</a
           >
-          <p class="mt-4">Design. Build. Create.</p>
+          <p class="mt-3">Design. Build. Create.</p>
           <p>Thư viện UI của Đăng Khoa.</p>
         </div>
         <nav>
@@ -3190,6 +3190,310 @@
 <script type="application/json" id="templates-data">
 [
   {
+    "id": "nova-speaker",
+    "name": "Nova — 3D Product",
+    "slug": "nova-speaker",
+    "category": "3D Product",
+    "author": "Đăng Khoa",
+    "description": "Trang sản phẩm với chiếc loa 3D xoay được bằng tay.",
+    "overview": {
+      "purpose": "Giới thiệu thiết bị bằng mô hình 3D.",
+      "features": [
+        "Khối 3D bằng CSS",
+        "Kéo để xoay, có quán tính",
+        "Đổi ba màu"
+      ],
+      "usage": "Kéo loa để xoay, nhấn chấm màu để đổi.",
+      "customization": "Sửa biến --c và các mặt .cube span.",
+      "responsive": "Hai cột chuyển thành một trên điện thoại.",
+      "technologies": [
+        "HTML5",
+        "Tailwind CSS",
+        "CSS",
+        "JavaScript"
+      ]
+    },
+    "tags": [
+      "website",
+      "landing",
+      "3d",
+      "product",
+      "animation"
+    ],
+    "likes": 412,
+    "createdAt": "2026-12-20",
+    "featured": true,
+    "html": "<header><b>NOVA</b><nav>Sound / Design / Specs</nav><output>$249</output></header>\n<main>\n  <section>\n    <small>Drag to rotate</small>\n    <h1>Sound,<br />in every<br />dimension.</h1>\n    <p>A wireless speaker with drivers on all six sides.</p>\n    <div class=\"swatches\" role=\"group\" aria-label=\"Color\">\n      <button aria-label=\"Violet\" aria-pressed=\"true\" style=\"--c: #8b6cff\"></button\n      ><button aria-label=\"Coral\" aria-pressed=\"false\" style=\"--c: #ff7a59\"></button\n      ><button aria-label=\"Mint\" aria-pressed=\"false\" style=\"--c: #35d6a4\"></button>\n    </div>\n  </section>\n  <div class=\"scene\" aria-label=\"Rotating speaker\">\n    <i class=\"ring\"></i><i class=\"ring two\"></i>\n    <div class=\"cube\">\n      <span></span><span></span><span></span><span></span><span></span><span></span>\n    </div>\n    <i class=\"shadow\"></i>\n  </div>\n</main>\n<footer><span><b>24h</b> battery</span><span><b>360°</b> audio</span><span><b>IP67</b> waterproof</span></footer>",
+    "css": ":root {\n  --c: #8b6cff;\n}\nbody {\n  display: flex;\n  flex-direction: column;\n  align-items: stretch;\n  padding: clamp(20px, 4vw, 48px);\n  gap: 24px;\n  color: #fff;\n  background: radial-gradient(circle at 72% 45%, color-mix(in srgb, var(--c) 45%, #0b0a12), #0b0a12 62%);\n  overflow-x: hidden;\n}\nheader,\nfooter {\n  display: flex;\n  justify-content: space-between;\n  gap: 16px;\n  flex-wrap: wrap;\n}\nheader b {\n  letter-spacing: 0.3em;\n}\nnav,\np,\nsmall,\nfooter {\n  color: #ffffffb0;\n}\nmain {\n  flex: 1;\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));\n  align-items: center;\n  gap: 24px;\n}\nh1 {\n  font-size: clamp(42px, 7vw, 92px);\n  line-height: 0.98;\n  letter-spacing: -0.055em;\n  margin: 14px 0 20px;\n}\n.swatches {\n  display: flex;\n  gap: 14px;\n  margin-top: 26px;\n}\n.swatches button {\n  width: 34px;\n  height: 34px;\n  padding: 0;\n  border-radius: 50%;\n  background: var(--c);\n  outline: 2px solid transparent;\n  outline-offset: 4px;\n}\n.swatches [aria-pressed='true'] {\n  outline-color: #fff;\n}\n.scene {\n  --s: clamp(150px, 21vw, 240px);\n  position: relative;\n  height: calc(var(--s) * 1.95);\n  display: grid;\n  place-items: center;\n  perspective: 1000px;\n  cursor: grab;\n  touch-action: pan-y;\n}\n.cube {\n  width: var(--s);\n  height: var(--s);\n  position: relative;\n  transform-style: preserve-3d;\n}\n.cube span {\n  position: absolute;\n  inset: 0;\n  border-radius: 14%;\n  border: 1px solid #ffffff40;\n  background:\n    radial-gradient(circle, #15121f 0 11%, #37324a 12% 14%, #100e18 15% 33%, #ffffff50 34% 35%, transparent 36%),\n    linear-gradient(135deg, color-mix(in srgb, var(--c) 65%, #fff), var(--c) 45%, color-mix(in srgb, var(--c) 45%, #000));\n  transition: background 0.4s;\n}\n.cube span:nth-child(1) {\n  transform: translateZ(calc(var(--s) / 2));\n}\n.cube span:nth-child(2) {\n  transform: rotateY(90deg) translateZ(calc(var(--s) / 2));\n}\n.cube span:nth-child(3) {\n  transform: rotateY(180deg) translateZ(calc(var(--s) / 2));\n}\n.cube span:nth-child(4) {\n  transform: rotateY(-90deg) translateZ(calc(var(--s) / 2));\n}\n.cube span:nth-child(5) {\n  transform: rotateX(90deg) translateZ(calc(var(--s) / 2));\n}\n.cube span:nth-child(6) {\n  transform: rotateX(-90deg) translateZ(calc(var(--s) / 2));\n}\n.ring {\n  position: absolute;\n  width: calc(var(--s) * 1.8);\n  height: calc(var(--s) * 1.8);\n  border: 1px solid color-mix(in srgb, var(--c) 70%, #fff);\n  border-radius: 50%;\n  transform: rotateX(74deg);\n  animation: wave 3s ease-out infinite;\n}\n.two {\n  animation-delay: -1.5s;\n}\n.shadow {\n  position: absolute;\n  bottom: 0;\n  width: calc(var(--s) * 1.4);\n  height: 34px;\n  background: radial-gradient(closest-side, #000b, transparent);\n}\nfooter {\n  border-top: 1px solid #ffffff25;\n  padding-top: 18px;\n}\nfooter b {\n  color: #fff;\n}\n@keyframes wave {\n  from {\n    transform: rotateX(74deg) scale(0.6);\n    opacity: 0.9;\n  }\n  to {\n    transform: rotateX(74deg) scale(1.15);\n    opacity: 0;\n  }\n}",
+    "javascript": "const scene = document.querySelector('.scene')\nconst cube = document.querySelector('.cube')\nconst calm = matchMedia('(prefers-reduced-motion: reduce)').matches\nlet x = -22\nlet y = -34\nlet speed = calm ? 0 : 0.35\nlet drag = null\nfunction frame() {\n  if (!drag) {\n    y += speed\n    speed += ((calm ? 0 : 0.35) - speed) * 0.03\n  }\n  cube.style.transform = `rotateX(${x}deg) rotateY(${y}deg)`\n  requestAnimationFrame(frame)\n}\nscene.onpointerdown = (e) => {\n  drag = { x: e.clientX, y: e.clientY }\n  scene.setPointerCapture(e.pointerId)\n}\nscene.onpointermove = (e) => {\n  if (!drag) return\n  speed = (e.clientX - drag.x) * 0.5\n  y += speed\n  x = Math.max(-70, Math.min(70, x - (e.clientY - drag.y) * 0.4))\n  drag = { x: e.clientX, y: e.clientY }\n}\nscene.onpointerup = scene.onpointercancel = () => (drag = null)\nconst swatches = document.querySelectorAll('.swatches button')\nfor (const swatch of swatches)\n  swatch.onclick = () => {\n    document.documentElement.style.setProperty('--c', swatch.style.getPropertyValue('--c'))\n    swatches.forEach((s) => s.setAttribute('aria-pressed', s === swatch))\n  }\nframe()"
+  },
+  {
+    "id": "blanc-minimal",
+    "name": "Blanc — Minimalist",
+    "slug": "blanc-minimal",
+    "category": "Minimalist",
+    "author": "Đăng Khoa",
+    "description": "Trang kiến trúc tối giản, nhiều khoảng trắng và chữ lớn.",
+    "overview": {
+      "purpose": "Giới thiệu dự án mà không gây xao nhãng.",
+      "features": [
+        "Ảnh theo con trỏ",
+        "Danh sách mở rộng",
+        "Đảo màu nền"
+      ],
+      "usage": "Rê hoặc nhấn vào từng dự án.",
+      "customization": "Thay ba nền trong mảng art và hai biến --paper, --line.",
+      "responsive": "Cỡ chữ co theo chiều ngang màn hình.",
+      "technologies": [
+        "HTML5",
+        "Tailwind CSS",
+        "CSS",
+        "JavaScript"
+      ]
+    },
+    "tags": [
+      "website",
+      "landing",
+      "minimalist",
+      "portfolio",
+      "animation"
+    ],
+    "likes": 377,
+    "createdAt": "2026-12-21",
+    "featured": true,
+    "html": "<header><b>Blanc</b><button aria-pressed=\"false\">Invert</button></header>\n<main>\n  <h1>Less,<br />but better.</h1>\n  <p>An architecture practice working with light, proportion and silence.</p>\n  <ol>\n    <li><button aria-expanded=\"false\"><span>House in Pines</span><i>2026</i></button><p>A timber home arranged around one old tree.</p></li>\n    <li><button aria-expanded=\"false\"><span>Quiet Library</span><i>2025</i></button><p>Reading rooms lit only from the north.</p></li>\n    <li><button aria-expanded=\"false\"><span>Salt Pavilion</span><i>2024</i></button><p>A single concrete line facing the sea.</p></li>\n  </ol>\n</main>\n<figure aria-hidden=\"true\"></figure>\n<footer>Hanoi — Copenhagen</footer>",
+    "css": ":root[data-theme] {\n  --paper: #fbfbf9;\n  --line: #161616;\n}\nbody {\n  display: block;\n  place-items: normal;\n  padding: clamp(22px, 6vw, 84px);\n  background: var(--paper);\n  color: var(--line);\n  transition:\n    background 0.6s,\n    color 0.6s;\n}\nbody.dark {\n  --paper: #111;\n  --line: #f3f2ee;\n}\nheader,\nli button {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n}\nbutton {\n  background: none;\n  color: inherit;\n  padding: 0;\n  border-radius: 0;\n  font-weight: 400;\n}\nh1 {\n  font-size: clamp(48px, 11vw, 148px);\n  font-weight: 300;\n  letter-spacing: -0.065em;\n  line-height: 0.95;\n  margin: 12vh 0 28px;\n  clip-path: inset(0 0 100% 0);\n  animation: unveil 1.2s 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;\n}\np {\n  color: inherit;\n  opacity: 0.62;\n  max-width: 34ch;\n}\nol {\n  list-style: none;\n  padding: 0;\n  margin: 12vh 0 0;\n}\nli {\n  border-top: 1px solid color-mix(in srgb, var(--line) 22%, transparent);\n}\nli button {\n  width: 100%;\n  padding: 24px 0;\n  font-size: clamp(20px, 3vw, 34px);\n  letter-spacing: -0.03em;\n}\nli span {\n  transition: translate 0.5s cubic-bezier(0.16, 1, 0.3, 1);\n}\nli button:hover span {\n  translate: 18px 0;\n}\nli button:hover {\n  filter: none;\n}\ni {\n  font: 14px ui-monospace, monospace;\n}\nli p {\n  max-height: 0;\n  overflow: hidden;\n  transition:\n    max-height 0.5s,\n    margin 0.5s;\n}\nli button[aria-expanded='true'] + p {\n  max-height: 90px;\n  margin-bottom: 24px;\n}\nfigure {\n  position: fixed;\n  left: 0;\n  top: 0;\n  width: 210px;\n  height: 270px;\n  pointer-events: none;\n  opacity: 0;\n  background: var(--art);\n  transition:\n    opacity 0.3s,\n    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);\n}\nfooter {\n  margin-top: 10vh;\n  font-size: 13px;\n}\n@keyframes unveil {\n  to {\n    clip-path: inset(-10% -5% -20% -5%);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  h1 {\n    clip-path: none;\n  }\n}",
+    "javascript": "const art = [\n  'linear-gradient(160deg, #cfd8cc 45%, #596b57 45% 62%, #2f3a2f 62%)',\n  'linear-gradient(90deg, #efe2cd 60%, #c69c6d 60% 80%, #6d4a2d 80%)',\n  'linear-gradient(180deg, #dce7ec 50%, #8fa9b4 50% 54%, #f3efe8 54%)',\n]\nconst figure = document.querySelector('figure')\nconst rows = document.querySelectorAll('li button')\ndocument.querySelector('header button').onclick = (e) =>\n  e.currentTarget.setAttribute('aria-pressed', document.body.classList.toggle('dark'))\nrows.forEach((row, i) => {\n  row.onclick = () =>\n    rows.forEach((r) =>\n      r.setAttribute('aria-expanded', r === row && r.getAttribute('aria-expanded') === 'false'),\n    )\n  row.onpointermove = (e) => {\n    if (e.pointerType === 'touch') return\n    figure.style.setProperty('--art', art[i])\n    figure.style.opacity = 1\n    figure.style.transform = `translate(${e.clientX + 24}px, ${e.clientY - 135}px) rotate(${(i - 1) * 3}deg)`\n  }\n  row.onpointerleave = () => (figure.style.opacity = 0)\n})"
+  },
+  {
+    "id": "particle-lab",
+    "name": "Particle Lab — 3D Canvas",
+    "slug": "particle-lab",
+    "category": "3D Canvas",
+    "author": "Đăng Khoa",
+    "description": "Một nghìn điểm 3D biến hình giữa cầu, vòng xuyến và sóng.",
+    "overview": {
+      "purpose": "Mở đầu cho trang nghiên cứu hoặc công nghệ.",
+      "features": [
+        "Phối cảnh 3D trên canvas",
+        "Ba hình biến đổi mượt",
+        "Nghiêng theo con trỏ"
+      ],
+      "usage": "Nhấn Sphere, Torus hoặc Wave.",
+      "customization": "Thêm hàm mới vào đối tượng shapes.",
+      "responsive": "Hình căn giữa trên màn hình hẹp.",
+      "technologies": [
+        "HTML5",
+        "Tailwind CSS",
+        "CSS",
+        "JavaScript"
+      ]
+    },
+    "tags": [
+      "website",
+      "landing",
+      "3d",
+      "canvas",
+      "animation"
+    ],
+    "likes": 398,
+    "createdAt": "2026-12-22",
+    "featured": true,
+    "html": "<canvas aria-label=\"Animated particle shape\"></canvas>\n<header><b>◌ PARTICLE LAB</b><span>Research / 07</span></header>\n<main>\n  <h1>Matter<br />rearranged.</h1>\n  <p>One thousand points. Three states. Move the pointer to tilt the field.</p>\n  <div role=\"group\" aria-label=\"Shape\">\n    <button aria-pressed=\"true\">Sphere</button><button aria-pressed=\"false\">Torus</button\n    ><button aria-pressed=\"false\">Wave</button>\n  </div>\n</main>\n<footer><span>POINTS 1000</span><output>STATE — SPHERE</output></footer>",
+    "css": ":root[data-theme] {\n  color-scheme: dark;\n}\nbody {\n  display: flex;\n  flex-direction: column;\n  align-items: stretch;\n  justify-content: space-between;\n  padding: clamp(20px, 4vw, 46px);\n  background: radial-gradient(circle at 65% 50%, #14264d, #050812 65%);\n  color: #eaf2ff;\n  overflow: hidden;\n}\ncanvas {\n  position: fixed;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n}\nheader,\nmain,\nfooter {\n  position: relative;\n  pointer-events: none;\n}\nheader,\nfooter {\n  display: flex;\n  justify-content: space-between;\n  gap: 16px;\n  font: 12px ui-monospace, monospace;\n  letter-spacing: 0.08em;\n}\nh1 {\n  font-size: clamp(44px, 8vw, 104px);\n  line-height: 0.96;\n  letter-spacing: -0.06em;\n  font-weight: 500;\n}\np {\n  color: #a9bddf;\n  max-width: 36ch;\n  margin: 20px 0;\n}\nmain div {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px;\n  pointer-events: auto;\n}\nbutton {\n  background: #ffffff12;\n  color: #eaf2ff;\n  border: 1px solid #ffffff30;\n  border-radius: 99px;\n}\nbutton[aria-pressed='true'] {\n  background: #7fe3ff;\n  color: #06121f;\n}",
+    "javascript": "const canvas = document.querySelector('canvas')\nconst context = canvas.getContext('2d')\nconst calm = matchMedia('(prefers-reduced-motion: reduce)').matches\nconst total = 1000\nconst shapes = {\n  Sphere(i) {\n    const a = Math.acos(1 - (2 * (i + 0.5)) / total)\n    const b = Math.PI * (1 + Math.sqrt(5)) * i\n    return [Math.sin(a) * Math.cos(b), Math.cos(a), Math.sin(a) * Math.sin(b)]\n  },\n  Torus(i) {\n    const a = i * 2.39996\n    const b = (i / total) * Math.PI * 2\n    const r = 0.86 + 0.34 * Math.cos(a)\n    return [r * Math.cos(b), 0.34 * Math.sin(a), r * Math.sin(b)]\n  },\n  Wave(i) {\n    const x = (i % 40) / 19.5 - 1\n    const z = Math.floor(i / 40) / 12 - 1\n    return [x * 1.35, Math.sin(x * 5) * Math.cos(z * 4) * 0.28, z * 1.35]\n  },\n}\nlet target = Array.from({ length: total }, (_, i) => shapes.Sphere(i))\nconst points = target.map((p) => p.map((v) => v * (calm ? 1 : 3)))\nlet width, height, tiltX = 0.25, tiltY = 0, angle = 0\nfunction resize() {\n  const ratio = Math.min(devicePixelRatio, 1.5)\n  width = innerWidth\n  height = innerHeight\n  canvas.width = width * ratio\n  canvas.height = height * ratio\n  context.setTransform(ratio, 0, 0, ratio, 0, 0)\n}\nfunction frame() {\n  context.clearRect(0, 0, width, height)\n  angle += calm ? 0 : 0.004\n  const size = Math.min(width, height) * 0.42\n  const cx = width > 700 ? width * 0.68 : width * 0.5\n  const ca = Math.cos(angle + tiltY), sa = Math.sin(angle + tiltY)\n  const cb = Math.cos(tiltX), sb = Math.sin(tiltX)\n  points.forEach((p, i) => {\n    for (let k = 0; k < 3; k++) p[k] += (target[i][k] - p[k]) * (calm ? 1 : 0.06)\n    const x = p[0] * ca - p[2] * sa\n    const z = p[0] * sa + p[2] * ca\n    const y = p[1] * cb - z * sb\n    const depth = p[1] * sb + z * cb\n    const scale = 2.6 / (2.6 + depth)\n    const dot = 2.4 * scale\n    context.globalAlpha = Math.max(0.12, Math.min(1, 0.65 - depth * 0.5))\n    context.fillStyle = i % 5 ? '#7fe3ff' : '#c9a5ff'\n    context.fillRect(cx + x * size * scale, height / 2 + y * size * scale, dot, dot)\n  })\n  requestAnimationFrame(frame)\n}\nconst buttons = document.querySelectorAll('button')\nfor (const button of buttons)\n  button.onclick = () => {\n    target = target.map((_, i) => shapes[button.textContent](i))\n    buttons.forEach((b) => b.setAttribute('aria-pressed', b === button))\n    document.querySelector('output').textContent = 'STATE — ' + button.textContent.toUpperCase()\n  }\naddEventListener('pointermove', (e) => {\n  tiltY = (e.clientX / width - 0.5) * 1.2\n  tiltX = 0.25 + (e.clientY / height - 0.5)\n})\naddEventListener('resize', resize)\nresize()\nframe()"
+  },
+  {
+    "id": "prism-glass",
+    "name": "Prism — Glass Wallet",
+    "slug": "prism-glass",
+    "category": "Glassmorphism",
+    "author": "Đăng Khoa",
+    "description": "Ví điện tử với thẻ kính xếp lớp trên nền cực quang.",
+    "overview": {
+      "purpose": "Giới thiệu sản phẩm tài chính.",
+      "features": [
+        "Thẻ kính có chiều sâu",
+        "Nền cực quang chuyển động",
+        "Nghiêng theo con trỏ"
+      ],
+      "usage": "Nhấn chồng thẻ để đổi thứ tự.",
+      "customization": "Đổi biến --a của từng dải sáng.",
+      "responsive": "Thẻ xuống dưới nội dung trên điện thoại.",
+      "technologies": [
+        "HTML5",
+        "Tailwind CSS",
+        "CSS",
+        "JavaScript"
+      ]
+    },
+    "tags": [
+      "website",
+      "landing",
+      "glass",
+      "3d",
+      "fintech"
+    ],
+    "likes": 341,
+    "createdAt": "2026-12-23",
+    "featured": false,
+    "html": "<div class=\"aurora\" aria-hidden=\"true\"><i></i><i></i><i></i></div>\n<header><b>◭ Prism</b><button>Get access</button></header>\n<main>\n  <section>\n    <small>Wallet for small teams</small>\n    <h1>Money that moves with light.</h1>\n    <p>Cards, budgets and payouts in one clear view.</p>\n  </section>\n  <div class=\"deck\">\n    <article><small>Balance</small><strong>$48,200</strong><span class=\"bar\"></span></article>\n    <article><small>Travel</small><strong>$6,140</strong><span>•••• 2048</span></article>\n    <article><small>Studio</small><strong>$12,900</strong><span>•••• 7731</span></article>\n  </div>\n</main>\n<footer>Tap the cards to shuffle them.</footer>",
+    "css": ":root[data-theme] {\n  color-scheme: dark;\n}\nbody {\n  display: flex;\n  flex-direction: column;\n  align-items: stretch;\n  gap: 24px;\n  padding: clamp(20px, 4vw, 48px);\n  background: #0d0820;\n  color: #fff;\n  overflow-x: hidden;\n}\n.aurora {\n  position: fixed;\n  inset: 0;\n  overflow: hidden;\n  z-index: -1;\n}\n.aurora i {\n  position: absolute;\n  width: 90vmax;\n  height: 90vmax;\n  border-radius: 50%;\n  background: radial-gradient(closest-side, var(--a), transparent);\n  animation: float 14s ease-in-out infinite alternate;\n}\n.aurora i:nth-child(1) {\n  --a: #7a3cffb0;\n  left: -30%;\n  top: -50%;\n}\n.aurora i:nth-child(2) {\n  --a: #ff5fa2a0;\n  right: -35%;\n  top: -10%;\n  animation-delay: -5s;\n}\n.aurora i:nth-child(3) {\n  --a: #22c7ff90;\n  left: 5%;\n  bottom: -70%;\n  animation-delay: -9s;\n}\nheader {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n}\nheader button {\n  background: #ffffff1c;\n  color: #fff;\n  border: 1px solid #ffffff50;\n  border-radius: 99px;\n}\nmain {\n  flex: 1;\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));\n  align-items: center;\n  gap: 36px;\n}\nh1 {\n  font-size: clamp(38px, 6vw, 76px);\n  line-height: 1.02;\n  letter-spacing: -0.05em;\n  margin: 14px 0 18px;\n}\np,\nsmall,\nfooter {\n  color: #ffffffbf;\n}\n.deck {\n  position: relative;\n  height: 340px;\n  perspective: 1100px;\n  transform-style: preserve-3d;\n  cursor: pointer;\n}\n.deck article {\n  --i: 0;\n  position: absolute;\n  inset: 60px 0 auto;\n  margin: auto;\n  width: min(350px, 88%);\n  height: 214px;\n  padding: 24px;\n  display: grid;\n  align-content: space-between;\n  border: 1px solid #ffffff66;\n  border-radius: 26px;\n  background: linear-gradient(130deg, #ffffff4d, #ffffff14 60%);\n  backdrop-filter: blur(14px);\n  box-shadow: 0 24px 60px #0005;\n  transform: rotateX(calc(12deg + var(--y, 0deg))) rotateY(calc(-16deg + var(--x, 0deg)))\n    translate3d(calc(var(--i) * 26px), calc(var(--i) * -34px), calc(var(--i) * -70px));\n  opacity: calc(1 - var(--i) * 0.22);\n  transition:\n    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),\n    opacity 0.6s;\n}\nstrong {\n  font-size: 40px;\n  letter-spacing: -0.04em;\n}\n.bar {\n  height: 6px;\n  border-radius: 9px;\n  background: linear-gradient(90deg, #fff 68%, #ffffff35 0);\n}\n@keyframes float {\n  to {\n    transform: translate(12%, 10%) scale(1.15);\n  }\n}",
+    "javascript": "const deck = document.querySelector('.deck')\nlet cards = [...deck.children]\nfunction arrange() {\n  cards.forEach((card, i) => {\n    card.style.setProperty('--i', i)\n    card.style.zIndex = 3 - i\n  })\n}\ndeck.onclick = () => {\n  cards.push(cards.shift())\n  arrange()\n}\naddEventListener('pointermove', (e) => {\n  deck.style.setProperty('--x', (e.clientX / innerWidth - 0.5) * 30 + 'deg')\n  deck.style.setProperty('--y', (0.5 - e.clientY / innerHeight) * 22 + 'deg')\n})\ndocument.querySelector('header button').onclick = (e) => (e.currentTarget.textContent = 'You are in ✓')\narrange()"
+  },
+  {
+    "id": "bento-app",
+    "name": "Bento — App Showcase",
+    "slug": "bento-app",
+    "category": "Bento Grid",
+    "author": "Đăng Khoa",
+    "description": "Lưới bento với đồng hồ, vòng tiến độ, sóng nhạc và công tắc.",
+    "overview": {
+      "purpose": "Tóm tắt tính năng ứng dụng trong một màn hình.",
+      "features": [
+        "Đồng hồ tập trung chạy thật",
+        "Ánh sáng theo con trỏ",
+        "Ô xuất hiện lần lượt"
+      ],
+      "usage": "Nhấn Start, Pause hoặc công tắc trong từng ô.",
+      "customization": "Đổi grid-column và grid-row để xếp lại ô.",
+      "responsive": "Bốn cột chuyển thành hai trên điện thoại.",
+      "technologies": [
+        "HTML5",
+        "Tailwind CSS",
+        "CSS",
+        "JavaScript"
+      ]
+    },
+    "tags": [
+      "website",
+      "landing",
+      "bento",
+      "app",
+      "animation"
+    ],
+    "likes": 365,
+    "createdAt": "2026-12-24",
+    "featured": false,
+    "html": "<header><h1>Everything your day needs.</h1><p>One calm app. Six useful tiles.</p></header>\n<main>\n  <article class=\"wide\"><small>Focus</small><strong><output>25:00</output></strong><button>Start</button></article>\n  <article class=\"ringbox\"><small>Move</small><svg viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"40\" /><circle cx=\"50\" cy=\"50\" r=\"40\" pathLength=\"100\" /></svg><b>72%</b></article>\n  <article class=\"tall\"><small>Sound</small><div class=\"bars\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button aria-pressed=\"true\">Pause</button></article>\n  <article><small>Home</small><b>Living room</b><button class=\"switch\" role=\"switch\" aria-checked=\"true\" aria-label=\"Living room light\"></button></article>\n  <article class=\"wide marquee\"><div>Notes ✦ Tasks ✦ Weather ✦ Sleep ✦ Notes ✦ Tasks ✦ Weather ✦ Sleep ✦&nbsp;</div></article>\n</main>",
+    "css": "body {\n  display: block;\n  place-items: normal;\n  padding: clamp(20px, 4vw, 56px);\n}\nheader {\n  text-align: center;\n  margin-bottom: 34px;\n}\nh1 {\n  font-size: clamp(32px, 5.4vw, 64px);\n  letter-spacing: -0.05em;\n  line-height: 1.05;\n  margin-bottom: 12px;\n}\nmain {\n  display: grid;\n  grid-template-columns: repeat(4, 1fr);\n  grid-auto-rows: 178px;\n  gap: 16px;\n  max-width: 1040px;\n  margin: auto;\n}\narticle {\n  position: relative;\n  overflow: hidden;\n  padding: 22px;\n  border-radius: 28px;\n  border: 1px solid #9993;\n  display: flex;\n  flex-direction: column;\n  justify-content: space-between;\n  align-items: flex-start;\n  background:\n    radial-gradient(260px circle at var(--x, -300px) var(--y, 0), color-mix(in srgb, var(--accent) 28%, transparent), transparent),\n    var(--card);\n  animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;\n}\narticle:nth-child(2) {\n  animation-delay: 0.08s;\n}\narticle:nth-child(3) {\n  animation-delay: 0.16s;\n}\narticle:nth-child(n + 4) {\n  animation-delay: 0.24s;\n}\n.wide {\n  grid-column: span 2;\n}\n.tall {\n  grid-row: span 2;\n  background: linear-gradient(160deg, #8c6cff, #ff7eb6);\n  color: #fff;\n}\n.tall small {\n  color: #fff;\n}\n.tall button {\n  background: #fff;\n}\nstrong {\n  font-size: 58px;\n  letter-spacing: -0.05em;\n  line-height: 1;\n}\n.ringbox svg {\n  position: absolute;\n  width: 116px;\n  right: 14px;\n  bottom: 14px;\n  rotate: -90deg;\n}\ncircle {\n  fill: none;\n  stroke: var(--soft);\n  stroke-width: 11;\n}\ncircle + circle {\n  stroke: #39d4a5;\n  stroke-linecap: round;\n  stroke-dasharray: 72 100;\n  animation: fill 1.5s 0.3s ease-out backwards;\n}\n.bars {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  height: 130px;\n  width: 100%;\n}\n.bars i {\n  flex: 1;\n  height: 100%;\n  border-radius: 9px;\n  background: #fff;\n  animation: beat 0.9s ease-in-out infinite alternate;\n}\n.bars i:nth-child(2n) {\n  animation-delay: -0.4s;\n}\n.bars i:nth-child(3n) {\n  animation-delay: -0.7s;\n}\n.paused i {\n  animation-play-state: paused;\n}\n.switch {\n  width: 62px;\n  height: 34px;\n  padding: 4px;\n  border-radius: 99px;\n  justify-content: flex-start;\n  background: var(--soft);\n  transition: background 0.3s;\n}\n.switch:before {\n  content: '';\n  width: 26px;\n  height: 26px;\n  border-radius: 50%;\n  background: #fff;\n  box-shadow: 0 2px 6px #0004;\n  transition: translate 0.35s cubic-bezier(0.34, 1.6, 0.6, 1);\n}\n.switch[aria-checked='true'] {\n  background: #39c98f;\n}\n.switch[aria-checked='true']:before {\n  translate: 28px 0;\n}\n.marquee {\n  justify-content: center;\n  font-size: 34px;\n  font-weight: 600;\n  white-space: nowrap;\n  letter-spacing: -0.03em;\n}\n.marquee div {\n  animation: slide 16s linear infinite;\n}\n@keyframes rise {\n  from {\n    opacity: 0;\n    transform: translateY(36px) scale(0.95);\n  }\n}\n@keyframes fill {\n  from {\n    stroke-dasharray: 0 100;\n  }\n}\n@keyframes beat {\n  from {\n    transform: scaleY(0.18);\n  }\n}\n@keyframes slide {\n  to {\n    transform: translateX(-50%);\n  }\n}\n@media (max-width: 720px) {\n  main {\n    grid-template-columns: repeat(2, 1fr);\n    gap: 12px;\n  }\n  .marquee {\n    grid-column: span 1;\n  }\n  .ringbox svg {\n    width: 92px;\n  }\n}",
+    "javascript": "const $ = (s) => document.querySelector(s)\nlet left = 1500\nlet timer\nconst show = () =>\n  ($('output').textContent =\n    String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0'))\n$('.wide button').onclick = (e) => {\n  const button = e.currentTarget\n  if (timer) {\n    timer = clearInterval(timer)\n    button.textContent = 'Resume'\n    return\n  }\n  button.textContent = 'Stop'\n  timer = setInterval(() => {\n    left = left ? left - 1 : 1500\n    show()\n  }, 1000)\n}\n$('.tall button').onclick = (e) => {\n  const paused = $('.bars').classList.toggle('paused')\n  e.currentTarget.textContent = paused ? 'Play' : 'Pause'\n  e.currentTarget.setAttribute('aria-pressed', !paused)\n}\n$('.switch').onclick = (e) =>\n  e.currentTarget.setAttribute('aria-checked', e.currentTarget.getAttribute('aria-checked') !== 'true')\n$('main').onpointermove = (e) => {\n  const tile = e.target.closest('article')\n  if (!tile) return\n  const box = tile.getBoundingClientRect()\n  tile.style.setProperty('--x', e.clientX - box.left + 'px')\n  tile.style.setProperty('--y', e.clientY - box.top + 'px')\n}"
+  },
+  {
+    "id": "block-fest",
+    "name": "Block Fest — Neo Brutalism",
+    "slug": "block-fest",
+    "category": "Neo Brutalism",
+    "author": "Đăng Khoa",
+    "description": "Trang sự kiện màu mạnh, viền dày và nhãn dán kéo được.",
+    "overview": {
+      "purpose": "Quảng bá sự kiện và chọn số vé.",
+      "features": [
+        "Nhãn dán kéo thả",
+        "Tính tổng tiền vé",
+        "Dải chữ chạy"
+      ],
+      "usage": "Kéo nhãn dán, tăng giảm số vé.",
+      "customization": "Đổi màu nền và giá trong JavaScript.",
+      "responsive": "Nhãn dán phụ ẩn dưới 600px.",
+      "technologies": [
+        "HTML5",
+        "Tailwind CSS",
+        "CSS",
+        "JavaScript"
+      ]
+    },
+    "tags": [
+      "website",
+      "landing",
+      "brutalism",
+      "event",
+      "animation"
+    ],
+    "likes": 289,
+    "createdAt": "2026-12-25",
+    "featured": false,
+    "html": "<div class=\"tape\"><div>LOUD COLORS ★ BIG IDEAS ★ NO BORING BITS ★ LOUD COLORS ★ BIG IDEAS ★ NO BORING BITS ★&nbsp;</div></div>\n<main>\n  <h1>BLOCK<br /><mark>FEST</mark> 26</h1>\n  <p>Three days of design talks, type battles and very loud posters.</p>\n  <section>\n    <article><h2>Day pass</h2><strong>$39</strong><div class=\"count\"><button aria-label=\"Remove ticket\">−</button><output>1</output><button aria-label=\"Add ticket\">+</button></div></article>\n    <article><h2>Total</h2><strong id=\"total\">$39</strong><button id=\"buy\">Count me in</button></article>\n  </section>\n  <div class=\"sticker\" style=\"--r: -12deg; right: 6%; top: 4%\">DRAG<br />ME</div>\n  <div class=\"sticker pink\" style=\"--r: 9deg; right: 24%; top: 25%\">✶ WOW</div>\n</main>",
+    "css": ":root[data-theme] {\n  color-scheme: light;\n}\nbody {\n  display: block;\n  place-items: normal;\n  padding: 0;\n  background: #ffe45c;\n  color: #111;\n  overflow-x: hidden;\n}\n.tape {\n  overflow: hidden;\n  white-space: nowrap;\n  background: #111;\n  color: #fff;\n  padding: 11px 0;\n  font-weight: 700;\n}\n.tape div {\n  width: max-content;\n  animation: tape 18s linear infinite;\n}\nmain {\n  position: relative;\n  padding: clamp(24px, 6vw, 72px);\n}\nh1 {\n  font: 900 clamp(60px, 15vw, 190px) / 0.86 'Arial Black', Impact, sans-serif;\n  letter-spacing: -0.065em;\n}\nmark {\n  display: inline-block;\n  color: #fff;\n  background: #ff5b3a;\n  border: 5px solid #111;\n  padding: 0.03em 0.1em 0.08em;\n  rotate: -2deg;\n  box-shadow: 10px 10px #111;\n}\np {\n  color: #111;\n  font-size: 19px;\n  font-weight: 600;\n  max-width: 32ch;\n  margin: 34px 0;\n}\nsection {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));\n  gap: 24px;\n  max-width: 660px;\n}\narticle {\n  background: #fff;\n  border: 4px solid #111;\n  padding: 20px;\n  box-shadow: 8px 8px #111;\n  transition: 0.15s;\n}\narticle + article {\n  background: #8ce0ff;\n}\narticle:hover {\n  translate: -4px -4px;\n  box-shadow: 12px 12px #111;\n}\nstrong {\n  display: block;\n  font: 900 52px 'Arial Black', Impact, sans-serif;\n  letter-spacing: -0.05em;\n}\nbutton {\n  background: #111;\n  color: #fff;\n  border-radius: 0;\n}\n#buy {\n  width: 100%;\n}\n.count {\n  display: flex;\n  align-items: center;\n  gap: 16px;\n  font-weight: 800;\n  font-size: 20px;\n}\n.sticker {\n  position: absolute;\n  display: grid;\n  place-items: center;\n  text-align: center;\n  width: clamp(84px, 13vw, 140px);\n  aspect-ratio: 1;\n  border-radius: 50%;\n  border: 4px solid #111;\n  background: #57e08a;\n  font-weight: 900;\n  line-height: 1;\n  rotate: var(--r);\n  cursor: grab;\n  touch-action: none;\n  user-select: none;\n  transition: scale 0.2s;\n  animation: stamp 0.5s 0.4s cubic-bezier(0.34, 1.7, 0.6, 1) backwards;\n}\n.sticker:active {\n  scale: 1.12;\n  cursor: grabbing;\n}\n.pink {\n  background: #ff9fd6;\n}\n@keyframes tape {\n  to {\n    transform: translateX(-50%);\n  }\n}\n@keyframes stamp {\n  from {\n    opacity: 0;\n    scale: 2.4;\n  }\n}\n@media (max-width: 600px) {\n  .pink {\n    display: none;\n  }\n}",
+    "javascript": "const $ = (s) => document.querySelector(s)\nlet count = 1\nconst [less, more] = document.querySelectorAll('.count button')\nfunction draw() {\n  $('output').textContent = count\n  $('#total').textContent = '$' + count * 39\n  less.disabled = count === 1\n}\nless.onclick = () => (count--, draw())\nmore.onclick = () => ((count = Math.min(9, count + 1)), draw())\n$('#buy').onclick = (e) => (e.currentTarget.textContent = count + ' saved. See you there!')\nfor (const sticker of document.querySelectorAll('.sticker')) {\n  let x = 0, y = 0, from\n  sticker.onpointerdown = (e) => {\n    from = { x: e.clientX - x, y: e.clientY - y }\n    sticker.setPointerCapture(e.pointerId)\n  }\n  sticker.onpointermove = (e) => {\n    if (!from) return\n    x = e.clientX - from.x\n    y = e.clientY - from.y\n    sticker.style.translate = `${x}px ${y}px`\n  }\n  sticker.onpointerup = sticker.onpointercancel = () => (from = null)\n}\ndraw()"
+  },
+  {
+    "id": "iso-city",
+    "name": "Isogrid — Isometric City",
+    "slug": "iso-city",
+    "category": "Isometric 3D",
+    "author": "Đăng Khoa",
+    "description": "Thành phố isometric 3D hiển thị mức tiêu thụ điện từng tòa.",
+    "overview": {
+      "purpose": "Trình bày số liệu theo vị trí.",
+      "features": [
+        "Mười sáu tòa nhà 3D",
+        "Tòa được chọn nhô lên",
+        "Chế độ ngày và đêm"
+      ],
+      "usage": "Nhấn một tòa nhà để xem số liệu.",
+      "customization": "Sửa mảng names và use.",
+      "responsive": "Bản đồ thu nhỏ theo chiều ngang màn hình.",
+      "technologies": [
+        "HTML5",
+        "Tailwind CSS",
+        "CSS",
+        "JavaScript"
+      ]
+    },
+    "tags": [
+      "website",
+      "landing",
+      "3d",
+      "isometric",
+      "dashboard"
+    ],
+    "likes": 356,
+    "createdAt": "2026-12-26",
+    "featured": false,
+    "html": "<header><b>▚ Isogrid</b><button aria-pressed=\"false\">Night</button></header>\n<main>\n  <section>\n    <h1>A city you can read at a glance.</h1>\n    <p>Select a building to see its energy use.</p>\n    <article aria-live=\"polite\"><small>Building</small><h2>Harbor One</h2><strong>42 kWh</strong><span class=\"meter\"><i></i></span></article>\n  </section>\n  <div class=\"stage\"><div class=\"grid\" aria-label=\"City map\"></div></div>\n</main>",
+    "css": ":root[data-theme] {\n  --sky: #dfeaff;\n  --ink: #14203a;\n  --top: #fff;\n  --left: #b9caee;\n  --right: #8ea6da;\n  --floor: #cddcf9;\n  --lit: #ff8a4c;\n  color-scheme: light;\n}\n:root.night {\n  --sky: #0c1226;\n  --ink: #eef3ff;\n  --top: #3b4a7d;\n  --left: #27335d;\n  --right: #1b2444;\n  --floor: #141c38;\n  --lit: #ffd45e;\n}\nbody {\n  display: flex;\n  flex-direction: column;\n  align-items: stretch;\n  padding: clamp(20px, 4vw, 48px);\n  background: var(--sky);\n  color: var(--ink);\n  transition: background 0.6s;\n  overflow-x: hidden;\n}\nheader {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n}\nheader button {\n  background: var(--ink);\n  color: var(--sky);\n}\nmain {\n  flex: 1;\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));\n  align-items: center;\n  gap: 20px;\n}\nh1 {\n  font-size: clamp(34px, 5vw, 66px);\n  line-height: 1.02;\n  letter-spacing: -0.05em;\n}\np,\nsmall {\n  color: color-mix(in srgb, var(--ink) 72%, transparent);\n}\np {\n  margin: 16px 0 24px;\n}\narticle {\n  max-width: 300px;\n  padding: 20px;\n  border-radius: 20px;\n  background: color-mix(in srgb, var(--top) 72%, transparent);\n}\nstrong {\n  font-size: 34px;\n}\n.meter {\n  display: block;\n  height: 7px;\n  border-radius: 9px;\n  background: var(--left);\n  overflow: hidden;\n}\n.meter i {\n  display: block;\n  height: 100%;\n  width: var(--use, 42%);\n  background: var(--lit);\n  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);\n}\n.stage {\n  height: clamp(340px, 48vw, 540px);\n  display: grid;\n  place-items: center;\n}\n.grid {\n  --u: clamp(44px, 6.4vw, 72px);\n  display: grid;\n  grid-template-columns: repeat(4, var(--u));\n  grid-auto-rows: var(--u);\n  gap: calc(var(--u) * 0.26);\n  padding: calc(var(--u) * 0.3);\n  background: var(--floor);\n  border-radius: 14px;\n  transform: translateY(18%) rotateX(55deg) rotateZ(45deg);\n  transform-style: preserve-3d;\n}\n.grid button {\n  --h: 60px;\n  position: relative;\n  padding: 0;\n  border-radius: 0;\n  background: none;\n  transform-style: preserve-3d;\n  filter: none;\n  scale: none;\n}\n.grid button i {\n  position: absolute;\n  transition:\n    transform 0.6s cubic-bezier(0.34, 1.4, 0.6, 1),\n    height 0.6s cubic-bezier(0.34, 1.4, 0.6, 1),\n    width 0.6s cubic-bezier(0.34, 1.4, 0.6, 1),\n    background 0.4s;\n}\n.grid i:nth-child(1) {\n  inset: 0;\n  background: var(--top);\n  transform: translateZ(var(--h));\n}\n.grid i:nth-child(2) {\n  left: 0;\n  right: 0;\n  top: 100%;\n  height: var(--h);\n  background:\n    repeating-linear-gradient(0deg, transparent 0 9px, #ffffff38 9px 14px),\n    var(--left);\n  transform-origin: top;\n  transform: rotateX(90deg);\n}\n.grid i:nth-child(3) {\n  top: 0;\n  bottom: 0;\n  left: 100%;\n  width: var(--h);\n  background:\n    repeating-linear-gradient(90deg, transparent 0 9px, #ffffff24 9px 14px),\n    var(--right);\n  transform-origin: left;\n  transform: rotateY(-90deg);\n}\n.grid [aria-pressed='true'] i:first-child,\n.grid button:hover i:first-child {\n  background: var(--lit);\n}",
+    "javascript": "const $ = (s) => document.querySelector(s)\nconst names = ['Harbor One', 'Pine Court', 'Old Mill', 'North Hall', 'Lumen', 'Atrium', 'Dock 7', 'Vista']\nconst use = [42, 28, 64, 35, 81, 22, 57, 73, 31, 48, 90, 26, 38, 69, 24, 52]\nconst grid = $('.grid')\nconst blocks = use.map((value, i) => {\n  const block = document.createElement('button')\n  const name = names[i % 8] + (i > 7 ? ' B' : '')\n  block.setAttribute('aria-label', name)\n  block.innerHTML = '<i></i><i></i><i></i>'\n  block.onclick = () => {\n    blocks.forEach((b, k) => {\n      b.setAttribute('aria-pressed', b === block)\n      b.style.setProperty('--h', use[k] * 1.25 + (b === block ? 34 : 0) + 'px')\n    })\n    $('h2').textContent = name\n    $('strong').textContent = value + ' kWh'\n    $('.meter').style.setProperty('--use', value + '%')\n  }\n  block.style.setProperty('--h', '4px')\n  grid.append(block)\n  return block\n})\nsetTimeout(() => blocks[0].click(), 250)\n$('header button').onclick = (e) => {\n  const night = document.documentElement.classList.toggle('night')\n  e.currentTarget.textContent = night ? 'Day' : 'Night'\n  e.currentTarget.setAttribute('aria-pressed', night)\n}"
+  },
+  {
+    "id": "kinetic-story",
+    "name": "Kinetic — Scroll Story",
+    "slug": "kinetic-story",
+    "category": "Motion",
+    "author": "Đăng Khoa",
+    "description": "Câu chuyện chuyển động theo tay cuộn với chữ rơi và thẻ lật.",
+    "overview": {
+      "purpose": "Kể chuyện thương hiệu bằng chuyển động.",
+      "features": [
+        "Chữ rơi từng ký tự",
+        "Dải chữ chạy theo cuộn",
+        "Thẻ lật vào khi xuất hiện"
+      ],
+      "usage": "Cuộn trong khung preview, nhấn nút cuối để phát lại.",
+      "customization": "Đổi tiêu đề trong hàm play.",
+      "responsive": "Thẻ xếp dọc trên màn hình hẹp.",
+      "technologies": [
+        "HTML5",
+        "Tailwind CSS",
+        "CSS",
+        "JavaScript"
+      ]
+    },
+    "tags": [
+      "website",
+      "landing",
+      "motion",
+      "editorial",
+      "animation"
+    ],
+    "likes": 327,
+    "createdAt": "2026-12-27",
+    "featured": false,
+    "html": "<div class=\"progress\"></div>\n<section class=\"cover\"><small>Issue 12 — Motion</small><h1 aria-label=\"In motion\">In motion</h1><p>Scroll the story ↓</p></section>\n<div class=\"ribbon\" aria-hidden=\"true\"><div>rhythm — pace — pause — rhythm — pace — pause —&nbsp;</div></div>\n<section class=\"scene\"><h2 class=\"reveal\">Every movement needs a reason.</h2><div class=\"cards\"><article class=\"reveal\"><b>01</b><h3>Guide</h3><p>Lead the eye to what changed.</p></article><article class=\"reveal\"><b>02</b><h3>Connect</h3><p>Show where a thing came from.</p></article><article class=\"reveal\"><b>03</b><h3>Respond</h3><p>Answer a touch right away.</p></article></div></section>\n<section class=\"end\"><button>Replay the opening</button></section>",
+    "css": ":root[data-theme] {\n  color-scheme: dark;\n}\nbody {\n  display: block;\n  place-items: normal;\n  padding: 0;\n  background: #f04e23;\n  color: #fff4e6;\n  overflow-x: hidden;\n}\n.progress {\n  position: fixed;\n  inset: 0 0 auto;\n  height: 5px;\n  background: #fff4e6;\n  transform: scaleX(var(--p, 0));\n  transform-origin: left;\n  z-index: 2;\n}\nsection {\n  padding: clamp(24px, 6vw, 80px);\n}\n.cover {\n  min-height: 92vh;\n  display: grid;\n  align-content: space-between;\n}\nsmall,\np {\n  color: inherit;\n}\nh1 {\n  font-size: clamp(64px, 17vw, 230px);\n  line-height: 0.9;\n  letter-spacing: -0.07em;\n  white-space: nowrap;\n}\nh1 span {\n  display: inline-block;\n  white-space: pre;\n  animation: drop 1s calc(var(--n) * 55ms) cubic-bezier(0.34, 1.5, 0.5, 1) backwards;\n  transition: translate 0.35s;\n}\nh1 span:hover {\n  translate: 0 -0.12em;\n}\n.ribbon {\n  overflow: hidden;\n  white-space: nowrap;\n  background: #1b1311;\n  padding: 18px 0;\n  font-size: clamp(28px, 5vw, 60px);\n  rotate: -2deg;\n  width: 104%;\n  margin-left: -2%;\n}\n.ribbon div {\n  width: max-content;\n  transform: translateX(calc(var(--p, 0) * -34%));\n}\n.scene {\n  padding-block: 120px;\n}\nh2 {\n  font-size: clamp(36px, 7vw, 92px);\n  letter-spacing: -0.055em;\n  line-height: 1;\n  max-width: 12ch;\n  margin-bottom: 60px;\n}\n.cards {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));\n  gap: 18px;\n  perspective: 900px;\n}\narticle {\n  background: #fff4e6;\n  color: #1b1311;\n  padding: 26px;\n  border-radius: 24px;\n  min-height: 230px;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\narticle b {\n  flex: 1;\n}\n.reveal {\n  opacity: 0;\n  transform: translateY(70px) rotateX(-38deg);\n  transition:\n    opacity 0.7s,\n    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);\n}\n.reveal:nth-child(2) {\n  transition-delay: 0.1s;\n}\n.reveal:nth-child(3) {\n  transition-delay: 0.2s;\n}\n.shown {\n  opacity: 1;\n  transform: none;\n}\n.end {\n  text-align: center;\n}\nbutton {\n  background: #1b1311;\n  color: #fff4e6;\n  border-radius: 99px;\n  padding: 16px 28px;\n}\n@keyframes drop {\n  from {\n    opacity: 0;\n    transform: translateY(-0.9em) rotate(14deg);\n  }\n}",
+    "javascript": "const title = document.querySelector('h1')\nfunction play() {\n  title.replaceChildren(\n    ...[...'In motion'].map((letter, i) => {\n      const span = document.createElement('span')\n      span.textContent = letter\n      span.style.setProperty('--n', i)\n      return span\n    }),\n  )\n}\nconst root = document.documentElement\naddEventListener(\n  'scroll',\n  () => root.style.setProperty('--p', scrollY / Math.max(1, root.scrollHeight - innerHeight)),\n  { passive: true },\n)\nconst seen = new IntersectionObserver((entries) =>\n  entries.forEach((e) => e.isIntersecting && e.target.classList.add('shown')),\n)\ndocument.querySelectorAll('.reveal').forEach((el) => seen.observe(el))\ndocument.querySelector('button').onclick = () => {\n  scrollTo({ top: 0, behavior: 'smooth' })\n  play()\n}\nplay()"
+  },
+  {
     "id": "saas-landing",
     "name": "Flow — SaaS Landing Page",
     "slug": "saas-landing",
@@ -3221,7 +3525,7 @@
     "createdAt": "2026-01-01",
     "featured": false,
     "html": "<header><b>◈ Flow</b><span>Product　 /　 Team workflow</span></header>\n<main>\n  <section>\n    <small>WORKSPACE 2.0</small>\n    <h1>Less busywork.<br />More flow.</h1>\n    <p>Plan, assign and deliver your next sprint in one space.</p>\n    <button>\n      Try Flow\n      <svg\n        width=\"20\"\n        height=\"20\"\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        stroke-width=\"1.7\"\n        stroke-linecap=\"round\"\n        stroke-linejoin=\"round\"\n        aria-hidden=\"true\"\n      >\n        <path d=\"M4 12h16m-7-7 7 7-7 7\" />\n      </svg>\n    </button>\n    <article hidden>\n      <b>Sprint 01</b>\n      <p>\n        <label><input type=\"checkbox\" /> Review release notes</label>\n      </p>\n      <label><input type=\"checkbox\" /> Publish roadmap</label>\n    </article>\n  </section>\n  <div class=\"row\">\n    <article>\n      <svg\n        width=\"20\"\n        height=\"20\"\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        stroke-width=\"1.7\"\n        stroke-linecap=\"round\"\n        stroke-linejoin=\"round\"\n        aria-hidden=\"true\"\n      >\n        <path d=\"m4 12 5 5L20 6\" />\n      </svg>\n      <h2>Scope</h2>\n      <p>Map a week at a glance.</p>\n    </article>\n    <article>\n      <svg\n        width=\"20\"\n        height=\"20\"\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        stroke-width=\"1.7\"\n        stroke-linecap=\"round\"\n        stroke-linejoin=\"round\"\n        aria-hidden=\"true\"\n      >\n        <path d=\"m4 12 5 5L20 6\" />\n      </svg>\n      <h2>Focus</h2>\n      <p>See only the tasks you own.</p>\n    </article>\n    <article>\n      <svg\n        width=\"20\"\n        height=\"20\"\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        stroke-width=\"1.7\"\n        stroke-linecap=\"round\"\n        stroke-linejoin=\"round\"\n        aria-hidden=\"true\"\n      >\n        <path d=\"m4 12 5 5L20 6\" />\n      </svg>\n      <h2>Ship</h2>\n      <p>Keep a running release log.</p>\n    </article>\n  </div>\n</main>\n<footer>© Flow Studio <small>Made for small teams</small></footer>",
-    "css": "body {\n  display: block;\n  place-items: normal;\n  padding: clamp(20px, 5vw, 68px);\n  max-width: 1500px;\n  margin: auto;\n}\nheader,\nfooter {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 20px;\n  flex-wrap: wrap;\n}\nh1 {\n  font-size: clamp(38px, 6vw, 94px);\n  line-height: 1.04;\n  letter-spacing: -0.055em;\n}\nsection {\n  margin: 5vw auto;\n}\nfooter {\n  margin-top: 48px;\n  border-top: 1px solid #8885;\n  padding-top: 22px;\n}\n.row {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));\n  gap: 20px;\n}\narticle {\n  padding: 24px;\n  border-radius: 22px;\n  background: var(--card);\n}\np {\n  margin: 12px 0;\n}\nbody {\n  background-image: radial-gradient(ellipse at top, #8254ff40, transparent 60%);\n}\nsection {\n  text-align: center;\n}\nheader b {\n  font-size: 26px;\n}\nh1 {\n  margin-top: 15px;\n}\nsmall,\nsvg {\n  color: var(--accent);\n}\nbutton svg {\n  color: inherit;\n}\nsection article {\n  max-width: 360px;\n  margin: 20px auto;\n}",
+    "css": "body {\n  display: block;\n  place-items: normal;\n  padding: clamp(20px, 5vw, 68px);\n  max-width: 1500px;\n  margin: auto;\n}\nheader,\nfooter {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 20px;\n  flex-wrap: wrap;\n}\nh1 {\n  font-size: clamp(38px, 6vw, 94px);\n  line-height: 1.04;\n  letter-spacing: -0.055em;\n}\nsection {\n  margin: 5vw auto;\n}\nfooter {\n  margin-top: 48px;\n  border-top: 1px solid #8885;\n  padding-top: 22px;\n}\n.row {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));\n  gap: 20px;\n}\narticle {\n  padding: 24px;\n  border-radius: 22px;\n  background: var(--card);\n}\np {\n  margin: 12px 0;\n}\nbody {\n  background-image: radial-gradient(ellipse at top, #8254ff40, transparent 60%);\n}\nsection {\n  text-align: center;\n}\nheader b {\n  font-size: 26px;\n}\nh1 {\n  margin-top: 15px;\n}\nsmall,\nsvg {\n  color: var(--accent);\n}\nbutton svg {\n  color: inherit;\n}\nsection article {\n  max-width: 360px;\n  margin: 20px auto;\n}\n\n/* Entrance and hover motion */\n@keyframes rise {\n  from {\n    opacity: 0;\n    transform: translateY(28px);\n  }\n}\nbody > * {\n  animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;\n}\nbody > :nth-child(2) {\n  animation-delay: 0.1s;\n}\nbody > :nth-child(n + 3) {\n  animation-delay: 0.2s;\n}\narticle,\ndetails {\n  transition:\n    translate 0.35s cubic-bezier(0.16, 1, 0.3, 1),\n    box-shadow 0.35s;\n}\narticle:hover {\n  translate: 0 -5px;\n  box-shadow: 0 18px 40px #0002;\n}",
     "javascript": "document.querySelector('button').onclick = () =>\n  document.querySelector('article').toggleAttribute('hidden')"
   },
   {
@@ -3255,7 +3559,7 @@
     "createdAt": "2026-01-02",
     "featured": false,
     "html": "<header>Minh D. / Independent designer <span>Hanoi, VN</span></header>\n<section>\n  <h1>Form & feeling.</h1>\n  Selected work　2024 — 2026\n</section>\n<main class=\"row\">\n  <details>\n    <summary>\n      01 / Loop\n      <div>Loop®</div>\n    </summary>\n    Creative direction for a circular fashion label.\n  </details>\n  <details>\n    <summary>\n      02 / Axis\n      <div>Axis</div>\n    </summary>\n    Identity and motion for a type foundry.\n  </details>\n</main>\n<footer>\n  Available for commissions <a href=\"mailto:minh@example.com\">minh@example.com</a>\n</footer>",
-    "css": "body {\n  display: block;\n  place-items: normal;\n  padding: clamp(20px, 5vw, 68px);\n  max-width: 1500px;\n  margin: auto;\n}\nheader,\nfooter {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 20px;\n  flex-wrap: wrap;\n}\nh1 {\n  font-size: clamp(38px, 6vw, 94px);\n  line-height: 1.04;\n  letter-spacing: -0.055em;\n}\nsection {\n  margin: 5vw auto;\n}\nfooter {\n  margin-top: 48px;\n  border-top: 1px solid #8885;\n  padding-top: 22px;\n}\n.row {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));\n  gap: 20px;\n}\narticle {\n  padding: 24px;\n  border-radius: 22px;\n  background: var(--card);\n}\np {\n  margin: 12px 0;\n}\nbody {\n  background: #eae7dd;\n  color: #141414;\n  font-family: Georgia;\n}\ndiv {\n  display: grid;\n  place-items: center;\n  font: bold 8vw Arial;\n  height: 32vw;\n  margin: 16px auto;\n  background: repeating-radial-gradient(\n    ellipse at 100%,\n    #c7ef4a,\n    #c7ef4a 15px,\n    #a9cd30 16px\n  );\n}\ndetails + details div {\n  color: #fff;\n  background: repeating-linear-gradient(40deg, #170bfa, #5f6dff 40px);\n}\na {\n  color: inherit;\n}",
+    "css": "body {\n  display: block;\n  place-items: normal;\n  padding: clamp(20px, 5vw, 68px);\n  max-width: 1500px;\n  margin: auto;\n}\nheader,\nfooter {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 20px;\n  flex-wrap: wrap;\n}\nh1 {\n  font-size: clamp(38px, 6vw, 94px);\n  line-height: 1.04;\n  letter-spacing: -0.055em;\n}\nsection {\n  margin: 5vw auto;\n}\nfooter {\n  margin-top: 48px;\n  border-top: 1px solid #8885;\n  padding-top: 22px;\n}\n.row {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));\n  gap: 20px;\n}\narticle {\n  padding: 24px;\n  border-radius: 22px;\n  background: var(--card);\n}\np {\n  margin: 12px 0;\n}\nbody {\n  background: #eae7dd;\n  color: #141414;\n  font-family: Georgia;\n}\ndiv {\n  display: grid;\n  place-items: center;\n  font: bold 8vw Arial;\n  height: 32vw;\n  margin: 16px auto;\n  background: repeating-radial-gradient(\n    ellipse at 100%,\n    #c7ef4a,\n    #c7ef4a 15px,\n    #a9cd30 16px\n  );\n}\ndetails + details div {\n  color: #fff;\n  background: repeating-linear-gradient(40deg, #170bfa, #5f6dff 40px);\n}\na {\n  color: inherit;\n}\n\n/* Entrance and hover motion */\n@keyframes rise {\n  from {\n    opacity: 0;\n    transform: translateY(28px);\n  }\n}\nbody > * {\n  animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;\n}\nbody > :nth-child(2) {\n  animation-delay: 0.1s;\n}\nbody > :nth-child(n + 3) {\n  animation-delay: 0.2s;\n}\narticle,\ndetails {\n  transition:\n    translate 0.35s cubic-bezier(0.16, 1, 0.3, 1),\n    box-shadow 0.35s;\n}\narticle:hover {\n  translate: 0 -5px;\n  box-shadow: 0 18px 40px #0002;\n}",
     "javascript": ""
   },
   {
@@ -3291,7 +3595,7 @@
     "createdAt": "2026-01-03",
     "featured": false,
     "html": "<aside>\n  <h2>Atlas.</h2>\n  <p>Workspace / Admin</p>\n  <b>Members</b>\n  <hr />\n  <p>3 of 5 seats used</p>\n  <progress value=\"3\" max=\"5\"></progress>\n</aside>\n<main>\n  <header>\n    <h2>Team directory</h2>\n    <span>Studio plan</span>\n  </header>\n  <section class=\"row\">\n    <article>\n      Members\n      <h2>03</h2>\n    </article>\n    <article>\n      Owners\n      <h2>01</h2>\n    </article>\n  </section>\n  <article>\n    <select aria-label=\"Filter role\">\n      <option>All roles</option>\n      <option>Owner</option>\n      <option>Editor</option>\n    </select>\n    <table>\n      <thead>\n        <tr>\n          <th>Name</th>\n          <th>Role</th>\n        </tr>\n      </thead>\n      <tbody>\n        <tr>\n          <td>Mai An</td>\n          <td>Owner</td>\n        </tr>\n        <tr>\n          <td>Long Vu</td>\n          <td>Editor</td>\n        </tr>\n        <tr>\n          <td>Lam Tran</td>\n          <td>Editor</td>\n        </tr>\n      </tbody>\n    </table>\n  </article>\n</main>",
-    "css": "body {\n  display: block;\n  place-items: normal;\n  padding: clamp(20px, 5vw, 68px);\n  max-width: 1500px;\n  margin: auto;\n}\nheader,\nfooter {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 20px;\n  flex-wrap: wrap;\n}\nh1 {\n  font-size: clamp(38px, 6vw, 94px);\n  line-height: 1.04;\n  letter-spacing: -0.055em;\n}\nsection {\n  margin: 5vw auto;\n}\nfooter {\n  margin-top: 48px;\n  border-top: 1px solid #8885;\n  padding-top: 22px;\n}\n.row {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));\n  gap: 20px;\n}\narticle {\n  padding: 24px;\n  border-radius: 22px;\n  background: var(--card);\n}\np {\n  margin: 12px 0;\n}\nbody {\n  display: grid;\n  grid-template-columns: 210px 1fr;\n  align-items: start;\n  justify-items: stretch;\n  gap: 5vw;\n}\naside {\n  background: var(--soft);\n  padding: 24px;\n  border-radius: 22px;\n}\nhr {\n  margin-block: 18px;\n}\nprogress,\ntable {\n  width: 100%;\n  accent-color: var(--accent);\n}\ntd,\nth {\n  text-align: left;\n  padding: 18px 6px;\n  border-bottom: 1px solid #9993;\n}\nmain {\n  min-width: 0;\n}\nh2 {\n  color: var(--accent);\n}\n@media (max-width: 660px) {\n  body {\n    display: block;\n  }\n  aside {\n    margin-bottom: 20px;\n  }\n}",
+    "css": "body {\n  display: block;\n  place-items: normal;\n  padding: clamp(20px, 5vw, 68px);\n  max-width: 1500px;\n  margin: auto;\n}\nheader,\nfooter {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 20px;\n  flex-wrap: wrap;\n}\nh1 {\n  font-size: clamp(38px, 6vw, 94px);\n  line-height: 1.04;\n  letter-spacing: -0.055em;\n}\nsection {\n  margin: 5vw auto;\n}\nfooter {\n  margin-top: 48px;\n  border-top: 1px solid #8885;\n  padding-top: 22px;\n}\n.row {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));\n  gap: 20px;\n}\narticle {\n  padding: 24px;\n  border-radius: 22px;\n  background: var(--card);\n}\np {\n  margin: 12px 0;\n}\nbody {\n  display: grid;\n  grid-template-columns: 210px 1fr;\n  align-items: start;\n  justify-items: stretch;\n  gap: 5vw;\n}\naside {\n  background: var(--soft);\n  padding: 24px;\n  border-radius: 22px;\n}\nhr {\n  margin-block: 18px;\n}\nprogress,\ntable {\n  width: 100%;\n  accent-color: var(--accent);\n}\ntd,\nth {\n  text-align: left;\n  padding: 18px 6px;\n  border-bottom: 1px solid #9993;\n}\nmain {\n  min-width: 0;\n}\nh2 {\n  color: var(--accent);\n}\n@media (max-width: 660px) {\n  body {\n    display: block;\n  }\n  aside {\n    margin-bottom: 20px;\n  }\n}\n\n/* Entrance and hover motion */\n@keyframes rise {\n  from {\n    opacity: 0;\n    transform: translateY(28px);\n  }\n}\nbody > * {\n  animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;\n}\nbody > :nth-child(2) {\n  animation-delay: 0.1s;\n}\nbody > :nth-child(n + 3) {\n  animation-delay: 0.2s;\n}\narticle,\ndetails {\n  transition:\n    translate 0.35s cubic-bezier(0.16, 1, 0.3, 1),\n    box-shadow 0.35s;\n}\narticle:hover {\n  translate: 0 -5px;\n  box-shadow: 0 18px 40px #0002;\n}",
     "javascript": "document.querySelector('select').onchange = (e) =>\n  document\n    .querySelectorAll('tbody tr')\n    .forEach(\n      (row) =>\n        (row.hidden =\n          e.target.selectedIndex > 0 && row.cells[1].textContent !== e.target.value),\n    )"
   },
   {
@@ -3326,7 +3630,7 @@
     "createdAt": "2026-01-04",
     "featured": false,
     "html": "<header>\n  <h2>mono / studio</h2>\n  <output>Bag (0) · $0</output>\n</header>\n<section>\n  <h1>Soft lighting.</h1>\n  <p>Small-batch lamps for slow evenings.</p>\n</section>\n<main class=\"row\">\n  <article style=\"--lamp: #f87943\">\n    <div></div>\n    <h2>Sunset</h2>\n    <p>Powder-coated steel</p>\n    <button data-price=\"89\">Add · $89</button>\n  </article>\n  <article style=\"--lamp: #b4bf89\">\n    <div></div>\n    <h2>Matcha</h2>\n    <p>Powder-coated steel</p>\n    <button data-price=\"99\">Add · $99</button>\n  </article>\n  <article style=\"--lamp: #d7b092\">\n    <div></div>\n    <h2>Clay</h2>\n    <p>Powder-coated steel</p>\n    <button data-price=\"109\">Add · $109</button>\n  </article>\n</main>\n<footer><b>Brushed by hand</b><button>Clear cart</button></footer>",
-    "css": "body {\n  display: block;\n  place-items: normal;\n  padding: clamp(20px, 5vw, 68px);\n  max-width: 1500px;\n  margin: auto;\n}\nheader,\nfooter {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 20px;\n  flex-wrap: wrap;\n}\nh1 {\n  font-size: clamp(38px, 6vw, 94px);\n  line-height: 1.04;\n  letter-spacing: -0.055em;\n}\nsection {\n  margin: 5vw auto;\n}\nfooter {\n  margin-top: 48px;\n  border-top: 1px solid #8885;\n  padding-top: 22px;\n}\n.row {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));\n  gap: 20px;\n}\narticle {\n  padding: 24px;\n  border-radius: 22px;\n  background: var(--card);\n}\np {\n  margin: 12px 0;\n}\nbody {\n  background: #f6f4f0;\n  color: #241f18;\n  --muted: #746d62;\n}\narticle {\n  background: #ebe7df;\n  text-align: center;\n}\ndiv {\n  margin: 36px auto;\n  width: 140px;\n  height: 75px;\n  border-radius: 120px 120px 5px 5px;\n  background: linear-gradient(90deg, #0003, #fff3, #0002), var(--lamp);\n  box-shadow: 0 24px 22px #ffaadb30;\n  position: relative;\n  margin-bottom: 100px;\n}\ndiv:after {\n  content: '';\n  position: absolute;\n  left: 54px;\n  top: 74px;\n  width: 32px;\n  height: 72px;\n  background: var(--lamp);\n  border-radius: 0 0 5px 5px;\n}\nbutton {\n  background: #231f1c;\n  color: white;\n  border-radius: 40px;\n}",
+    "css": "body {\n  display: block;\n  place-items: normal;\n  padding: clamp(20px, 5vw, 68px);\n  max-width: 1500px;\n  margin: auto;\n}\nheader,\nfooter {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 20px;\n  flex-wrap: wrap;\n}\nh1 {\n  font-size: clamp(38px, 6vw, 94px);\n  line-height: 1.04;\n  letter-spacing: -0.055em;\n}\nsection {\n  margin: 5vw auto;\n}\nfooter {\n  margin-top: 48px;\n  border-top: 1px solid #8885;\n  padding-top: 22px;\n}\n.row {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));\n  gap: 20px;\n}\narticle {\n  padding: 24px;\n  border-radius: 22px;\n  background: var(--card);\n}\np {\n  margin: 12px 0;\n}\nbody {\n  background: #f6f4f0;\n  color: #241f18;\n  --muted: #746d62;\n}\narticle {\n  background: #ebe7df;\n  text-align: center;\n}\ndiv {\n  margin: 36px auto;\n  width: 140px;\n  height: 75px;\n  border-radius: 120px 120px 5px 5px;\n  background: linear-gradient(90deg, #0003, #fff3, #0002), var(--lamp);\n  box-shadow: 0 24px 22px #ffaadb30;\n  position: relative;\n  margin-bottom: 100px;\n}\ndiv:after {\n  content: '';\n  position: absolute;\n  left: 54px;\n  top: 74px;\n  width: 32px;\n  height: 72px;\n  background: var(--lamp);\n  border-radius: 0 0 5px 5px;\n}\nbutton {\n  background: #231f1c;\n  color: white;\n  border-radius: 40px;\n}\n\n/* Entrance and hover motion */\n@keyframes rise {\n  from {\n    opacity: 0;\n    transform: translateY(28px);\n  }\n}\nbody > * {\n  animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;\n}\nbody > :nth-child(2) {\n  animation-delay: 0.1s;\n}\nbody > :nth-child(n + 3) {\n  animation-delay: 0.2s;\n}\narticle,\ndetails {\n  transition:\n    translate 0.35s cubic-bezier(0.16, 1, 0.3, 1),\n    box-shadow 0.35s;\n}\narticle:hover {\n  translate: 0 -5px;\n  box-shadow: 0 18px 40px #0002;\n}",
     "javascript": "let n = 0,\n  total = 0\ndocument.onclick = (e) => {\n  if (!e.target.matches('button')) return\n  if (e.target.dataset.price) {\n    n++\n    total += Number(e.target.dataset.price)\n  } else {\n    n = total = 0\n  }\n  document.querySelector('output').textContent = 'Bag (' + n + ') · $' + total\n}"
   },
   {
@@ -3360,7 +3664,7 @@
     "createdAt": "2026-01-05",
     "featured": true,
     "html": "<header>THE FIELD NOTES　/　VOL. 04 <span>Autumn 2026</span></header>\n<main>\n  <section>\n    <small>Essay — 01</small>\n    <h1>The quiet side<br />of design.</h1>\n    <p>Leave a margin. It gives a sentence room to breathe and a reader time to think.</p>\n  </section>\n  <h2>Notebook</h2>\n  <details open>\n    <summary>02　/　A daily sketch</summary>\n    <p>\n      One sheet of paper, a pencil and ten minutes. Draw the same object three times to\n      find its simplest shape.\n    </p>\n  </details>\n  <details>\n    <summary>03　/　On texture</summary>\n    <p>\n      Use texture to mark a change of material. A small shift can give more depth than a\n      heavy shadow.\n    </p>\n  </details>\n</main>\n<footer>Written by An Le</footer>",
-    "css": "body {\n  display: block;\n  place-items: normal;\n  padding: clamp(20px, 5vw, 68px);\n  max-width: 1500px;\n  margin: auto;\n}\nheader,\nfooter {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 20px;\n  flex-wrap: wrap;\n}\nh1 {\n  font-size: clamp(38px, 6vw, 94px);\n  line-height: 1.04;\n  letter-spacing: -0.055em;\n}\nsection {\n  margin: 5vw auto;\n}\nfooter {\n  margin-top: 48px;\n  border-top: 1px solid #8885;\n  padding-top: 22px;\n}\n.row {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));\n  gap: 20px;\n}\narticle {\n  padding: 24px;\n  border-radius: 22px;\n  background: var(--card);\n}\np {\n  margin: 12px 0;\n}\nbody {\n  font: 20px Georgia;\n  background: #faf4e8;\n  color: #3b281e;\n  --muted: #533d30;\n  max-width: 980px;\n}\nheader,\nsmall {\n  font: 14px system-ui;\n}\nsection {\n  padding: 5vw;\n  background: #e6d6bf;\n}\nh1 {\n  font-weight: 400;\n  font-style: italic;\n  margin: 20px 0;\n}\ndetails {\n  padding: 20px 0;\n  border-bottom: 1px solid #6542;\n}\np {\n  line-height: 1.6;\n}",
+    "css": "body {\n  display: block;\n  place-items: normal;\n  padding: clamp(20px, 5vw, 68px);\n  max-width: 1500px;\n  margin: auto;\n}\nheader,\nfooter {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 20px;\n  flex-wrap: wrap;\n}\nh1 {\n  font-size: clamp(38px, 6vw, 94px);\n  line-height: 1.04;\n  letter-spacing: -0.055em;\n}\nsection {\n  margin: 5vw auto;\n}\nfooter {\n  margin-top: 48px;\n  border-top: 1px solid #8885;\n  padding-top: 22px;\n}\n.row {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));\n  gap: 20px;\n}\narticle {\n  padding: 24px;\n  border-radius: 22px;\n  background: var(--card);\n}\np {\n  margin: 12px 0;\n}\nbody {\n  font: 20px Georgia;\n  background: #faf4e8;\n  color: #3b281e;\n  --muted: #533d30;\n  max-width: 980px;\n}\nheader,\nsmall {\n  font: 14px system-ui;\n}\nsection {\n  padding: 5vw;\n  background: #e6d6bf;\n}\nh1 {\n  font-weight: 400;\n  font-style: italic;\n  margin: 20px 0;\n}\ndetails {\n  padding: 20px 0;\n  border-bottom: 1px solid #6542;\n}\np {\n  line-height: 1.6;\n}\n\n/* Entrance and hover motion */\n@keyframes rise {\n  from {\n    opacity: 0;\n    transform: translateY(28px);\n  }\n}\nbody > * {\n  animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;\n}\nbody > :nth-child(2) {\n  animation-delay: 0.1s;\n}\nbody > :nth-child(n + 3) {\n  animation-delay: 0.2s;\n}\narticle,\ndetails {\n  transition:\n    translate 0.35s cubic-bezier(0.16, 1, 0.3, 1),\n    box-shadow 0.35s;\n}\narticle:hover {\n  translate: 0 -5px;\n  box-shadow: 0 18px 40px #0002;\n}",
     "javascript": ""
   },
   {
@@ -3397,7 +3701,7 @@
     "createdAt": "2026-01-06",
     "featured": false,
     "html": "<header><b>MUSE ✧</b><span>Writing room</span></header>\n<main>\n  <div>\n    <svg\n      width=\"64\"\n      height=\"64\"\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      stroke-width=\"1.7\"\n      stroke-linecap=\"round\"\n      stroke-linejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"M10 3Q9 12 2 13q7 1 8 9 1-8 8-9-7-1-8-10ZM19 2v6m-3-3h6m-2 12v4m-2-2h4\" />\n    </svg>\n  </div>\n  <h1>Start with a spark.</h1>\n  <p>Sketch a story from a single idea.</p>\n  <form class=\"flex flex-wrap gap-3\">\n    <input\n      required\n      maxlength=\"120\"\n      placeholder=\"A trip to Kyoto\"\n      aria-label=\"Topic\"\n    /><button>Outline</button>\n  </form>\n  <output></output>\n</main>\n<footer>Local demo · Rule-based outlines</footer>",
-    "css": "body {\n  display: block;\n  place-items: normal;\n  padding: clamp(20px, 5vw, 68px);\n  max-width: 1500px;\n  margin: auto;\n}\nheader,\nfooter {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 20px;\n  flex-wrap: wrap;\n}\nh1 {\n  font-size: clamp(38px, 6vw, 94px);\n  line-height: 1.04;\n  letter-spacing: -0.055em;\n}\nsection {\n  margin: 5vw auto;\n}\nfooter {\n  margin-top: 48px;\n  border-top: 1px solid #8885;\n  padding-top: 22px;\n}\n.row {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));\n  gap: 20px;\n}\narticle {\n  padding: 24px;\n  border-radius: 22px;\n  background: var(--card);\n}\np {\n  margin: 12px 0;\n}\nbody {\n  background: radial-gradient(circle at 50% 5%, #284f65, transparent 60%), #0b1018;\n  color: white;\n  --muted: #ceecf4;\n}\nmain {\n  text-align: center;\n  padding: 9vh 0;\n}\nsvg {\n  margin: 24px auto;\n  color: #99fbe6;\n}\nform {\n  margin: 32px auto;\n  max-width: 620px;\n}\ninput {\n  flex: 1 1 220px;\n}\nbutton {\n  background: #99fbe6;\n}\noutput {\n  white-space: pre-line;\n  line-height: 2;\n}",
+    "css": "body {\n  display: block;\n  place-items: normal;\n  padding: clamp(20px, 5vw, 68px);\n  max-width: 1500px;\n  margin: auto;\n}\nheader,\nfooter {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 20px;\n  flex-wrap: wrap;\n}\nh1 {\n  font-size: clamp(38px, 6vw, 94px);\n  line-height: 1.04;\n  letter-spacing: -0.055em;\n}\nsection {\n  margin: 5vw auto;\n}\nfooter {\n  margin-top: 48px;\n  border-top: 1px solid #8885;\n  padding-top: 22px;\n}\n.row {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));\n  gap: 20px;\n}\narticle {\n  padding: 24px;\n  border-radius: 22px;\n  background: var(--card);\n}\np {\n  margin: 12px 0;\n}\nbody {\n  background: radial-gradient(circle at 50% 5%, #284f65, transparent 60%), #0b1018;\n  color: white;\n  --muted: #ceecf4;\n}\nmain {\n  text-align: center;\n  padding: 9vh 0;\n}\nsvg {\n  margin: 24px auto;\n  color: #99fbe6;\n}\nform {\n  margin: 32px auto;\n  max-width: 620px;\n}\ninput {\n  flex: 1 1 220px;\n}\nbutton {\n  background: #99fbe6;\n}\noutput {\n  white-space: pre-line;\n  line-height: 2;\n}\n\n/* Entrance and hover motion */\n@keyframes rise {\n  from {\n    opacity: 0;\n    transform: translateY(28px);\n  }\n}\nbody > * {\n  animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;\n}\nbody > :nth-child(2) {\n  animation-delay: 0.1s;\n}\nbody > :nth-child(n + 3) {\n  animation-delay: 0.2s;\n}\narticle,\ndetails {\n  transition:\n    translate 0.35s cubic-bezier(0.16, 1, 0.3, 1),\n    box-shadow 0.35s;\n}\narticle:hover {\n  translate: 0 -5px;\n  box-shadow: 0 18px 40px #0002;\n}",
     "javascript": "document.querySelector('form').onsubmit = (e) => {\n  e.preventDefault()\n  const idea = document.querySelector('input').value\n  document.querySelector('output').textContent =\n    '01 · Why ' +\n    idea +\n    ' matters\\n02 · A new approach to ' +\n    idea +\n    '\\n03 · Lessons to take home'\n}"
   },
   {
@@ -3433,7 +3737,7 @@
     "createdAt": "2026-01-07",
     "featured": false,
     "html": "<header>OFFSET® <button>Start a brief ↗</button></header>\n<aside hidden>\n  Briefs → office@example.com · Include your goals, budget and timeline.\n</aside>\n<section>\n  <h1>WE SHAPE<br />WHAT’S NEXT.</h1>\n  <p>Independent digital design office based in Saigon.</p>\n</section>\n<main class=\"row\">\n  <article>\n    01 / BRAND\n    <h2>Visual systems</h2>\n  </article>\n  <article>\n    02 / WEB\n    <h2>Digital experiences</h2>\n  </article>\n  <article>\n    03 / MOTION\n    <h2>Art direction</h2>\n  </article>\n</main>\n<footer>GMT +7　/　Working worldwide</footer>",
-    "css": "body {\n  display: block;\n  place-items: normal;\n  padding: clamp(20px, 5vw, 68px);\n  max-width: 1500px;\n  margin: auto;\n}\nheader,\nfooter {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 20px;\n  flex-wrap: wrap;\n}\nh1 {\n  font-size: clamp(38px, 6vw, 94px);\n  line-height: 1.04;\n  letter-spacing: -0.055em;\n}\nsection {\n  margin: 5vw auto;\n}\nfooter {\n  margin-top: 48px;\n  border-top: 1px solid #8885;\n  padding-top: 22px;\n}\n.row {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));\n  gap: 20px;\n}\narticle {\n  padding: 24px;\n  border-radius: 22px;\n  background: var(--card);\n}\np {\n  margin: 12px 0;\n}\nbody {\n  background: #ff5a22;\n  color: #160c07;\n  --muted: #160c07;\n  font-weight: 700;\n}\nh1 {\n  font-size: 11vw;\n  line-height: 0.85;\n  letter-spacing: -0.08em;\n}\nbutton,\narticle {\n  background: #171310;\n  color: #fff1da;\n  border-radius: 0;\n}\narticle {\n  padding-top: 62px;\n}\naside {\n  background: #fff1da;\n  padding: 20px;\n  margin-top: 25px;\n}",
+    "css": "body {\n  display: block;\n  place-items: normal;\n  padding: clamp(20px, 5vw, 68px);\n  max-width: 1500px;\n  margin: auto;\n}\nheader,\nfooter {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 20px;\n  flex-wrap: wrap;\n}\nh1 {\n  font-size: clamp(38px, 6vw, 94px);\n  line-height: 1.04;\n  letter-spacing: -0.055em;\n}\nsection {\n  margin: 5vw auto;\n}\nfooter {\n  margin-top: 48px;\n  border-top: 1px solid #8885;\n  padding-top: 22px;\n}\n.row {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));\n  gap: 20px;\n}\narticle {\n  padding: 24px;\n  border-radius: 22px;\n  background: var(--card);\n}\np {\n  margin: 12px 0;\n}\nbody {\n  background: #ff5a22;\n  color: #160c07;\n  --muted: #160c07;\n  font-weight: 700;\n}\nh1 {\n  font-size: 11vw;\n  line-height: 0.85;\n  letter-spacing: -0.08em;\n}\nbutton,\narticle {\n  background: #171310;\n  color: #fff1da;\n  border-radius: 0;\n}\narticle {\n  padding-top: 62px;\n}\naside {\n  background: #fff1da;\n  padding: 20px;\n  margin-top: 25px;\n}\n\n/* Entrance and hover motion */\n@keyframes rise {\n  from {\n    opacity: 0;\n    transform: translateY(28px);\n  }\n}\nbody > * {\n  animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;\n}\nbody > :nth-child(2) {\n  animation-delay: 0.1s;\n}\nbody > :nth-child(n + 3) {\n  animation-delay: 0.2s;\n}\narticle,\ndetails {\n  transition:\n    translate 0.35s cubic-bezier(0.16, 1, 0.3, 1),\n    box-shadow 0.35s;\n}\narticle:hover {\n  translate: 0 -5px;\n  box-shadow: 0 18px 40px #0002;\n}",
     "javascript": "document.querySelector('button').onclick = () =>\n  document.querySelector('aside').toggleAttribute('hidden')"
   },
   {
@@ -3470,7 +3774,7 @@
     "createdAt": "2026-01-08",
     "featured": true,
     "html": "<header>\n  <h2>Pulse / Reports</h2>\n  <span>Jan — Jun 2026</span>\n</header>\n<section>\n  <article>\n    <header>\n      <h2>Overview</h2>\n      <label\n        >Metric\n        <select>\n          <option>Views</option>\n          <option>Sales</option>\n        </select></label\n      >\n    </header>\n    <figure></figure>\n  </article>\n</section>\n<main class=\"row\">\n  <article>\n    Direct\n    <h2>54%</h2>\n  </article>\n  <article>\n    Organic\n    <h2>31%</h2>\n  </article>\n  <article>\n    Referral\n    <h2>15%</h2>\n  </article>\n</main>\n<footer>Traffic sources · All devices</footer>",
-    "css": "body {\n  display: block;\n  place-items: normal;\n  padding: clamp(20px, 5vw, 68px);\n  max-width: 1500px;\n  margin: auto;\n}\nheader,\nfooter {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 20px;\n  flex-wrap: wrap;\n}\nh1 {\n  font-size: clamp(38px, 6vw, 94px);\n  line-height: 1.04;\n  letter-spacing: -0.055em;\n}\nsection {\n  margin: 5vw auto;\n}\nfooter {\n  margin-top: 48px;\n  border-top: 1px solid #8885;\n  padding-top: 22px;\n}\n.row {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));\n  gap: 20px;\n}\narticle {\n  padding: 24px;\n  border-radius: 22px;\n  background: var(--card);\n}\np {\n  margin: 12px 0;\n}\nbody {\n  --accent: #38c79f;\n}\nfigure {\n  display: flex;\n  align-items: end;\n  gap: 3%;\n  height: 225px;\n  margin-top: 25px;\n}\ndiv {\n  flex: 1;\n  background: linear-gradient(var(--accent), #38c79f55);\n  border-radius: 10px 10px 0 0;\n  text-align: center;\n  color: #082315;\n  font-weight: 600;\n  font-size: 13px;\n}\nh2 {\n  color: var(--accent);\n}\nselect {\n  max-width: 120px;\n}",
+    "css": "body {\n  display: block;\n  place-items: normal;\n  padding: clamp(20px, 5vw, 68px);\n  max-width: 1500px;\n  margin: auto;\n}\nheader,\nfooter {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 20px;\n  flex-wrap: wrap;\n}\nh1 {\n  font-size: clamp(38px, 6vw, 94px);\n  line-height: 1.04;\n  letter-spacing: -0.055em;\n}\nsection {\n  margin: 5vw auto;\n}\nfooter {\n  margin-top: 48px;\n  border-top: 1px solid #8885;\n  padding-top: 22px;\n}\n.row {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));\n  gap: 20px;\n}\narticle {\n  padding: 24px;\n  border-radius: 22px;\n  background: var(--card);\n}\np {\n  margin: 12px 0;\n}\nbody {\n  --accent: #38c79f;\n}\nfigure {\n  display: flex;\n  align-items: end;\n  gap: 3%;\n  height: 225px;\n  margin-top: 25px;\n}\ndiv {\n  flex: 1;\n  background: linear-gradient(var(--accent), #38c79f55);\n  border-radius: 10px 10px 0 0;\n  text-align: center;\n  color: #082315;\n  font-weight: 600;\n  font-size: 13px;\n}\nh2 {\n  color: var(--accent);\n}\nselect {\n  max-width: 120px;\n}\n\n/* Entrance and hover motion */\n@keyframes rise {\n  from {\n    opacity: 0;\n    transform: translateY(28px);\n  }\n}\nbody > * {\n  animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;\n}\nbody > :nth-child(2) {\n  animation-delay: 0.1s;\n}\nbody > :nth-child(n + 3) {\n  animation-delay: 0.2s;\n}\narticle,\ndetails {\n  transition:\n    translate 0.35s cubic-bezier(0.16, 1, 0.3, 1),\n    box-shadow 0.35s;\n}\narticle:hover {\n  translate: 0 -5px;\n  box-shadow: 0 18px 40px #0002;\n}",
     "javascript": "const menu = document.querySelector('select')\nmenu.onchange = () => {\n  const values = menu.selectedIndex ? [36, 45, 60, 44, 67, 73] : [92, 60, 76, 55, 88, 94]\n  document.querySelector('figure').replaceChildren(\n    ...values.map((x, i) => {\n      const bar = document.createElement('div')\n      bar.style.height = x + '%'\n      bar.textContent = x\n      bar.title = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'][i]\n      return bar\n    }),\n  )\n}\nmenu.onchange()"
   }
 ]
@@ -4503,7 +4807,11 @@ body {
   background: var(--canvas);
   color: var(--text);
   font:
-    16px/1.5 system-ui,
+    16px/1.5 -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
     sans-serif;
   overflow-wrap: anywhere;
 }
@@ -4561,6 +4869,78 @@ select {
   padding: 12px;
   color: inherit;
   min-width: 0;
+}
+input:is([type='checkbox'], [type='radio']) {
+  appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid color-mix(in srgb, var(--muted) 70%, transparent);
+  border-radius: 6px;
+  background: var(--soft);
+  vertical-align: -4px;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+input[type='radio'] {
+  border-radius: 50%;
+}
+input:is([type='checkbox'], [type='radio']):before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: #120d21;
+  clip-path: polygon(14% 47%, 4% 58%, 39% 90%, 97% 21%, 86% 11%, 38% 68%);
+  scale: 0;
+  transition: scale 0.25s cubic-bezier(0.34, 1.6, 0.6, 1);
+}
+input[type='radio']:before {
+  width: 9px;
+  height: 9px;
+  clip-path: circle();
+}
+input:is([type='checkbox'], [type='radio']):checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+input:is([type='checkbox'], [type='radio']):checked:before {
+  scale: 1;
+}
+/* Styled menu where the browser supports it, the native one elsewhere */
+@supports (appearance: base-select) {
+  select,
+  select::picker(select) {
+    appearance: base-select;
+  }
+  select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  select::picker(select) {
+    margin-top: 6px;
+    padding: 6px;
+    border: 1px solid #9994;
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 16px 40px #0004;
+  }
+  option {
+    padding: 9px 12px;
+    border-radius: 9px;
+  }
+  option:is(:hover, :focus-visible) {
+    background: var(--soft);
+  }
+  option:checked {
+    color: var(--accent);
+    font-weight: 600;
+  }
 }
 hr {
   border: 0;
@@ -4787,7 +5167,9 @@ const state = {
   likes: read('likes', []),
   saves: read('saves', []),
   recent: read('recent', []),
-  notes: read('notes', []).filter((n) => typeof n?.text === 'string'),
+  notes: read('notes', []).filter(
+    (n) => typeof n?.text === 'string' && n.text !== 'Đã áp dụng giao diện',
+  ),
 }
 let timer
 function toast(message) {
@@ -5249,11 +5631,18 @@ const letGo = (ok) => {
 }
 pull.onpointerup = () => letGo(true)
 pull.onpointercancel = () => letGo(false)
-/* bấm hoặc nhấn Enter: đèn tự giật dây rồi đổi */
+/* Chỉ kéo dây mới đổi giao diện. Chạm thì đèn đung đưa và nhắc cách kéo.
+   Bàn phím và trình đọc màn hình không kéo được nên vẫn dùng Enter (detail = 0). */
 pull.onclick = (e) => {
   if (pulled && e.detail) {
     pulled = false
     return
+  }
+  if (e.detail) {
+    L.peek = performance.now() + 900
+    L.b.vx += 90
+    wake()
+    return toast('Kéo dây đèn xuống rồi thả để đổi sáng, tối.')
   }
   L.peek = performance.now() + 1700
   L.p.vy += 900
@@ -5478,7 +5867,7 @@ function mxLoop(now) {
 MX.c.onpointermove = (e) => (MX.px = e.clientX - MX.c.getBoundingClientRect().left)
 MX.c.onpointerleave = () => (MX.px = -1e4)
 
-let slideObserver
+let slideObserver, tabObserver
 const reveal = new IntersectionObserver(
   (entries) => {
     let order = 0
@@ -5528,6 +5917,7 @@ function enterPage() {
   placeLamp()
   reveal.disconnect()
   slideObserver?.disconnect()
+  tabObserver?.disconnect()
   const heading = $('.hero h1,.intro h1')
   if (heading) speak(heading, 105)
   observeEntries(
@@ -5541,7 +5931,9 @@ function enterPage() {
     const move = () => positionMark(box, $('[aria-pressed=true]', box))
     slideObserver = new ResizeObserver(move)
     slideObserver.observe(box)
-    box.addEventListener('click', () => queueMicrotask(move))
+    // The click handler that updates aria-pressed runs later, so watch the attribute.
+    tabObserver = new MutationObserver(move)
+    tabObserver.observe(box, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] })
     move()
   }
 }
@@ -5773,6 +6165,53 @@ const ib = (id, label, symbol) =>
 // has form-action 'none', so no form can send data anywhere.
 const frame = (title, cls = 'live') =>
   `<iframe sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer" class="${cls}" title="${esc(title)}"></iframe>`
+// A preview laid out at a real device width, then scaled to fit the column.
+const DEVICES = {
+  desktop: { label: 'Desktop', width: 1280, height: 800 },
+  tablet: { label: 'Tablet', width: 820, height: 1100 },
+  mobile: { label: 'Phone', width: 390, height: 780 },
+}
+const device = (title) =>
+  `<div class="canvas"><div class="device"><div class="screen">${frame(title)}</div></div></div>`
+// A 1280 px page is unreadable on a phone, so phones start with the Phone layout.
+const startSize = () =>
+  innerWidth < 640 && state.prefs.size === 'desktop' ? 'mobile' : state.prefs.size
+const sizeTabs = () =>
+  `<div class="sizes" role="group" aria-label="Thiết bị">${Object.entries(DEVICES)
+    .map(([k, d]) => btn('size-' + k, d.label, k, 'chip'))
+    .join('')}</div>`
+function fitDevice(canvas) {
+  const d = DEVICES[canvas.dataset.size],
+    box = $('.device', canvas),
+    screen = $('.screen', canvas),
+    f = $('iframe', canvas)
+  if (!d || !f) return
+  const css = getComputedStyle(canvas)
+  const room = canvas.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight)
+  if (room <= 0) return
+  const edge = getComputedStyle(box)
+  const space =
+    room -
+    ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce(
+      (sum, k) => sum + parseFloat(edge[k]),
+      0,
+    )
+  const factor = Math.min(1, space / d.width, Math.max(460, innerHeight * 0.78) / d.height)
+  Object.assign(screen.style, { width: d.width * factor + 'px', height: d.height * factor + 'px' })
+  Object.assign(f.style, {
+    width: d.width + 'px',
+    height: d.height + 'px',
+    transform: `scale(${factor})`,
+  })
+}
+function setDevice(size) {
+  const canvas = $('.canvas', main)
+  canvas.dataset.size = size
+  fitDevice(canvas)
+  for (const b of main.querySelectorAll('[data-do^="size-"]'))
+    b.setAttribute('aria-pressed', b.dataset.do === 'size-' + size)
+}
+const fit = new ResizeObserver((entries) => entries.forEach((e) => fitDevice(e.target)))
 const options = (a, current) =>
   a
     .map((x) => `<option ${x === current ? 'selected' : ''} value="${esc(x)}">${esc(x)}</option>`)
@@ -5885,7 +6324,20 @@ function pump() {
   if (pumping) idle(pump)
 }
 // Without its own scrollbar, a card preview passes wheel and touch scrolling to the page.
-const MINI = '<style>html{overflow:hidden}</style>'
+// Several animated cards at once would slow down scrolling, so each one plays its opening,
+// rests, and moves again while the pointer is on it or for a while after a touch.
+const MINI = `<style>html{overflow:hidden}html.rest *,html.rest *:before,html.rest *:after{animation-play-state:paused!important}</style>
+<script>{
+const native=requestAnimationFrame.bind(window),held=[]
+let resting=false,timer
+window.requestAnimationFrame=f=>resting?held.push(f):native(f)
+const rest=()=>{resting=true;document.documentElement.classList.add('rest')}
+const wake=ms=>{clearTimeout(timer);if(resting){resting=false;document.documentElement.classList.remove('rest');held.splice(0).forEach(f=>native(f))}if(ms)timer=setTimeout(rest,ms)}
+document.addEventListener('pointerover',e=>wake(e.pointerType==='touch'?6000:0))
+document.addEventListener('pointerdown',e=>wake(e.pointerType==='touch'?6000:0))
+document.documentElement.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')wake(300)})
+wake(2500)
+}<\/script>`
 function mountStage(t) {
   const v = all().find((v) => v.id === t.dataset.preview)
   if (!v) return
@@ -5925,6 +6377,8 @@ function watch() {
   pending.clear()
   lazy.disconnect()
   scale.disconnect()
+  fit.disconnect()
+  main.querySelectorAll('.canvas').forEach((c) => fit.observe(c))
   main.querySelectorAll('[data-preview],.reveal').forEach((t) => lazy.observe(t))
 }
 const section = (name, symbol, path, body) => `<section class="shelf reveal">
@@ -6038,6 +6492,131 @@ function explorer(path, params, bookmarks = false) {
   return true
 }
 
+// ===== Danh sách chọn =====
+// The native select stays in the form and keeps its value and events. A button and one
+// shared dialog replace only its menu, so it follows the theme on every phone and browser.
+const menu = document.createElement('dialog')
+menu.id = 'options'
+document.body.append(menu)
+let picking = null
+function closeMenu() {
+  if (menu.open) menu.close()
+}
+menu.addEventListener('close', () => {
+  picking?.button.setAttribute('aria-expanded', 'false')
+  picking?.button.focus({ preventScroll: true })
+  picking = null
+})
+menu.onclick = (e) => {
+  const row = e.target.closest('[role=option]')
+  if (!row) return e.target === menu && closeMenu()
+  const { select } = picking,
+    index = Number(row.dataset.index),
+    changed = select.selectedIndex !== index
+  closeMenu()
+  if (!changed) return
+  select.selectedIndex = index
+  select.sync()
+  select.dispatchEvent(new Event('input', { bubbles: true }))
+  select.dispatchEvent(new Event('change', { bubbles: true }))
+}
+let typed = '',
+  typedAt = 0
+menu.onkeydown = (e) => {
+  const rows = $$('[role=option]', menu),
+    at = rows.indexOf(document.activeElement)
+  let next = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: rows.length - 1 }[e.key]
+  if (e.key === 'Tab') {
+    e.preventDefault()
+    return closeMenu()
+  }
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault()
+    return document.activeElement.click()
+  }
+  if (next === undefined && e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+    typed = (e.timeStamp - typedAt > 700 ? '' : typed) + norm(e.key)
+    typedAt = e.timeStamp
+    next = rows.findIndex((r) => norm(r.textContent).trim().startsWith(typed))
+    if (next < 0) return
+  }
+  if (next === undefined) return
+  e.preventDefault()
+  rows[Math.max(0, Math.min(rows.length - 1, next))].focus()
+}
+addEventListener('resize', closeMenu)
+function openMenu(select, button) {
+  let index = 0
+  const row = (o) =>
+    `<div role="option" tabindex="-1" data-index="${index++}" aria-selected="${o.selected}"><span>${esc(o.textContent)}</span>${o.selected ? icon('check', 17) : ''}</div>`
+  menu.innerHTML = `<p aria-hidden="true">${esc(button.dataset.name)}</p><div role="listbox" aria-label="${esc(button.dataset.name)}">${[
+    ...select.children,
+  ]
+    .map((c) =>
+      c.tagName === 'OPTGROUP'
+        ? `<h3>${esc(c.label)}</h3>${[...c.children].map(row).join('')}`
+        : row(c),
+    )
+    .join('')}</div>`
+  picking = { select, button }
+  button.setAttribute('aria-expanded', 'true')
+  menu.style.cssText = ''
+  menu.showModal()
+  // Phones get a bottom sheet from CSS. Wider screens anchor the list to its button.
+  if (innerWidth >= 640) {
+    const box = button.getBoundingClientRect(),
+      below = innerHeight - box.bottom - 16,
+      above = box.top - 16,
+      up = below < 240 && above > below
+    Object.assign(menu.style, {
+      margin: 0,
+      left: Math.max(8, Math.min(box.left, innerWidth - Math.max(box.width, 200) - 8)) + 'px',
+      right: 'auto',
+      width: Math.max(box.width, 200) + 'px',
+      maxHeight: Math.min(380, up ? above : below) + 'px',
+      top: up ? 'auto' : box.bottom + 8 + 'px',
+      bottom: up ? innerHeight - box.top + 8 + 'px' : 'auto',
+    })
+  }
+  const current = $('[aria-selected=true]', menu) || $('[role=option]', menu)
+  current?.focus({ preventScroll: true })
+  const list = $('[role=listbox]', menu)
+  if (current) list.scrollTop = current.offsetTop - list.offsetTop - list.clientHeight / 2 + 20
+}
+const nativeValue = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')
+function dressSelect(select) {
+  if (select.sync) return
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = 'select'
+  button.setAttribute('aria-haspopup', 'listbox')
+  button.setAttribute('aria-expanded', 'false')
+  button.dataset.name =
+    select.getAttribute('aria-label') || select.closest('label')?.firstChild.textContent.trim() || 'Chọn'
+  button.innerHTML = `<span></span>${icon('down', 17)}`
+  select.sync = () => {
+    const text = select.selectedOptions[0]?.textContent || ''
+    button.firstChild.textContent = text
+    button.setAttribute('aria-label', button.dataset.name + ': ' + text)
+  }
+  // Code that assigns select.value keeps working and updates the button.
+  Object.defineProperty(select, 'value', {
+    get: () => nativeValue.get.call(select),
+    set(value) {
+      nativeValue.set.call(select, value)
+      select.sync()
+    },
+  })
+  select.form?.addEventListener('reset', () => setTimeout(select.sync))
+  select.addEventListener('change', select.sync)
+  select.classList.add('native')
+  select.tabIndex = -1
+  select.setAttribute('aria-hidden', 'true')
+  button.onclick = () => openMenu(select, button)
+  select.before(button)
+  select.sync()
+}
+
 // ===== Tìm kiếm và thông báo =====
 const modal = $('#modal')
 modal.addEventListener('close', () => {
@@ -6146,7 +6725,7 @@ const labels = {
 }
 function detail(v) {
   let theme = mode(),
-    size = state.prefs.size,
+    size = startSize(),
     tab = 'HTML'
   const entries = Object.entries(labels).map(([k, title]) => [
     title,
@@ -6165,8 +6744,8 @@ function detail(v) {
  <section class="box !p-0 overflow-hidden">
  <div class="toolbar p-3 border-b border-line"><h2 class="ml-2 font-medium">Live Preview</h2><div class="flex items-center">
  ${v.template ? '' : `<a class="ib" href="#/inspector?id=${v.id}" title="Design Inspector" aria-label="Design Inspector">${icon('inspect')}</a>`}
- ${['desktop', 'tablet', 'mobile'].map((s) => ib('size-' + s, s, s)).join('')}${ib('mode', 'Sáng / tối', 'sun')}${ib('reset', 'Reset Preview', 'reset')}${ib('expand', 'Open Preview', 'external')}</div></div>
- <div class="canvas">${frame(v.name)}</div></section>
+ ${ib('mode', 'Sáng / tối', 'sun')}${ib('reset', 'Reset Preview', 'reset')}${ib('expand', 'Open Preview', 'external')}</div>${sizeTabs()}</div>
+ ${device(v.name)}</section>
  <div class="grid lg:grid-cols-[2fr_3fr] gap-5 mt-6 items-start">
  <section class="box"><div class="toolbar"><h2 class="text-xl font-semibold">Overview</h2>${btn('overview', 'Copy Overview', 'copy', 'chip')}</div>
  <p class="mt-5 leading-relaxed">${esc(v.description)}</p>
@@ -6178,12 +6757,7 @@ function detail(v) {
  <pre tabindex="0"><code></code></pre></section></div>
  ${related.length ? section('Related Components', 'layers', '', cards(related)) : ''}`
   const f = $('.canvas iframe')
-  function resize() {
-    f.style.maxWidth = { desktop: '100%', tablet: '768px', mobile: '390px' }[size]
-    main
-      .querySelectorAll('[data-do^="size-"]')
-      .forEach((b) => b.setAttribute('aria-pressed', b.dataset.do === 'size-' + size))
-  }
+  const resize = () => setDevice(size)
   function code() {
     $('pre code').textContent = bundle(v, theme)[tab] || '// Mẫu này không cần JavaScript.'
     main
@@ -6210,7 +6784,7 @@ function detail(v) {
       code()
     }
     if (id === 'reset') {
-      size = state.prefs.size
+      size = startSize()
       theme = mode()
       mount(f, v, theme)
       resize()
@@ -6348,7 +6922,7 @@ function studio(params) {
     timer,
     dirty = false,
     theme = '',
-    size = 'desktop'
+    size = startSize()
   main.innerHTML =
     intro('Creator Studio', 'Lưu và xuất bản trên thiết bị này. Chỉ chạy mã bạn tin cậy.') +
     `<div class="toolbar mb-5"><div class="flex flex-wrap gap-2">
@@ -6372,8 +6946,8 @@ function studio(params) {
        `<label class="field ${code.includes(key) ? 'sm:col-span-2' : ''}">${label}${key === 'category' ? `<select name="category">${options(db.cats)}</select>` : i < 4 ? `<input name="${key}" ${key === 'tags' ? '' : 'required'}>` : `<textarea spellcheck="false" rows="${i > 8 ? 6 : 2}" name="${key}" ${['css', 'javascript'].includes(key) ? '' : 'required'} class="${code.includes(key) ? 'font-mono text-[13px]' : ''}"></textarea>`}</label>`,
    )
    .join('')}</form>
- <div class="lg:sticky lg:top-24 min-w-0"><div class="toolbar mb-4"><b>Live Preview</b><div class="flex items-center">${['desktop', 'tablet', 'mobile'].map((s) => ib('size-' + s, s, s)).join('')}${ib('expand', 'Mở toàn màn hình', 'expand')}${btn('refresh', 'Chạy lại', 'reset', 'chip')}</div></div>
- ${frame('Studio')}
+ <div class="lg:sticky lg:top-24 min-w-0"><div class="toolbar mb-4"><b>Live Preview</b><div class="flex items-center">${ib('expand', 'Mở toàn màn hình', 'expand')}${btn('refresh', 'Chạy lại', 'reset', 'chip')}</div>${sizeTabs()}</div>
+ ${device('Studio')}
  <details class="box !p-3 mt-4" id="logs"><summary class="flex items-center justify-between text-sm font-medium">Console <span id="log-count" class="text-ink2">0</span></summary><pre tabindex="0" class="mt-3" aria-label="Console"></pre></details>
  <div class="flex gap-3 flex-wrap mt-4">${btn('draft', 'Save Draft', 'file')}${btn('publish', 'Publish Locally', 'upload', 'pill pill-main')}</div>
  <p class="text-sm text-ink2 mt-3">Ctrl/Cmd + S lưu mẫu. Nội dung đang sửa được tự động giữ lại trên thiết bị này.</p>
@@ -6410,11 +6984,7 @@ function studio(params) {
     if (!document.execCommand('insertText', false, text)) field.setRangeText(text, from, to, 'end')
     touch()
   }
-  function resize() {
-    $('.live', main).style.maxWidth = { desktop: '100%', tablet: '768px', mobile: '390px' }[size]
-    for (const b of main.querySelectorAll('[data-do^="size-"]'))
-      b.setAttribute('aria-pressed', b.dataset.do === 'size-' + size)
-  }
+  const resize = () => setDevice(size)
   // The palette goes first so that the author's own rules win.
   function painted() {
     const v = model(),
@@ -7014,7 +7584,7 @@ function tools(page, params) {
         ],
         [
           'Đổi giao diện',
-          'Nhấn bóng đèn hoặc kéo dây xuống rồi thả để đổi sáng và tối. Dùng Tab và Enter nếu thao tác bằng bàn phím. Chọn Themes để áp dụng bảng màu hoặc Auto trong cài đặt để theo hệ thống.',
+          'Kéo dây đèn xuống rồi thả để đổi sáng và tối. Dùng Tab và Enter nếu thao tác bằng bàn phím. Chọn Themes để áp dụng bảng màu hoặc Auto trong cài đặt để theo hệ thống.',
         ],
         [
           'Cài KhoaForge lên điện thoại',
@@ -7056,6 +7626,7 @@ function render(restore = false) {
   cleanup?.()
   cleanup = null
   if (modal.open) modal.close()
+  closeMenu()
   main.onclick = main.oninput = main.onchange = main.onsubmit = null
   main.className = 'wrap'
   main.replaceChildren()
@@ -7089,6 +7660,7 @@ function render(restore = false) {
   document.title = page
     ? $('h1', main).textContent + ' · KhoaForge'
     : 'KhoaForge — Design. Build. Create.'
+  main.querySelectorAll('select').forEach(dressSelect)
   watch()
   enterPage()
   if (!restore) {
@@ -7108,7 +7680,6 @@ function changeTheme(theme) {
   if (!save('prefs', { ...state.prefs, theme })) return
   const before = mode()
   apply()
-  notify('Đã áp dụng giao diện')
   const page = location.hash.slice(2).split(/[/?]/)[0]
   if (page === 'settings') render(true)
   else {

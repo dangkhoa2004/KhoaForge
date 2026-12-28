@@ -23,7 +23,7 @@ unique(records.map((v) => v.id))
 unique(records.map((v) => v.html))
 unique(icons.map((v) => v.name))
 unique(themes.map((v) => v.id))
-assert(items.length >= 40 && templates.length >= 8 && icons.length >= 142 && themes.length >= 17)
+assert(items.length >= 40 && templates.length >= 16 && icons.length >= 142 && themes.length >= 17)
 for (const name of categories)
   assert(
     items.some((v) => v.category === name),
