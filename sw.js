@@ -1,6 +1,14 @@
 // Network first, so a new deployment shows up at once. The cache only serves offline visits.
-const CACHE = 'khoaforge-v1'
-const FILES = ['./', './style.css', './manifest.webmanifest', './icons/icon-192.png']
+const CACHE = 'khoaforge-v2'
+const FILES = [
+  './',
+  './style.css',
+  './manifest.webmanifest',
+  './icons/icon-192.png',
+  ...[400, 500, 600, 700].flatMap((weight) =>
+    ['vi', 'latin'].map((part) => `./fonts/be-vietnam-pro-${weight}-${part}.woff2`),
+  ),
+]
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)))

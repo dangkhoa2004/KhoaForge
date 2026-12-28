@@ -5,7 +5,7 @@
   "scripts": {
     "build": "tailwindcss -i tailwind.css -o style.css --minify",
     "watch": "tailwindcss -i tailwind.css -o style.css --watch",
-    "start": "npx --yes serve@14 . -l 4173",
+    "start": "npx --yes serve@14 . -l 4173 -C",
     "check": "node check.js"
   },
   "devDependencies": {

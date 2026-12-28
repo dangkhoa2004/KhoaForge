@@ -1,6 +1,6 @@
 // Development check only. The deployed site does not load this file.
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 
 const read = (path) => readFileSync(path, 'utf8')
@@ -23,7 +23,7 @@ unique(records.map((v) => v.id))
 unique(records.map((v) => v.html))
 unique(icons.map((v) => v.name))
 unique(themes.map((v) => v.id))
-assert(items.length >= 40 && templates.length >= 8 && icons.length >= 142 && themes.length >= 17)
+assert(items.length >= 69 && templates.length >= 36 && icons.length >= 142 && themes.length >= 17)
 for (const name of categories)
   assert(
     items.some((v) => v.category === name),
@@ -81,6 +81,7 @@ for (const [path, classes] of [
   const css = path === 'style.css' ? read(path) : block(path)
   for (const name of classes) assert(css.includes('.' + name), path + ' · ' + name)
 }
+for (const [, file] of read('style.css').matchAll(/url\(["']?(\.\/fonts\/[^"')]+)/g)) assert(existsSync(file), file)
 const manifest = JSON.parse(read('manifest.webmanifest'))
 execFileSync(process.execPath, ['--check', 'sw.js'])
 for (const { src, sizes } of [
