@@ -1,0 +1,85 @@
+// Development check only. The deployed site does not load this file.
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+
+const read = (path) => readFileSync(path, 'utf8')
+const html = read('index.html')
+function block(id) {
+  const text = html.split('id="' + id + '">')[1]?.split('</script>')[0]
+  assert(text, 'Missing block ' + id)
+  return text
+}
+execFileSync(process.execPath, ['--input-type=module', '--check'], { input: block('app') })
+const json = (name) => JSON.parse(block(name + '-data'))
+const items = json('components')
+const templates = json('templates')
+const themes = json('themes')
+const icons = json('icons')
+const categories = Object.values(json('categories')).flat()
+const records = [...items, ...templates]
+const unique = (list) => assert.equal(list.length, new Set(list).size, 'Duplicate record')
+unique(records.map((v) => v.id))
+unique(records.map((v) => v.html))
+unique(icons.map((v) => v.name))
+unique(themes.map((v) => v.id))
+assert(items.length >= 40 && templates.length >= 8 && icons.length >= 30 && themes.length >= 7)
+for (const name of categories)
+  assert(
+    items.some((v) => v.category === name),
+    name,
+  )
+for (const item of items) assert(categories.includes(item.category), item.id)
+for (const v of records) {
+  assert.match(v.id, /^[a-z0-9]+(-[a-z0-9]+)*$/)
+  assert.equal(v.slug, v.id)
+  assert(Number.isInteger(v.likes) && v.likes >= 0 && Number.isFinite(Date.parse(v.createdAt)))
+  assert(typeof v.featured === 'boolean' && Array.isArray(v.tags))
+  for (const value of [
+    v.name,
+    v.category,
+    v.author,
+    v.description,
+    v.html,
+    v.overview.purpose,
+    v.overview.usage,
+    v.overview.customization,
+    v.overview.responsive,
+  ]) {
+    assert(typeof value === 'string' && value.trim(), v.id)
+  }
+  assert(v.overview.features.length && v.overview.technologies.length, v.id)
+  assert(typeof v.css === 'string' && typeof v.javascript === 'string')
+  if (v.javascript)
+    execFileSync(process.execPath, ['--input-type=commonjs', '--check'], { input: v.javascript })
+}
+for (const t of themes) {
+  for (const k of ['bg', 'stage', 'raise', 'hover', 'ink', 'ink2', 'tone', 'line'])
+    assert.match(t.colors[k], /^#[0-9a-f]{6}$/i)
+}
+for (const icon of icons) assert(icon.name && icon.category && /^m/i.test(icon.path))
+for (const [path, classes] of [
+  [
+    'style.css',
+    [
+      'pill-main',
+      'hero-grid',
+      'round',
+      'text-ink',
+      'grid',
+      'step',
+      'gap-3',
+      'min-w-0',
+      'items-center',
+      'justify-between',
+      'flex-wrap',
+    ],
+  ],
+  ['preview-utilities', ['grid', 'gap-3', 'flex', 'justify-between', 'items-center']],
+]) {
+  const css = path === 'style.css' ? read(path) : block(path)
+  for (const name of classes) assert(css.includes('.' + name), path + ' · ' + name)
+}
+console.log(
+  `OK · ${items.length} components · ${templates.length} templates · ${themes.length} themes · ${icons.length} icons`,
+)

@@ -10,6 +10,7 @@
 
 # Tài liệu nội bộ chép từ trang cũ
 /noi-dung-voxlabs.md
+/reference
 
 # Thư viện và kết quả build (khi chuyển Tailwind sang bản biên dịch)
 node_modules/
