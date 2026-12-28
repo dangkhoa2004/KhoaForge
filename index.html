@@ -8049,6 +8049,135 @@ function dressSelect(select) {
   select.sync()
 }
 
+// Keep the color input as the source for form reset, previews and exports.
+const colors = document.createElement('dialog')
+colors.id = 'colors'
+colors.setAttribute('aria-label', 'Chọn màu')
+document.body.append(colors)
+function openColors(field) {
+  const initial = field.value
+  colors.innerHTML = `<div class="flex items-center gap-3">
+    <span class="sample"></span><b class="grow text-sm">Chọn màu</b>
+    ${window.EyeDropper ? '<button class="ib" aria-label="Lấy màu trên màn hình" title="Lấy màu trên màn hình" id="dropper"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6 3-3a3 3 0 0 1 4 4l-3 3m-6-6 8 8M13 7 4 16l-1 5 5-1 9-9"/></svg></button>' : ''}
+    <button class="ib" aria-label="Đóng" autofocus>${icon('close', 18)}</button></div>
+    <div id="spectrum"><i></i></div>
+    <input type="range" aria-label="Sắc độ" min="0" max="360">
+    <div class="grid grid-cols-[1.8fr_1fr_1fr_1fr] gap-2 mt-2">
+      <label class="field">HEX<input maxlength="7" spellcheck="false" autocomplete="off"></label>
+      ${['R','G','B'].map(k => '<label class="field">' + k + '<input inputmode="numeric" maxlength="3"></label>').join('')}
+    </div>`
+  const plane = $('#spectrum'), point = $('i', plane)
+  const [hue, hex, ...channels] = $$('input', colors)
+  let h = 0, s = 0, v = 0
+  function update(rgb, editing) {
+    const code = '#' + rgb.map(n => n.toString(16).padStart(2, '0')).join('')
+    colors.style.setProperty('--picked', code)
+    colors.style.setProperty('--hue', 'hsl(' + h + ' 100% 50%)')
+    point.style.left = s * 100 + '%'
+    point.style.top = (1 - v) * 100 + '%'
+    hue.value = h
+    if (editing !== hex) hex.value = code.toUpperCase()
+    channels.forEach((input, i) => {
+      if (input !== editing) input.value = rgb[i]
+    })
+    if (field.value === code) return
+    field.value = code
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+  const parseHex = code => code.match(/[a-f\d]{2}/gi).map(pair => parseInt(pair, 16))
+  function readColor(rgb, editing) {
+    const [r, g, b] = rgb, max = Math.max(...rgb), delta = max - Math.min(...rgb)
+    if (delta) {
+      const sector = max === r ? (g - b) / delta : max === g ? 2 + (b - r) / delta : 4 + (r - g) / delta
+      h = (sector * 60 + 360) % 360
+    }
+    s = max ? delta / max : 0
+    v = max / 255
+    update(rgb, editing)
+  }
+  function paint() {
+    // HSV to RGB, retaining hue while crossing gray or black.
+    update([5, 3, 1].map(offset => {
+      const k = (offset + h / 60) % 6
+      return Math.round(255 * v * (1 - s * Math.max(0, Math.min(k, 4 - k, 1))))
+    }))
+  }
+  function drag(e) {
+    const rect = plane.getBoundingClientRect()
+    s = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width))
+    v = Math.min(1, Math.max(0, (rect.bottom - e.clientY) / rect.height))
+    paint()
+  }
+  plane.onpointerdown = e => {
+    plane.setPointerCapture(e.pointerId)
+    drag(e)
+  }
+  plane.onpointermove = e => {
+    if (plane.hasPointerCapture(e.pointerId)) drag(e)
+  }
+  hue.oninput = () => {
+    h = hue.valueAsNumber
+    paint()
+  }
+  hex.oninput = () => {
+    if (/^#?[a-f\d]{6}$/i.test(hex.value)) readColor(parseHex(hex.value), hex)
+  }
+  for (const [i, input] of channels.entries()) {
+    input.oninput = () => {
+      if (!/^\d+$/.test(input.value) || +input.value > 255) return
+      const rgb = parseHex(field.value)
+      rgb[i] = Number(input.value)
+      readColor(rgb, input)
+    }
+  }
+  for (const input of [hex, ...channels]) {
+    input.onfocus = () => input.select()
+    input.onblur = () => readColor(parseHex(field.value))
+    input.onkeydown = e => {
+      if (e.key === 'Enter') colors.close()
+    }
+  }
+  const dropper = $('#dropper', colors)
+  if (dropper) dropper.onclick = async () => {
+    try {
+      const { sRGBHex } = await new EyeDropper().open()
+      if (dropper.isConnected && colors.open) readColor(parseHex(sRGBHex))
+    } catch (error) {
+      if (error.name !== 'AbortError') toast('Không thể lấy màu trên màn hình.')
+    }
+  }
+  $('[autofocus]', colors).onclick = () => colors.close()
+  colors.onclick = e => {
+    const rect = colors.getBoundingClientRect()
+    if (e.target === colors && (e.clientX < rect.left || e.clientX > rect.right ||
+        e.clientY < rect.top || e.clientY > rect.bottom)) colors.close()
+  }
+  colors.onclose = () => {
+    if (field.isConnected && field.value !== initial) field.dispatchEvent(new Event('change', { bubbles: true }))
+  }
+  readColor(parseHex(initial))
+  colors.style.margin = 'auto'
+  colors.showModal()
+  const rect = field.getBoundingClientRect(), w = colors.offsetWidth, height = colors.offsetHeight
+  if (innerWidth >= 640) {
+    const right = rect.right + 12 + w <= document.documentElement.clientWidth
+    const x = right ? rect.right + 10 : Math.max(8, rect.left - w - 10)
+    colors.style.margin = '0'
+    colors.style.left = x + 'px'
+    colors.style.top = Math.max(8, Math.min(rect.top, innerHeight - height - 8)) + 'px'
+  } else {
+    colors.style.left = colors.style.top = ''
+  }
+}
+main.addEventListener('click', e => {
+  if (!e.target.matches('input[type=color]')) return
+  e.preventDefault()
+  openColors(e.target)
+})
+addEventListener('resize', () => {
+  if (colors.open && colors.style.left) colors.close()
+})
+
 // ===== Tìm kiếm và thông báo =====
 const modal = $('#modal')
 modal.addEventListener('close', () => {
@@ -8086,7 +8215,7 @@ function notifications() {
   }
 }
 function search() {
-  if (modal.open || menu.open) return
+  if (modal.open || menu.open || colors.open) return
   modal.innerHTML = `<div class="flex items-center gap-3">${icon('search', 22)}<input type="search" class="grow min-w-0 py-3" placeholder="Tìm component, template, tác giả…" aria-label="Tìm kiếm" autofocus>${ib('close', 'Đóng', 'close')}</div>
  <div id="history"></div><div id="matches"></div><p class="mt-3 text-xs text-ink2">↑ ↓ Di chuyển　 Enter Mở　 Esc Đóng</p>`
   modal.showModal()
@@ -9341,6 +9470,7 @@ function render(restore = false) {
   cleanup?.()
   cleanup = null
   if (modal.open) modal.close()
+  if (colors.open) colors.close()
   closeMenu()
   main.onclick = main.oninput = main.onchange = main.onsubmit = null
   main.className = 'wrap'
@@ -9376,6 +9506,7 @@ function render(restore = false) {
     ? $('h1', main).textContent + ' · KhoaForge'
     : 'KhoaForge — Design. Build. Create.'
   main.querySelectorAll('select').forEach(dressSelect)
+  for (const field of main.querySelectorAll('input[type=color]')) field.setAttribute('aria-haspopup', 'dialog')
   watch()
   enterPage()
   if (focused?.name && page === 'settings') {
