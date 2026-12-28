@@ -985,7 +985,6 @@
   #matches,
   #picker,
   #options [role='listbox'] {
-    scrollbar-gutter: stable;
     overscroll-behavior: contain;
   }
   #matches .result,
