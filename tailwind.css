@@ -468,6 +468,16 @@
     inset: 0;
     transform-origin: top left;
   }
+  .mini.prepaint {
+    position: fixed;
+    z-index: 39;
+    opacity: 0.004;
+    pointer-events: none;
+  }
+  /* Browsers paint nothing inside a card that still waits, transparent, for its entrance. */
+  .tile:has(.prepaint) {
+    opacity: 1 !important;
+  }
   .reactions {
     gap: 6px;
     flex-shrink: 0;

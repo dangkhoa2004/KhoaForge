@@ -14223,7 +14223,7 @@ function pump() {
 // Without its own scrollbar, a card preview passes wheel and touch scrolling to the page.
 // Several animated cards at once would slow down scrolling, so each one plays its opening,
 // rests, and moves again while the pointer is on it or for a while after a touch.
-const mini = () => `<style>html{overflow:hidden}html.rest *,html.rest *:before,html.rest *:after{animation-play-state:paused!important}</style>
+const mini = (warm = false) => `<style>html{overflow:hidden}html.rest *,html.rest *:before,html.rest *:after{animation-play-state:paused!important}</style>
 <script>{
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const REST=${isLite() ? 900 : 2500}
@@ -14248,7 +14248,15 @@ document.addEventListener('pointerdown',e=>wake(e.pointerType==='touch'?6000:0))
 document.documentElement.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')wake(300)})
 reduced.onchange=()=>wake(REST)
 // Paint one static frame for canvas previews before pausing their loops.
-native(()=>wake(REST))
+if(${warm}){
+  // Painted ahead of time: hold the opening until the card really scrolls into view.
+  addEventListener('load',()=>native(()=>native(()=>native(()=>{rest();parent.postMessage({warm:true},'*')}))))
+  addEventListener('message',e=>{
+    if(e.source===parent&&e.data?.placed)new IntersectionObserver((l,o)=>{
+      if(l.some(x=>x.isIntersecting)){o.disconnect();wake(REST)}
+    }).observe(document.documentElement)
+  })
+}else native(()=>wake(REST))
 }<\/script>`
 function mountStage(t) {
   const v = all().find((v) => v.id === t.dataset.preview)
@@ -14268,7 +14276,23 @@ function mountStage(t) {
   f.dataset.width = v.template ? 1060 : tall ? 510 : 400
   f.dataset.height = v.template ? 700 : tall ? 380 : 275
   scale.observe(t)
-  mount(f, v, undefined, mini())
+  const early = !isLite() && !still.matches && distance(t) > 0
+  if (early) prepaint(f)
+  mount(f, v, undefined, mini(early))
+}
+// Browsers skip painting offscreen frames, so a preview would pay for its first paint while it
+// scrolls into view and stall the page. Show it invisibly inside the viewport until it has painted.
+function prepaint(f) {
+  const place = () => {
+    clearTimeout(timer)
+    removeEventListener('message', painted)
+    f.classList.remove('prepaint')
+    requestAnimationFrame(() => f.contentWindow?.postMessage({ placed: true }, '*'))
+  }
+  const painted = (e) => e.source === f.contentWindow && e.data?.warm && place()
+  const timer = setTimeout(place, 2000)
+  addEventListener('message', painted)
+  f.classList.add('prepaint')
 }
 const observeLazy = (entries) => {
     for (const { target: t, isIntersecting } of entries) {
