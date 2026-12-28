@@ -7809,23 +7809,43 @@ function themeCards(items) {
 
 function home() {
   const list = components()
-  const cats = Object.entries(db.categories)
-    .map(
-      ([group, names]) =>
-        `<div><h3 class="font-medium mb-3">${esc(group)}</h3>${names.map((c) => `<a class="flex justify-between py-1 text-ink2 hover:text-tone" href="#/components/${slug(c)}">${esc(c)}<span>${list.filter((v) => v.category === c).length}</span></a>`).join('')}</div>`,
-    )
-    .join('')
+  // Each component appears once on the home page, and a shelf avoids repeating a category.
+  const shown = new Set()
+  function pick(items) {
+    const chosen = []
+    for (const strict of [true, false])
+      for (const v of items) {
+        if (chosen.length === 4) break
+        if (shown.has(v.id) || (strict && chosen.some((c) => c.category === v.category))) continue
+        shown.add(v.id)
+        chosen.push(v)
+      }
+    return cards(chosen)
+  }
+  const amount = (c) => list.filter((v) => v.category === c).length
+  const groups = Object.entries(db.categories)
+  const chips = (names) =>
+    names
+      .map((c) => `<a class="chip" href="#/components/${slug(c)}">${esc(c)}<span class="text-ink2">${amount(c)}</span></a>`)
+      .join('')
+  const cats = `<div class="box groups"><div class="flex flex-wrap gap-2" role="group" aria-label="Nhóm">${groups
+    .map(([group], i) => `<button type="button" class="chip" data-group="${i}" aria-pressed="${!i}">${esc(group)}</button>`)
+    .join('')}</div><div class="flex flex-wrap gap-2 mt-4 pt-4 border-t border-line">${chips(groups[0][1])}</div></div>`
   const page = $('#home').content.cloneNode(true)
   function fill(key, html) {
     $('[data-shelf="' + key + '"]', page).outerHTML = html
   }
-  fill('popular', cards(list.sort(popular).slice(0, 4)))
-  fill('newest', cards(list.sort(newest).slice(0, 4)))
-  fill(
-    'categories',
-    '<div class="box grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 text-sm">' + cats + '</div>',
-  )
-  fill('featured', cards(list.filter((v) => v.featured).slice(0, 4)))
+  fill('popular', pick([...list].sort(popular)))
+  fill('newest', pick([...list].sort(newest)))
+  fill('categories', cats)
+  const box = $('.groups', page)
+  box.onclick = (e) => {
+    const b = e.target.closest('[data-group]')
+    if (!b) return
+    for (const x of b.parentNode.children) x.setAttribute('aria-pressed', x === b)
+    box.lastChild.innerHTML = chips(groups[b.dataset.group][1])
+  }
+  fill('featured', pick([...list.filter((v) => v.featured), ...list]))
   fill('templates', cards(db.templates.slice(0, 4)))
   fill('themes', themeCards(db.themes.slice(0, 3)))
   const symbols = db.icons
