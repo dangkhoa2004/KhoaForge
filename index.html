@@ -354,6 +354,7 @@
       }
       nav.wide {
         color: var(--c-ink);
+        white-space: nowrap;
         font-size: 15px;
         font-weight: 600;
       }
@@ -478,6 +479,14 @@
       }
       dialog[open] {
         animation: none;
+      }
+      @media (min-width: 1024px) and (max-width: 1439px) {
+        nav.wide {
+          gap: 16px;
+        }
+        .find {
+          width: clamp(204px, 100vw - 1050px, 290px);
+        }
       }
       @media (max-width: 1250px) {
         .find {
@@ -724,7 +733,7 @@
             </svg>
           </button>
           <a href="#/components">Components</a><a href="#/templates">Templates</a><a href="#/themes">Themes</a
-          ><a href="#/icons">Icons</a><a href="#/studio">Studio</a>
+          ><a href="#/icons">Icons</a><a href="#/badges">Badges</a><a href="#/studio">Studio</a>
         </nav>
         <div class="actions flex items-center">
           <button class="find" data-do="search" aria-label="Tìm kiếm… Ctrl K" aria-keyshortcuts="Control+k Meta+k">
@@ -791,15 +800,13 @@
           </button>
         </div>
         <nav class="pop step" id="explore" aria-label="Khám phá" hidden="">
-          <a href="#/badges">Badges</a>
           <a href="#/" aria-current="page">Trang chủ</a><a href="#/studio">Creator Studio</a
           ><a href="#/inspector">Design Inspector</a><a href="#/ai">KhoaForge AI</a
           ><a href="#/help">Trợ giúp</a>
         </nav>
         <nav class="pop step" id="menu" aria-label="Menu di động" hidden="">
-          <a href="#/badges">Badges</a>
           <a href="#/components">Components</a><a href="#/templates">Templates</a><a href="#/themes">Themes</a
-          ><a href="#/icons">Icons</a><a href="#/studio">Creator Studio</a
+          ><a href="#/icons">Icons</a><a href="#/badges">Badges</a><a href="#/studio">Creator Studio</a
           ><a href="#/inspector">Design Inspector</a><a href="#/ai">KhoaForge AI</a
           ><a href="#/" aria-current="page">Trang chủ</a><a href="#/bookmarks">Đã lưu</a
           ><a href="#/settings">Hồ sơ &amp; cài đặt</a><a href="#/help">Trợ giúp</a>
@@ -850,9 +857,9 @@
           <p>Thư viện UI của Đăng Khoa.</p>
         </div>
         <nav aria-label="Explore">
-          <b>Explore</b><a href="#/badges">Badges</a>
+          <b>Explore</b>
           <a href="#/components">Components</a><a href="#/templates">Templates</a
-          ><a href="#/themes">Themes</a><a href="#/icons">Icons</a><a href="#/studio">Studio</a>
+          ><a href="#/themes">Themes</a><a href="#/icons">Icons</a><a href="#/badges">Badges</a><a href="#/studio">Studio</a>
         </nav>
         <nav aria-label="Tools">
           <b>Tools</b><a href="#/studio">Creator Studio</a><a href="#/inspector">Design Inspector</a
@@ -1202,6 +1209,7 @@
         </div>
         <div data-shelf="icons"></div>
       </section>
+      <div data-shelf="badges"></div>
       <section class="shelf reveal">
         <div class="section-top">
           <h2>
@@ -7640,7 +7648,7 @@ function shell(page) {
   $('.avatar').setAttribute('aria-label', initials + ' · Hồ sơ và cài đặt')
   for (const link of document.querySelectorAll('header a,nav.wide button')) {
     const active = link.matches('[data-do=explore]')
-      ? ['', 'badges', 'ai', 'inspector', 'help'].includes(page)
+      ? ['', 'ai', 'inspector', 'help'].includes(page)
       : link.getAttribute('href') === '#/' + current
     if (active) link.setAttribute('aria-current', 'page')
     else link.removeAttribute('aria-current')
@@ -7887,6 +7895,23 @@ function home() {
     )
     .join('')
   fill('icons', '<div class="grid grid-cols-6 sm:grid-cols-12 gap-3">' + symbols + '</div>')
+  // Keep home independent of the full catalog. Load only the featured images near the viewport.
+  const featuredBadges = [
+    ['GitHub', 'GitHub-181717', 'github'],
+    ['TypeScript', 'TypeScript-3178C6', 'typescript'],
+    ['Figma', 'Figma-F24E1E', 'figma'],
+    ['Python', 'Python-3776AB', 'python'],
+    ['Docker', 'Docker-2496ED', 'docker'],
+    ['JavaScript', 'JavaScript-F7DF1E', 'javascript', 'black'],
+    ['Node.js', 'Node.js-339933', 'node.js'],
+    ['Vue.js', 'Vue.js-4FC08D', 'vuedotjs'],
+  ]
+  const previews = featuredBadges.map(([name, ...parts]) =>
+    '<a class="box !p-3 flex items-center justify-center h-20 hover:border-tone transition-colors" href="#/badges?q=' +
+    encodeURIComponent(name) + '"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" class="max-w-full" alt="' +
+    esc(name) + '" src="' + esc(badgeURL(...parts)) + '"></a>'
+  ).join('')
+  fill('badges', section('Badges', 'tag', 'badges', '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">' + previews + '</div>'))
   return page
 }
 function explorer(path, params, bookmarks = false) {
@@ -9472,6 +9497,11 @@ function help() {
       )
   }
 }
+function badgeURL(label, logo, color = 'white') {
+  return 'https://img.shields.io/badge/' + label + '?style=for-the-badge' +
+    (logo ? '&logo=' + logo + '&logoColor=' + color : '')
+}
+
 // Load the catalog only on demand. A classic script also works when opened via file://.
 let badgeRequest
 function badges(params) {
@@ -9514,8 +9544,7 @@ function badges(params) {
     visible.disconnect()
     grid.replaceChildren()
     for (const [name, label, logo, color = 'white'] of matches.slice((page - 1) * size, page * size)) {
-      const src = 'https://img.shields.io/badge/' + label + '?style=for-the-badge' +
-        (logo ? '&logo=' + logo + '&logoColor=' + color : '')
+      const src = badgeURL(label, logo, color)
       const card = document.createElement('button')
       card.className = 'box !p-3 text-left hover:border-tone transition-colors'
       card.setAttribute('aria-label', name + ' · Sao chép Markdown')
