@@ -58,6 +58,8 @@ Preview chạy trong iframe sandbox giới hạn tài nguyên mạng. Studio s�
 
 Font Be Vietnam Pro được phân phối kèm [giấy phép OFL](OFL.txt).
 
+Mã dự án sử dụng [MIT](LICENSE). Xem [Privacy Policy](PRIVACY.md), [Terms of Use](TERMS.md) và [giấy phép tài nguyên bên thứ ba](THIRD_PARTY.md).
+
 ## Contributors
 
 Các trợ lý AI hỗ trợ phát triển KhoaForge

@@ -5,6 +5,11 @@ import { execFileSync } from 'node:child_process'
 
 const read = (path) => readFileSync(path, 'utf8')
 const html = read('index.html')
+for (const file of ['LICENSE', 'OFL.txt', 'PRIVACY.md', 'TERMS.md', 'THIRD_PARTY.md'])
+  assert(existsSync(file), 'Missing policy or license: ' + file)
+assert(html.includes('sandbox="allow-scripts allow-forms"'))
+assert(!html.includes('allow-same-origin'))
+assert(html.includes("form-action 'none'"))
 function block(id) {
   const text = html.split('id="' + id + '">')[1]?.split('</script>')[0]
   assert(text, 'Missing block ' + id)

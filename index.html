@@ -874,13 +874,14 @@
         <p>
           <b>Đơn vị chủ quản và người chịu trách nhiệm:</b> Cao Đăng Khoa (Chủ sở hữu website).
         </p>
-        <p>
-          <b>Mã số thuế / Số CCCD:</b> 070204000188, cấp ngày 31/08/2021 tại Cục Cảnh sát QLHC về TTXH
-          (CCS).
-        </p>
         <p><b>Địa chỉ:</b> Hải An, Hải Phòng</p>
       </address>
-      <div class="wrap border-t border-line py-5">© <span id="copyright-year">2026</span> KhoaForge</div>
+      <div class="wrap border-t border-line py-5 flex flex-wrap gap-4 items-center">
+        © <span id="copyright-year">2026</span> KhoaForge
+        <a href="./PRIVACY.md">Privacy Policy</a>
+        <a href="./TERMS.md">Terms of Use</a>
+        <a href="./THIRD_PARTY.md">Giấy phép tài nguyên</a>
+      </div>
     </footer>
     <canvas id="matrix" aria-hidden="true"></canvas>
     <template id="home"
@@ -8623,7 +8624,7 @@ function studio(params) {
     if (e.source !== $('.live', main)?.contentWindow || typeof log?.text !== 'string') return
     if (logged >= 100) return
     const line = document.createElement('div')
-    line.textContent = (log.level === 'error' ? '✕ ' : log.level === 'warn' ? '! ' : '› ') + log.text
+    line.textContent = (log.level === 'error' ? '✕ ' : log.level === 'warn' ? '! ' : '› ') + log.text.slice(0, 500)
     logs.append(line)
     $('#log-count').textContent = ++logged
     if (log.level === 'error') $('#logs').open = true
