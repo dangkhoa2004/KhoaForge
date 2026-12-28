@@ -455,14 +455,12 @@
       border-color 0.3s;
   }
   .stage:hover {
-    transform: translateY(-4px);
     border-color: var(--c-tone);
   }
   .mini {
     position: absolute;
     inset: 0;
     transform-origin: top left;
-    pointer-events: none;
   }
   .reactions {
     gap: 6px;
