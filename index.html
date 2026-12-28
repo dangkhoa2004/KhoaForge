@@ -9482,7 +9482,6 @@ function tools(page, params) {
 let previous = '',
   current = '',
   cleanup
-const positions = new Map()
 addEventListener('filterchange', () => {
   current = location.hash
 })
@@ -9493,7 +9492,6 @@ function render(restore = false) {
   const [page, id, ...rest] = path.split('/')
   if (current !== location.hash) {
     previous = current
-    positions.set(current, scrollY)
     current = location.hash
   }
   cleanup?.()
@@ -9546,7 +9544,7 @@ function render(restore = false) {
   }
   if (!restore) {
     main.focus({ preventScroll: true })
-    scrollTo({ top: positions.get(current) || 0, behavior: 'instant' })
+    scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }
 }
 function dismiss(focus = false) {
