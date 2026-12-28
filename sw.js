@@ -1,8 +1,9 @@
 // Network first, so a new deployment shows up at once. The cache only serves offline visits.
-const CACHE = 'khoaforge-v2'
+const CACHE = 'khoaforge-v3'
 const FILES = [
   './',
   './style.css',
+  './lenis.min.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   ...[400, 500, 600, 700].flatMap((weight) =>

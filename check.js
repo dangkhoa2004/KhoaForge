@@ -119,6 +119,7 @@ for (const [path, classes] of [
 for (const [, file] of read('style.css').matchAll(/url\(["']?(\.\/fonts\/[^"')]+)/g)) assert(existsSync(file), file)
 const manifest = JSON.parse(read('manifest.webmanifest'))
 execFileSync(process.execPath, ['--check', 'sw.js'])
+execFileSync(process.execPath, ['--check', 'lenis.min.js'])
 for (const { src, sizes } of [
   ...manifest.icons,
   { src: 'icons/apple-touch-icon.png', sizes: '180x180' },

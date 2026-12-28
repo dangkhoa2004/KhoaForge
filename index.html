@@ -12941,6 +12941,7 @@ svg {
 </script>
 
 <!-- Logic KhoaForge -->
+<script src="./lenis.min.js" defer></script>
 <script type="module" id="app">
 // ===== Dữ liệu, lưu trữ, giao diện và tài liệu preview =====
 const db = {},
@@ -13119,6 +13120,49 @@ const WEAK =
   matchMedia('(pointer:coarse)').matches &&
   (navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4)
 const isLite = () => (state.prefs.lite === 'auto' ? IN_APP || WEAK : state.prefs.lite === 'on')
+// Eased wheel scrolling. Touch keeps the native feel, and browsers scroll by themselves when
+// Lenis is missing, motion is reduced or lite mode is on.
+let lenis = null
+function smoothScroll() {
+  const on = !!window.Lenis && !still.matches && !isLite()
+  if (on === !!lenis) return
+  if (!on) {
+    lenis.destroy()
+    lenis = null
+    return
+  }
+  lenis = new Lenis({
+    autoRaf: true,
+    lerp: 0.09,
+    allowNestedScroll: true,
+    // An open dialog locks the page and scrolls its own content.
+    prevent: () => !!$('dialog[open]'),
+  })
+}
+// The wheel never leaves an iframe, so previews hand over what they cannot scroll themselves.
+addEventListener('message', ({ data, source }) => {
+  if (!Array.isArray(data?.wheel)) return
+  const frame = $$('iframe').find((f) => f.contentWindow === source),
+    [deltaX, deltaY, deltaMode] = data.wheel.map(Number)
+  if (!frame || ![deltaX, deltaY].every(Number.isFinite)) return
+  if (lenis)
+    frame.dispatchEvent(
+      new WheelEvent('wheel', { deltaX, deltaY, deltaMode, bubbles: true, cancelable: true }),
+    )
+  else if (!$('dialog[open]')) scrollBy({ top: deltaY, behavior: 'instant' })
+})
+const wheelBridge = `<script>addEventListener('load',()=>addEventListener('wheel',e=>{
+  if(e.defaultPrevented||e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return
+  const page=document.scrollingElement
+  for(let n=e.target;n instanceof Element;n=n.parentElement){
+    if(n.scrollHeight<=n.clientHeight)continue
+    const flow=getComputedStyle(n).overflowY
+    if(n===page?flow==='hidden':flow!=='auto'&&flow!=='scroll')continue
+    if(e.deltaY<0?n.scrollTop>0:n.scrollTop+n.clientHeight<n.scrollHeight-1)return
+  }
+  e.preventDefault()
+  parent.postMessage({wheel:[e.deltaX,e.deltaY,e.deltaMode]},'*')
+},{passive:false}))<\/script>`
 function apply() {
   const { theme, reduce } = state.prefs,
     t =
@@ -13128,6 +13172,7 @@ function apply() {
   root.dataset.theme = t.light ? 'light' : 'dark'
   root.classList.toggle('reduce', !!reduce)
   root.classList.toggle('lite', isLite())
+  smoothScroll()
   $('meta[name=theme-color]').content = t.colors.bg
   for (const [k, v] of Object.entries({
     ...t.colors,
@@ -13190,7 +13235,7 @@ function mount(frame, v, theme, extra = '') {
     '<style>body{-webkit-user-select:none;user-select:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}</style>'
   const source = bundle(v, theme)['Full Code'].replace(
     '<head>',
-    () => '<head>' + policy + FONT + selection + extra,
+    () => '<head>' + policy + FONT + selection + (lenis ? wheelBridge : '') + extra,
   )
   // Recreate the browsing context on refresh so Back skips preview changes.
   if (frame.hasAttribute('srcdoc')) {
@@ -14395,6 +14440,7 @@ function openDialog(dialog, label) {
   // Measure before locking scroll. Short pages and overlay scrollbars need no gutter.
   root.toggleAttribute('data-lock-gutter', innerWidth > root.clientWidth)
   dialog.showModal()
+  lenis?.scrollTo(scrollY, { immediate: true, force: true })
 }
 
 // ===== Danh sách chọn =====
@@ -16080,6 +16126,8 @@ function render(restore = false) {
   }
   if (!restore) {
     main.focus({ preventScroll: true })
+    // Lenis would otherwise carry the previous page's momentum over.
+    lenis?.scrollTo(0, { immediate: true, force: true })
     scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }
 }
@@ -16182,6 +16230,7 @@ async function start() {
   textZoom()
   setupIcons()
   setupMotion(changeTheme)
+  media.addEventListener('change', smoothScroll)
   history.scrollRestoration = 'manual'
   $('#skip').onclick = () => main.focus()
   addEventListener('scroll', () => $('header').classList.toggle('scrolled', scrollY > 8), {

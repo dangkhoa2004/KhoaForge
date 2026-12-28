@@ -2,6 +2,7 @@
 
 - Mã KhoaForge và biểu tượng ứng dụng do dự án phân phối được ghi trong [LICENSE](LICENSE).
 - Be Vietnam Pro được phân phối theo [SIL OFL 1.1](OFL.txt).
+- Cuộn mượt dùng [Lenis](https://github.com/darkroomengineering/lenis) 1.3.11, giấy phép MIT được giữ trong lenis.min.js. Tệp được phục vụ cùng website, không tải từ CDN.
 - Badge từ [Badge Preview Service](https://github.com/dangkhoa2004/badge-preview-service) giữ thông báo MIT trong badges.js. Badge bổ sung dùng dữ liệu màu và tên logo từ [Simple Icons](https://simpleicons.org/), dự án phát hành dữ liệu theo [CC0](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md). SVG badge do Shields.io cung cấp khi truy cập.
 - Logo và nhãn hiệu có thể có điều kiện sử dụng riêng. Không mặc nhiên cấp quyền nhãn hiệu theo MIT hoặc CC0.
 - Mẫu và nội dung do người dùng nhập vào Studio thuộc chủ sở hữu tương ứng. Kiểm tra quyền sử dụng hình ảnh, font và mã của từng bên thứ ba trước khi xuất bản.
