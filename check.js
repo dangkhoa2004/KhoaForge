@@ -81,6 +81,15 @@ for (const [path, classes] of [
   const css = path === 'style.css' ? read(path) : block(path)
   for (const name of classes) assert(css.includes('.' + name), path + ' · ' + name)
 }
+const manifest = JSON.parse(read('manifest.webmanifest'))
+execFileSync(process.execPath, ['--check', 'sw.js'])
+for (const { src, sizes } of [
+  ...manifest.icons,
+  { src: 'icons/apple-touch-icon.png', sizes: '180x180' },
+]) {
+  const png = readFileSync(src)
+  assert.equal(png.readUInt32BE(16) + 'x' + png.readUInt32BE(20), sizes, src)
+}
 console.log(
   `OK · ${items.length} components · ${templates.length} templates · ${themes.length} themes · ${icons.length} icons`,
 )

@@ -14,6 +14,7 @@ Mở trực tiếp `index.html` để xem thư viện. Để dùng đầy đủ 
 - Tìm `components-data`, `templates-data`, `categories-data`, `themes-data` và `icons-data` trong HTML để cập nhật các khối JSON. Khi thêm ví dụ có thẻ đóng script, ghi `<\/script>` trong JSON.
 - `preview-base` và `preview-utilities` chứa CSS cho iframe và bản Full Code. Nếu thêm utility mới cho mẫu đóng gói, bổ sung quy tắc tương ứng vào CSS của mẫu hoặc `preview-utilities`.
 - `tailwind.css` khai báo token, lớp giao diện và font Be Vietnam Pro nhúng ở cuối tệp. Tailwind chỉ quét `index.html` để tạo `style.css`. Không sửa trực tiếp tệp đã biên dịch.
+- `manifest.webmanifest`, `sw.js` và thư mục `icons/` cho phép cài KhoaForge lên Android, iPhone và mở khi mất mạng.
 - `check.js` kiểm tra cú pháp JavaScript, JSON, trường dữ liệu, ID, danh mục, bảng màu và một số lớp CSS. Thư mục `reference/` chỉ dùng để đối chiếu nội bộ, được loại khỏi Git.
 
 ## Build và kiểm tra
@@ -47,7 +48,7 @@ Preview chạy trong iframe sandbox giới hạn tài nguyên mạng. Studio s�
 
 ## Triển khai GitHub Pages
 
-1. Chạy build và kiểm tra. Đưa các tệp dự án lên nhánh `main` của repository `khoaforge`. Đặt index.html và style.css cùng cấp ở gốc, kèm OFL.txt và LICENSE.
+1. Chạy build và kiểm tra. Đưa các tệp dự án lên nhánh `main` của repository `khoaforge`. Đặt index.html, style.css, manifest.webmanifest, sw.js và icons/ cùng cấp ở gốc, kèm OFL.txt và LICENSE.
 2. Mở **Settings → Pages → Build and deployment**. Chọn **Deploy from a branch**, nhánh **main**, thư mục **/(root)** và **Save** theo [hướng dẫn GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 3. Mở URL do Pages cung cấp, thử `#/components/buttons` và tải lại. Đường dẫn tài nguyên tương đối và hash routing cho phép chạy dưới thư mục con.
 
