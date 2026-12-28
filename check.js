@@ -42,8 +42,9 @@ for (const row of featuredBadges) {
 unique(records.map((v) => v.id))
 unique(records.map((v) => v.html))
 unique(icons.map((v) => v.name))
+unique(icons.map((v) => v.path))
 unique(themes.map((v) => v.id))
-assert(items.length >= 69 && templates.length >= 36 && icons.length >= 142 && themes.length >= 17)
+assert(items.length >= 150 && templates.length >= 80 && icons.length >= 500 && themes.length >= 30)
 for (const name of categories)
   assert(
     items.some((v) => v.category === name),
