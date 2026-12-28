@@ -545,6 +545,50 @@
   .filters input[type='search'] {
     flex: 1 1 220px;
   }
+  .featured-filter {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 99px;
+    border: 1px solid var(--c-line);
+    background: var(--c-raise);
+    font-weight: 500;
+    transition: background 180ms, border-color 180ms, color 180ms;
+  }
+  .featured-filter input[type='checkbox'] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+  }
+  .featured-filter svg {
+    transition: fill 180ms, transform 180ms;
+    fill: transparent;
+  }
+  .featured-filter:hover {
+    background: var(--c-stage);
+  }
+  .featured-filter:hover svg {
+    transform: rotate(-12deg);
+  }
+  .featured-filter:has(:checked) {
+    color: var(--c-tone);
+    border-color: color-mix(in srgb, currentColor 44%, var(--c-line));
+    background: color-mix(in srgb, currentColor 8%, var(--c-raise));
+  }
+  .featured-filter:has(:checked) svg {
+    fill: currentColor;
+  }
+  .featured-filter:has(:focus-visible) {
+    outline: 2px solid var(--c-tone);
+    outline-offset: 3px;
+  }
   .filters select {
     width: auto;
     max-width: 100%;
@@ -1162,7 +1206,8 @@
     .section-top h2 svg {
       width: 20px;
     }
-    .filters .select {
+    .filters .select,
+    .featured-filter {
       flex: 1 1 130px;
     }
   }

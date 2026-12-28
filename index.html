@@ -7901,7 +7901,7 @@ function explorer(path, params, bookmarks = false) {
  <select name="category" aria-label="Danh mục"><option value="">Tất cả danh mục</option>${options([...new Set(list.map((v) => v.category))].sort(), category || params.get('category'))}</select>
  <select name="tag" aria-label="Tag"><option value="">Tất cả tags</option>${options([...new Set(list.flatMap((v) => v.tags))].sort(), params.get('tag'))}</select>
  <select name="sort" aria-label="Sắp xếp"><option value="popular">Popular</option><option value="newest">Newest</option><option value="name">Name A–Z</option></select>
- <label><input type="checkbox" name="featured" ${params.has('featured') ? 'checked' : ''}> Featured</label></form>
+ <label class="featured-filter"><input type="checkbox" name="featured" ${params.has('featured') ? 'checked' : ''}>${icon('star', 18)}Featured</label></form>
  <p id="total" role="status" class="text-sm text-ink2 my-5"></p><div id="results"></div>`
   const form = $('#filters')
   form.elements.sort.value = selected
