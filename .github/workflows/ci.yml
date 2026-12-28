@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -20,10 +21,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      - run: npm test
       - run: npm run build
-      - name: style.css is up to date
-        run: git diff --exit-code style.css
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: out
+          # .nojekyll and the _next folder belong to the site.
+          include-hidden-files: true
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -32,7 +36,38 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: npm install --no-save --no-package-lock playwright@1.66.1
+          cache: npm
+      - run: npm ci
+      - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
-      - run: npm run test:library
+      - if: ${{ !cancelled() }}
+        run: npm run test:library
+        env:
+          OUT: ${{ runner.temp }}/khoaforge-ui
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pictures
+          path: |
+            ${{ runner.temp }}/khoaforge-ui
+            /tmp/khoaforge-ui
+          if-no-files-found: ignore
+  # Needs Settings > Pages > Source: GitHub Actions.
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

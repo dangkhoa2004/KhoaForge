@@ -12,7 +12,7 @@
 /noi-dung-voxlabs.md
 /reference
 
-# Thư viện và kết quả build (khi chuyển Tailwind sang bản biên dịch)
+# Thư viện và kết quả build
 node_modules/
 dist/
 build/
@@ -46,3 +46,11 @@ __pycache__/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Next.js
+/.next/
+/out/
+next-env.d.ts
+
+# Component tạo từ src/data (npm run designs)
+/src/designs/

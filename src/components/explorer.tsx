@@ -1,0 +1,124 @@
+'use client'
+import { Suspense, useDeferredValue, useMemo } from 'react'
+import { matches, useLibrary } from '../lib/library'
+import { slug } from '../lib/text'
+import { byName, newest, popular } from '../lib/sort'
+import type { Card } from '../lib/types'
+import { useAddress } from '../lib/use-address'
+import { useHydrated } from '../lib/store'
+import { useUserData } from '../lib/user-data'
+import { Cards } from './cards'
+import { Entered } from './entered'
+import { Icon } from './icon'
+import { Link } from './link'
+import { Select, toOptions } from './select'
+
+interface ExplorerProps {
+  cards: Card[]
+  // The category of the page, or nothing for all of them.
+  category?: string
+  bookmarks?: boolean
+}
+interface Filters {
+  q: string
+  category: string
+  tag: string
+  sort: string
+  featured: string
+}
+const SORTS = { popular, newest, name: byName }
+const SORT_NAMES = [['popular', 'Popular'], ['newest', 'Newest'], ['name', 'Name A–Z']] as const
+const distinct = (values: string[]) => toOptions([...new Set(values)].sort())
+
+// The static page has no query. It shows the plain list until the browser reads the address.
+export function Explorer(props: ExplorerProps) {
+  const plain = { q: '', category: props.category ?? '', tag: '', sort: 'popular', featured: '' }
+  return (
+    <Suspense fallback={<List {...props} filters={plain} change={() => {}} />}>
+      <FilteredList {...props} />
+    </Suspense>
+  )
+}
+function FilteredList(props: ExplorerProps) {
+  const { path, params, write } = useAddress()
+  const inPath = path.split('/')[2]
+  const read = (name: string) => params.get(name) ?? ''
+  const names = new Set(props.cards.map((v) => v.category))
+  const filters: Filters = {
+    q: read('q'),
+    category: [...names].find((name) => slug(name) === inPath) ?? read('category'),
+    tag: read('tag'),
+    sort: read('sort') in SORTS ? read('sort') : 'popular',
+    featured: params.has('featured') ? 'on' : '',
+  }
+  function change(part: Partial<Filters>) {
+    const { category, ...rest } = { ...filters, ...part }
+    // The usual order needs no mention in the address.
+    if (rest.sort === 'popular') rest.sort = ''
+    if (props.bookmarks) write({ category, ...rest })
+    else write(rest, '/components' + (category ? '/' + slug(category) : ''))
+  }
+  return (
+    <>
+      <List {...props} filters={filters} change={change} />
+      <Entered />
+    </>
+  )
+}
+
+function List({ cards, bookmarks, filters, change }: ExplorerProps & { filters: Filters; change: (part: Partial<Filters>) => void }) {
+  const library = useLibrary()
+  const { items, saves } = useUserData()
+  const ready = useHydrated()
+  const q = useDeferredValue(filters.q)
+  const { category, tag, sort, featured } = filters
+  const all = useMemo(() => {
+    const list = [...items.filter((v) => bookmarks || (v.published && !v.template)), ...cards]
+    return bookmarks ? list.filter((v) => saves.includes(v.id)) : list
+  }, [cards, items, saves, bookmarks])
+  const shown = useMemo(
+    () =>
+      all
+        .filter((v) => (!category || v.category === category) && (!tag || v.tags.includes(tag)) && (!featured || v.featured) && matches(v, q, library))
+        .sort(SORTS[sort as keyof typeof SORTS]),
+    [all, category, tag, sort, featured, q, library],
+  )
+  return (
+    <>
+      <form className="filters" id="filters" onSubmit={(e) => e.preventDefault()}>
+        <input type="search" name="q" aria-label="Tìm mẫu" placeholder="Tìm kiếm…" value={filters.q} onChange={(e) => change({ q: e.target.value })} />
+        <Select
+          name="category"
+          label="Danh mục"
+          value={category}
+          options={[['', 'Tất cả danh mục'], ...distinct(all.map((v) => v.category))]}
+          onChange={(value) => change({ category: value })}
+        />
+        <Select
+          name="tag"
+          label="Tag"
+          value={tag}
+          options={[['', 'Tất cả tags'], ...distinct(all.flatMap((v) => v.tags))]}
+          onChange={(value) => change({ tag: value })}
+        />
+        <Select name="sort" label="Sắp xếp" value={sort} options={SORT_NAMES} onChange={(value) => change({ sort: value })} />
+        <label className="featured-filter">
+          <input type="checkbox" name="featured" checked={!!featured} onChange={(e) => change({ featured: e.target.checked ? 'on' : '' })} />
+          <Icon name="star" size={18} />
+          Featured
+        </label>
+      </form>
+      <p id="total" role="status" className="text-sm text-ink2 my-5">
+        {ready || !bookmarks ? `${shown.length} / ${all.length} mẫu` : ' '}
+      </p>
+      <div id="results">
+        {(ready || !bookmarks) && <Cards items={shown} />}
+        {ready && !shown.length && (
+          <Link className="pill pill-main mt-4" href="/components/">
+            Khám phá tất cả
+          </Link>
+        )}
+      </div>
+    </>
+  )
+}

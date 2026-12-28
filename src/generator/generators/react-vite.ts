@@ -1,0 +1,142 @@
+import type { Plan } from '../types.ts'
+import { present, t } from '../core/text.ts'
+import { commonFiles, hasExamples, packageJson, viteFiles, viteHtml, VITE_URL } from './node.ts'
+import { reactFiles, reactTests } from './react.ts'
+import { itemPath, structureOf } from './library.ts'
+import { writeStyles } from './styles.ts'
+
+export default function generate(plan: Plan) {
+  const { add, has, ts, x, multi } = plan
+  plan.examples = hasExamples(plan)
+  const router = has('react-router')
+  packageJson(plan, {
+    dev: 'vite',
+    build: ts ? 'tsc -b && vite build' : 'vite build',
+    preview: 'vite preview',
+    ...(ts && { typecheck: 'tsc -b' }),
+  })
+  viteHtml(plan, 'root', `/src/main.${x}x`)
+  viteFiles(plan, {
+    imports: "import react from '@vitejs/plugin-react';",
+    call: 'react()',
+    setup: `./src/setup-tests.${x}`,
+  })
+  if (ts)
+    add('tsconfig.app.json', t`
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "jsx": "react-jsx",
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noEmit": true
+  },
+  "include": ["src"]
+}
+`)
+  writeStyles(plan, 'src/index.css')
+  reactFiles(plan, { tasksUrl: VITE_URL })
+
+  const wrappers = present([multi && 'ThemeProvider', router && 'BrowserRouter'])
+  const tree = ['StrictMode', ...wrappers].reduceRight((inner: string, w) => `<${w}>\n${inner.replace(/^/gm, '  ')}\n</${w}>`, '<App />')
+  add(`src/main.${x}x`, t`
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+${router && "import { BrowserRouter } from 'react-router';"}
+import './index.css';
+import { App } from './App';
+${multi && "import { ThemeProvider } from './themes/ThemeProvider';"}
+
+createRoot(document.getElementById('root')${ts && '!'}).render(
+  ${tree},
+);
+`)
+  const { template, showcase } = plan
+  const pages = present([showcase && ['library', 'Library'], plan.examples && ['examples', 'Examples']])
+  const imports = t`
+${router && "import { Link, Route, Routes } from 'react-router';"}
+${multi && "import { ThemeSwitcher } from './components/ui/ThemeSwitcher';"}
+${plan.examples && "import { Examples } from './examples/Examples';"}
+import { ${template.component} } from '${itemPath(template, './', '')}';
+${showcase && "import { Library } from './views/Library';"}
+`
+  const withSwitcher = (content: string) => (multi ? `<>\n  ${content.replaceAll('\n', '\n  ')}\n  <ThemeSwitcher />\n</>` : content)
+  add(`src/App.${x}x`, router
+    ? t`
+${imports}
+
+export function App() {
+  return (
+    ${withSwitcher(`<Routes>
+  <Route index element={<${template.component} />} />
+${pages.map(([path, name]) => `  <Route path="${path}" element={<${name} />} />\n`).join('')}  <Route path="*" element={<NotFound />} />
+</Routes>`)}
+  );
+}
+
+function NotFound() {
+  return (
+    <main className="app wrap">
+      <h1>Page not found</h1>
+      <Link to="/">Back to the page</Link>
+    </main>
+  );
+}
+`
+    : t`
+${imports}
+
+${pages.length > 0 && `function Page() {
+  const path = window.location.pathname.slice(import.meta.env.BASE_URL.length);
+  ${pages.map(([path, name]) => `if (path === '${path}') return <${name} />;`).join('\n  ')}
+  return <${template.component} />;
+}`}
+
+export function App() {
+  return (
+    ${withSwitcher(pages.length ? '<Page />' : `<${template.component} />`)}
+  );
+}
+`)
+  reactTests(plan)
+
+  if (has('eslint'))
+    add('eslint.config.js', t`
+import js from '@eslint/js';
+import reactHooks from 'eslint-plugin-react-hooks';
+import reactRefresh from 'eslint-plugin-react-refresh';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import globals from 'globals';
+${ts && "import tseslint from 'typescript-eslint';"}
+
+export default defineConfig([
+  // Library scripts are kept as they were designed.
+  globalIgnores(['dist', 'coverage', 'src/{templates,components}/*/*.js', 'src/library/page.js'${has('playwright') && ", 'playwright-report', 'test-results'"}]),
+  {
+    files: ['**/*.${ts ? '{ts,tsx}' : '{js,jsx}'}'],
+    extends: [
+      js.configs.recommended,
+      ${ts && 'tseslint.configs.recommended,'}
+      reactHooks.configs.flat.recommended,
+      reactRefresh.configs.vite,
+    ],
+    languageOptions: {
+      globals: { ...globals.browser, ...globals.node },
+      ${!ts && 'parserOptions: { ecmaFeatures: { jsx: true } },'}
+    },
+  },
+]);
+`)
+  commonFiles(plan, { port: 5173, structure: structureOf(plan, [[`src/App.${x}x`, 'the root component' + (router ? ' and its routes' : '')]]) })
+}

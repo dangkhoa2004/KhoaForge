@@ -3,7 +3,7 @@
 name: Generated projects
 on:
   pull_request:
-    paths: ['generator/**', 'scripts/**', 'index.html', '.github/workflows/generated-projects.yml']
+    paths: ['src/generator/**', 'src/data/**', 'scripts/**', '.github/workflows/generated-projects.yml']
   schedule:
     - cron: '20 3 * * 1'
   workflow_dispatch:
@@ -33,6 +33,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: npm
+      - run: npm ci
       - if: startsWith(matrix.projects, 'blazor')
         uses: actions/setup-dotnet@v5
         with:
@@ -46,10 +48,9 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.50.4
-      - run: node scripts/test-generated.mjs --only=${{ matrix.projects }} --jobs=2 --dir=${{ runner.temp }}/projects
-      - run: npm install --no-save --no-package-lock playwright@1.66.1
+      - run: node scripts/test-generated.ts --only=${{ matrix.projects }} --jobs=2 --dir=${{ runner.temp }}/projects
       - run: npx playwright install --with-deps chromium
-      - run: node scripts/check-built.mjs ${{ runner.temp }}/projects
+      - run: node scripts/check-built.ts ${{ runner.temp }}/projects
   versions:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
@@ -59,4 +60,4 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: node scripts/check-versions.mjs
+      - run: node scripts/check-versions.ts

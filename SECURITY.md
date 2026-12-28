@@ -2,7 +2,7 @@
 
 ## Preview
 
-Preview chạy mã mẫu trong iframe có sandbox, không cấp allow-same-origin. CSP chặn tài nguyên mạng mặc định, chỉ cho phép script và style nội tuyến, ảnh data/blob và font từ website. Biểu mẫu không được gửi ra ngoài.
+Danh sách hiển thị 230 mẫu của thư viện như component của trang, vì mã đó nằm trong kho mã này và được duyệt như phần còn lại của website. Trang chi tiết, Generator và mọi mẫu nhập từ bản sao lưu chạy mã trong iframe có sandbox, không cấp allow-same-origin. CSP chặn tài nguyên mạng mặc định, chỉ cho phép script và style nội tuyến, ảnh data/blob và font từ website. Biểu mẫu không được gửi ra ngoài.
 
 Sandbox không giới hạn CPU hoặc bộ nhớ và không bảo đảm mã lạ hoàn toàn an toàn. Chỉ chạy mã đáng tin cậy, tránh nhập bí mật. Không dùng dữ liệu localStorage để lưu khóa API hoặc mật khẩu.
 

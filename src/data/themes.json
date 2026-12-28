@@ -1,0 +1,482 @@
+[
+  {
+    "id": "dark",
+    "name": "KhoaForge Dark",
+    "description": "Đen sâu với điểm nhấn tím nhẹ.",
+    "light": false,
+    "colors": {
+      "bg": "#0a0a0a",
+      "stage": "#1a1a1a",
+      "raise": "#121212",
+      "hover": "#262626",
+      "ink": "#ededed",
+      "ink2": "#a3a3a3",
+      "line": "#282828",
+      "tone": "#9a85ff"
+    }
+  },
+  {
+    "id": "light",
+    "name": "KhoaForge Light",
+    "description": "Nền sáng trung tính cho ban ngày.",
+    "light": true,
+    "colors": {
+      "bg": "#fafafa",
+      "stage": "#f0f0f1",
+      "raise": "#ffffff",
+      "hover": "#e6e6e8",
+      "ink": "#171717",
+      "ink2": "#5a5a5e",
+      "line": "#dfdfe2",
+      "tone": "#5b3df5"
+    }
+  },
+  {
+    "id": "midnight",
+    "name": "Midnight",
+    "description": "Xanh chàm cho những đêm viết mã.",
+    "light": false,
+    "colors": {
+      "bg": "#090d1b",
+      "stage": "#171e36",
+      "raise": "#11162b",
+      "hover": "#283153",
+      "ink": "#f4f5ff",
+      "ink2": "#adb8d9",
+      "line": "#29324a",
+      "tone": "#94aaff"
+    }
+  },
+  {
+    "id": "violet",
+    "name": "Violet Studio",
+    "description": "Sắc mận với chữ tím phấn.",
+    "light": false,
+    "colors": {
+      "bg": "#140e20",
+      "stage": "#291b3d",
+      "raise": "#1e152e",
+      "hover": "#38244f",
+      "ink": "#fff8ff",
+      "ink2": "#cbb5d7",
+      "line": "#3b2a4f",
+      "tone": "#d49fff"
+    }
+  },
+  {
+    "id": "forest",
+    "name": "Forest",
+    "description": "Xanh rêu và bạc hà dịu mắt.",
+    "light": false,
+    "colors": {
+      "bg": "#08130f",
+      "stage": "#173026",
+      "raise": "#0f211a",
+      "hover": "#213f34",
+      "ink": "#e8fff4",
+      "ink2": "#a5c8ba",
+      "line": "#244637",
+      "tone": "#72e7b9"
+    }
+  },
+  {
+    "id": "ocean",
+    "name": "Ocean",
+    "description": "Xanh biển đậm với sắc ngọc lam.",
+    "light": false,
+    "colors": {
+      "bg": "#061722",
+      "stage": "#102f40",
+      "raise": "#0c2330",
+      "hover": "#163d51",
+      "ink": "#eafbff",
+      "ink2": "#9cc3d3",
+      "line": "#214050",
+      "tone": "#5cdbff"
+    }
+  },
+  {
+    "id": "sand",
+    "name": "Warm Sand",
+    "description": "Kem ấm và nâu đất.",
+    "light": true,
+    "colors": {
+      "bg": "#f9f4eb",
+      "stage": "#ece3d6",
+      "raise": "#fffaf4",
+      "hover": "#e7daca",
+      "ink": "#302319",
+      "ink2": "#735941",
+      "line": "#dfcfba",
+      "tone": "#994310"
+    }
+  },
+  {
+    "id": "rose",
+    "name": "Rose Noir",
+    "description": "Hồng đào nổi trên nền rượu trầm.",
+    "light": false,
+    "colors": {
+      "bg": "#170b10",
+      "stage": "#311c25",
+      "raise": "#22121a",
+      "hover": "#44293a",
+      "ink": "#fff1f5",
+      "ink2": "#d6b0bf",
+      "line": "#4a2a37",
+      "tone": "#ff8fb1"
+    }
+  },
+  {
+    "id": "ember",
+    "name": "Ember",
+    "description": "Than hồng và cam cháy.",
+    "light": false,
+    "colors": {
+      "bg": "#140c08",
+      "stage": "#2e1e15",
+      "raise": "#20140d",
+      "hover": "#41291c",
+      "ink": "#fff3eb",
+      "ink2": "#d4b5a2",
+      "line": "#452e21",
+      "tone": "#ff9a5c"
+    }
+  },
+  {
+    "id": "coffee",
+    "name": "Coffee House",
+    "description": "Nâu rang đậm với sắc caramel.",
+    "light": false,
+    "colors": {
+      "bg": "#15110d",
+      "stage": "#2d251e",
+      "raise": "#1f1914",
+      "hover": "#3d3329",
+      "ink": "#f8efe4",
+      "ink2": "#c9b8a5",
+      "line": "#41362c",
+      "tone": "#e0b074"
+    }
+  },
+  {
+    "id": "graphite",
+    "name": "Graphite",
+    "description": "Xám than lạnh, nhấn xanh thép.",
+    "light": false,
+    "colors": {
+      "bg": "#0e1114",
+      "stage": "#20262c",
+      "raise": "#161b20",
+      "hover": "#2d353d",
+      "ink": "#eef2f6",
+      "ink2": "#a9b4bf",
+      "line": "#303940",
+      "tone": "#8fc1e8"
+    }
+  },
+  {
+    "id": "neon",
+    "name": "Neon Night",
+    "description": "Đen tím với xanh chanh điện tử.",
+    "light": false,
+    "colors": {
+      "bg": "#0b0714",
+      "stage": "#1f1735",
+      "raise": "#140e24",
+      "hover": "#2e224c",
+      "ink": "#f5f2ff",
+      "ink2": "#b6acd4",
+      "line": "#33284f",
+      "tone": "#b8f34a"
+    }
+  },
+  {
+    "id": "aurora",
+    "name": "Aurora",
+    "description": "Xanh khuya và ngọc cực quang.",
+    "light": false,
+    "colors": {
+      "bg": "#07141a",
+      "stage": "#142c35",
+      "raise": "#0d1f27",
+      "hover": "#1e3e49",
+      "ink": "#ecfdfa",
+      "ink2": "#a3c6c8",
+      "line": "#21414b",
+      "tone": "#5eead4"
+    }
+  },
+  {
+    "id": "sakura",
+    "name": "Sakura",
+    "description": "Trắng hồng dịu và sắc hoa anh đào.",
+    "light": true,
+    "colors": {
+      "bg": "#fff7f9",
+      "stage": "#f8e5ea",
+      "raise": "#ffffff",
+      "hover": "#f2d6de",
+      "ink": "#35202a",
+      "ink2": "#7a4f60",
+      "line": "#ecd0d9",
+      "tone": "#b42660"
+    }
+  },
+  {
+    "id": "mint",
+    "name": "Fresh Mint",
+    "description": "Bạc hà sáng cho giao diện tươi mát.",
+    "light": true,
+    "colors": {
+      "bg": "#f3fbf7",
+      "stage": "#deefe6",
+      "raise": "#ffffff",
+      "hover": "#cde5d9",
+      "ink": "#14291f",
+      "ink2": "#456655",
+      "line": "#c6dfd2",
+      "tone": "#0c704b"
+    }
+  },
+  {
+    "id": "lavender",
+    "name": "Lavender",
+    "description": "Tím oải hương nhẹ và thoáng.",
+    "light": true,
+    "colors": {
+      "bg": "#f9f7ff",
+      "stage": "#ebe6f9",
+      "raise": "#ffffff",
+      "hover": "#ddd5f3",
+      "ink": "#241c3a",
+      "ink2": "#5f5480",
+      "line": "#d8d0ec",
+      "tone": "#6d3fd1"
+    }
+  },
+  {
+    "id": "sky",
+    "name": "Clear Sky",
+    "description": "Trời quang với xanh lam rõ nét.",
+    "light": true,
+    "colors": {
+      "bg": "#f5faff",
+      "stage": "#e0edf9",
+      "raise": "#ffffff",
+      "hover": "#cfe1f3",
+      "ink": "#13253a",
+      "ink2": "#48617c",
+      "line": "#c9dcee",
+      "tone": "#0b62ad"
+    }
+  },
+  {
+    "id": "fjord",
+    "name": "Fjord",
+    "description": "Xanh xám Bắc Âu với ánh băng dịu.",
+    "light": false,
+    "colors": {
+      "bg": "#1c222d",
+      "stage": "#2c3546",
+      "raise": "#242c3a",
+      "hover": "#38435a",
+      "ink": "#eef2f8",
+      "ink2": "#b9c4d6",
+      "line": "#414d64",
+      "tone": "#9ad1dd"
+    }
+  },
+  {
+    "id": "crimson",
+    "name": "Crimson",
+    "description": "Đen ánh đỏ với điểm nhấn san hô rực.",
+    "light": false,
+    "colors": {
+      "bg": "#130708",
+      "stage": "#2d1417",
+      "raise": "#1e0c0e",
+      "hover": "#401d21",
+      "ink": "#fff0ef",
+      "ink2": "#dbb0ae",
+      "line": "#47262a",
+      "tone": "#ff7d74"
+    }
+  },
+  {
+    "id": "cyber",
+    "name": "Cyber Yellow",
+    "description": "Đen thép và vàng cảnh báo kiểu tương lai.",
+    "light": false,
+    "colors": {
+      "bg": "#0c0d08",
+      "stage": "#24261a",
+      "raise": "#16180f",
+      "hover": "#34372a",
+      "ink": "#fbfce9",
+      "ink2": "#bfc2a3",
+      "line": "#3a3d2a",
+      "tone": "#f7e733"
+    }
+  },
+  {
+    "id": "solar",
+    "name": "Solar Flare",
+    "description": "Xanh rêu biển sâu cùng nắng hổ phách.",
+    "light": false,
+    "colors": {
+      "bg": "#04202a",
+      "stage": "#0e3642",
+      "raise": "#082a35",
+      "hover": "#174552",
+      "ink": "#fdf6e3",
+      "ink2": "#a9c0c0",
+      "line": "#1f4b57",
+      "tone": "#f2b632"
+    }
+  },
+  {
+    "id": "indigo",
+    "name": "Indigo Dye",
+    "description": "Chàm nhuộm vải với xanh lơ sáng.",
+    "light": false,
+    "colors": {
+      "bg": "#10104a",
+      "stage": "#21226b",
+      "raise": "#18185a",
+      "hover": "#2f3180",
+      "ink": "#f3f3ff",
+      "ink2": "#bcbdf0",
+      "line": "#383a8a",
+      "tone": "#8fd0ff"
+    }
+  },
+  {
+    "id": "orchid",
+    "name": "Orchid",
+    "description": "Tím lan đậm với hồng cánh sen.",
+    "light": false,
+    "colors": {
+      "bg": "#1a0a1c",
+      "stage": "#34183a",
+      "raise": "#260f2a",
+      "hover": "#47234e",
+      "ink": "#ffeffd",
+      "ink2": "#d9b0d8",
+      "line": "#4d2a53",
+      "tone": "#ff85e4"
+    }
+  },
+  {
+    "id": "olive",
+    "name": "Olive Grove",
+    "description": "Xanh ô liu khô và lá non.",
+    "light": false,
+    "colors": {
+      "bg": "#14160b",
+      "stage": "#2b2f1b",
+      "raise": "#1e2112",
+      "hover": "#3b4027",
+      "ink": "#f6f7e6",
+      "ink2": "#c2c69f",
+      "line": "#40452b",
+      "tone": "#c6d65b"
+    }
+  },
+  {
+    "id": "contrast",
+    "name": "High Contrast",
+    "description": "Đen tuyền, chữ trắng, độ tương phản cao nhất.",
+    "light": false,
+    "colors": {
+      "bg": "#000000",
+      "stage": "#141414",
+      "raise": "#050505",
+      "hover": "#242424",
+      "ink": "#ffffff",
+      "ink2": "#e0e0e0",
+      "line": "#6b6b6b",
+      "tone": "#00e5ff"
+    }
+  },
+  {
+    "id": "pearl",
+    "name": "Pearl",
+    "description": "Trắng ngọc trai, xám lạnh và xanh mực.",
+    "light": true,
+    "colors": {
+      "bg": "#f4f6f9",
+      "stage": "#e3e8ee",
+      "raise": "#ffffff",
+      "hover": "#d5dce5",
+      "ink": "#1a222d",
+      "ink2": "#4b596b",
+      "line": "#ccd5df",
+      "tone": "#27527f"
+    }
+  },
+  {
+    "id": "peach",
+    "name": "Peach",
+    "description": "Đào chín nhẹ với đỏ gạch.",
+    "light": true,
+    "colors": {
+      "bg": "#fff6f0",
+      "stage": "#fde5d8",
+      "raise": "#fffdfb",
+      "hover": "#f9d6c4",
+      "ink": "#3a1d12",
+      "ink2": "#77472f",
+      "line": "#f0cdbb",
+      "tone": "#b0341a"
+    }
+  },
+  {
+    "id": "lagoon",
+    "name": "Lagoon",
+    "description": "Nước cạn trong vắt và xanh mòng két.",
+    "light": true,
+    "colors": {
+      "bg": "#effbfc",
+      "stage": "#d6f0f2",
+      "raise": "#ffffff",
+      "hover": "#c1e5e8",
+      "ink": "#0c2b30",
+      "ink2": "#3a5f65",
+      "line": "#b7dcdf",
+      "tone": "#006470"
+    }
+  },
+  {
+    "id": "lemon",
+    "name": "Lemon Zest",
+    "description": "Vàng chanh nhạt với chữ nâu mực.",
+    "light": true,
+    "colors": {
+      "bg": "#fffde9",
+      "stage": "#f8f2c3",
+      "raise": "#fffff8",
+      "hover": "#efe7a8",
+      "ink": "#2b2708",
+      "ink2": "#615819",
+      "line": "#e4dc9f",
+      "tone": "#735800"
+    }
+  },
+  {
+    "id": "matcha",
+    "name": "Matcha",
+    "description": "Xanh trà sữa cùng lá đậm.",
+    "light": true,
+    "colors": {
+      "bg": "#f6f8ec",
+      "stage": "#e6ebd1",
+      "raise": "#fdfef8",
+      "hover": "#d7dfba",
+      "ink": "#22290f",
+      "ink2": "#535f2f",
+      "line": "#cdd6ae",
+      "tone": "#46661a"
+    }
+  }
+]

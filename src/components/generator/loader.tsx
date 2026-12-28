@@ -1,0 +1,14 @@
+'use client'
+import dynamic from 'next/dynamic'
+import { Intro } from '../section'
+
+// The Generator depends on the browser's storage and address, and is too large to load earlier.
+export const GeneratorLoader = dynamic(() => import('./generator'), {
+  ssr: false,
+  loading: () => (
+    <>
+      <Intro title="KhoaForge Generator">Tạo dự án frontend theo lựa chọn của bạn.</Intro>
+      <p role="status">Đang tải Generator…</p>
+    </>
+  ),
+})

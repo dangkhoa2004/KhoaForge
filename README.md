@@ -2,49 +2,62 @@
 
 **Design. Build. Create.** · Đăng Khoa
 
-Thư viện UI tiếng Việt viết bằng HTML5, Tailwind CSS, ES Modules và JSON. Hiện có 150 component, 80 template, 30 theme và 500 icon SVG.
+Thư viện UI tiếng Việt viết bằng TypeScript, Next.js, React và Tailwind CSS. Hiện có 150 component, 80 template, 30 theme và 500 icon SVG.
 
 ## Chạy local
 
-Mở trực tiếp `index.html` để xem thư viện. Để giữ cùng vùng lưu trữ qua các lần làm việc, chạy `npm start` rồi mở [KhoaForge](http://localhost:4173/). Lần đầu npx có thể cần mạng để tải công cụ phục vụ tệp tĩnh.
-
-## Cấu trúc và cách sửa
-
-- `index.html` chứa giao diện, SVG, hiệu ứng trong `style#motion`, mẫu trang chủ trong `template#home` và JavaScript trong `script#app` ở cuối trang.
-- Tìm `components-data`, `templates-data`, `categories-data`, `themes-data` và `icons-data` trong HTML để cập nhật các khối JSON. Khi thêm ví dụ có thẻ đóng script, ghi `<\/script>` trong JSON.
-- `preview-base` và `preview-utilities` chứa CSS cho iframe và bản Full Code. Nếu thêm utility mới cho mẫu đóng gói, bổ sung quy tắc tương ứng vào CSS của mẫu hoặc `preview-utilities`.
-- `tailwind.css` khai báo token, lớp giao diện và font Be Vietnam Pro ở cuối tệp (tệp font nằm trong `fonts/`). Tailwind chỉ quét `index.html` để tạo `style.css`. Không sửa trực tiếp tệp đã biên dịch.
-- `generator/` chứa KhoaForge Generator, `generator.html` là trang giới thiệu cho công cụ tìm kiếm. Xem [docs/generator.md](docs/generator.md).
-- `manifest.webmanifest`, `sw.js` và thư mục `icons/` cho phép cài KhoaForge lên Android, iPhone và mở khi mất mạng.
-- `check.js` kiểm tra cú pháp JavaScript, JSON, trường dữ liệu, ID, danh mục, bảng màu và một số lớp CSS. Thư mục `reference/` chỉ dùng để đối chiếu nội bộ, được loại khỏi Git.
-
-## Build và kiểm tra
+Cần Node.js 24 trở lên.
 
 ```sh
 npm ci
-npm run build
-npm run check
-npm test
+npm run dev
 ```
 
-Dùng `npm run watch` khi chỉnh giao diện để Tailwind tự cập nhật `style.css`. Commit cả bản CSS đã biên dịch.
+Mở [localhost:3000](http://localhost:3000/). Để xem đúng bản sẽ đưa lên mạng, chạy `npm run build` rồi `npm start` và mở [localhost:4173/KhoaForge](http://localhost:4173/KhoaForge/).
+
+## Cấu trúc
+
+| Thư mục | Nội dung |
+| --- | --- |
+| `src/app/` | Mỗi trang là một thư mục (App Router). `globals.css` khai báo token và lớp giao diện của Tailwind, `motion.css` chứa hiệu ứng |
+| `src/components/` | Component React của website |
+| `src/lib/` | Dữ liệu trong trình duyệt, theme, cuộn, hộp thoại, preview, hiệu ứng |
+| `src/data/` | Component, template, theme, icon, badge và danh mục dạng JSON. `preview-css.ts` là CSS nền của mọi mẫu |
+| `src/designs/` | 230 component React tạo từ `src/data/` bằng `npm run designs`. Tự chạy trước dev, build và check, không sửa tay |
+| `src/generator/` | Engine của KhoaForge Generator. Xem [docs/generator.md](docs/generator.md) |
+| `public/` | Biểu tượng, manifest và trang chuyển hướng `generator.html` |
+| `scripts/` | Hoàn thiện bản build, máy chủ xem thử, kiểm tra dự án được tạo ra |
+| `tests/` | Kiểm tra dữ liệu, engine và giao diện |
+
+Website là trang tĩnh (`output: 'export'`), không cần máy chủ Node.js. Thêm một mẫu bằng cách thêm bản ghi vào `src/data/components.json` hoặc `templates.json`, trang chi tiết được tạo khi build.
+
+## Build và kiểm tra
+
+| Lệnh | Việc |
+| --- | --- |
+| `npm run check` | Kiểu TypeScript, ESLint, dữ liệu và engine |
+| `npm run build` | Xuất website ra `out/`, kèm service worker cho chế độ ngoại tuyến |
+| `npm run test:browser` | Dùng thử bản build trong trình duyệt |
+| `npm run test:library` | So ảnh 230 mẫu gốc với component mà Generator tạo ra và component của website |
+
+Hai lệnh cuối cần `npx playwright install chromium`, hoặc đặt `CHANNEL=chrome` để dùng Chrome có sẵn.
 
 ## Dùng thư viện
 
 | Khu vực | Thao tác |
 | --- | --- |
-| `#/components` | Lọc theo danh mục, tag, từ khóa và thứ tự. Ctrl/Cmd + K mở tìm kiếm toàn thư viện. |
-| `#/component/glass-dashboard` | Thử đổi tuần, kích thước, nền preview. Copy Code lấy tài liệu HTML hoàn chỉnh. Copy All kèm thông tin và hướng dẫn. |
-| `#/icons` | Rê chuột hoặc nhấn để xem hoạt ảnh, chọn kiểu hoạt ảnh. Copy động lấy SVG kèm CSS chuyển động. |
-| `#/badges` | Tìm theo tên trong 500 badge, xem trước và nhấn vào thẻ để sao chép Markdown. |
-| `#/generator` | Tạo dự án frontend hoàn chỉnh và tải về dạng ZIP. |
-| `#/inspector` | Chọn component, chỉnh phần tử gốc đầu tiên và sao chép CSS hoặc HTML. |
-| `#/ai` | Thử “Create a purple pricing card”. Demo chọn mẫu theo từ khóa và thay màu. |
-| `#/help` | Xem phím tắt và cách sao lưu dữ liệu. |
+| `/components/` | Lọc theo danh mục, tag, từ khóa và thứ tự. Ctrl/Cmd + K mở tìm kiếm toàn thư viện. |
+| `/component/glass-dashboard/` | Thử đổi tuần, kích thước, nền preview. Copy Code lấy tài liệu HTML hoàn chỉnh. Copy All kèm thông tin và hướng dẫn. |
+| `/icons/` | Rê chuột hoặc nhấn để xem hoạt ảnh, chọn kiểu hoạt ảnh. Copy động lấy SVG kèm CSS chuyển động. |
+| `/badges/` | Tìm theo tên trong 500 badge, xem trước và nhấn vào thẻ để sao chép Markdown. |
+| `/generator/` | Tạo dự án frontend hoàn chỉnh và tải về dạng ZIP. |
+| `/inspector/` | Chọn component, chỉnh phần tử gốc đầu tiên và sao chép CSS hoặc HTML. |
+| `/ai/` | Thử “Create a purple pricing card”. Demo chọn mẫu theo từ khóa và thay màu. |
+| `/help/` | Xem phím tắt và cách sao lưu dữ liệu. |
 
 ## KhoaForge Generator
 
-Mở `#/generator` để tạo dự án frontend chạy được ngay. Mọi thứ diễn ra trong trình duyệt, không cần máy chủ.
+Mở `/generator/` để tạo dự án frontend chạy được ngay. Mọi thứ diễn ra trong trình duyệt, không cần máy chủ.
 
 1. Đặt tên dự án, chọn framework, ngôn ngữ và trình quản lý gói.
 2. Chọn một template và, nếu cần, component, theme, icon, badge và dependency.
@@ -61,17 +74,18 @@ Generator dùng chính thư viện của KhoaForge: 150 component, 80 template, 
 
 ## Dữ liệu và giới hạn
 
-Danh mục `badges.js` gồm 381 badge từ [Badge Preview Service](https://github.com/dangkhoa2004/badge-preview-service) theo giấy phép MIT và 119 badge bổ sung dựa trên dữ liệu [Simple Icons](https://simpleicons.org/). KhoaForge chỉ tải danh mục khi mở Badges. Ảnh xem trước cần kết nối đến Shields.io và chỉ tải khi thẻ xuất hiện trên màn hình. Tìm kiếm chạy trong trình duyệt.
+Danh mục `src/data/badges.json` gồm 381 badge từ [Badge Preview Service](https://github.com/dangkhoa2004/badge-preview-service) theo giấy phép MIT và 119 badge bổ sung dựa trên dữ liệu [Simple Icons](https://simpleicons.org/). KhoaForge chỉ tải danh mục khi mở Badges. Ảnh xem trước cần kết nối đến Shields.io và chỉ tải khi thẻ xuất hiện trên màn hình. Tìm kiếm chạy trong trình duyệt.
 
 Lượt thích ban đầu là số liệu minh họa. Top Today xếp theo lượt thích. Bookmark, lượt thích mới, hồ sơ, lịch sử và thông báo lưu trong localStorage theo từng địa chỉ website và hồ sơ trình duyệt. Không có đồng bộ, tài khoản, AI từ xa hay gửi email thật.
 
-Preview chạy trong iframe sandbox giới hạn tài nguyên mạng. Tài liệu HTML sao chép ra ngoài chạy độc lập với sandbox của KhoaForge.
+Trong danh sách, mỗi mẫu của thư viện là một component React hiển thị thẳng trong trang, chỉ tải khi thẻ ở gần màn hình và chỉ chuyển động khi được trỏ hoặc chạm vào. Trang chi tiết và mẫu nhập từ bản sao lưu chạy trong iframe sandbox giới hạn tài nguyên mạng. Tài liệu HTML sao chép ra ngoài chạy độc lập với sandbox của KhoaForge.
 
 ## Triển khai GitHub Pages
 
-1. Chạy build và kiểm tra. Đưa các tệp dự án lên nhánh `main` của repository `khoaforge`. Đặt index.html, style.css, badges.js, generator.html, generator/, lenis.min.js, manifest.webmanifest, sw.js, fonts/ và icons/ cùng cấp ở gốc, kèm OFL.txt và LICENSE.
-2. Mở **Settings → Pages → Build and deployment**. Chọn **Deploy from a branch**, nhánh **main**, thư mục **/(root)** và **Save** theo [hướng dẫn GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
-3. Mở URL do Pages cung cấp, thử `#/components/buttons` và tải lại. Đường dẫn tài nguyên tương đối và hash routing cho phép chạy dưới thư mục con.
+1. Mở **Settings → Pages → Build and deployment** và chọn **Source: GitHub Actions**. Chỉ cần làm một lần.
+2. Đẩy lên nhánh `main`. Workflow [ci.yml](.github/workflows/ci.yml) kiểm tra, build rồi triển khai thư mục `out/`.
+
+Website chạy dưới `/KhoaForge/`. Để build cho gốc của một tên miền, đặt biến môi trường `BASE_PATH` thành chuỗi rỗng. Các liên kết cũ dạng `#/components` tự chuyển sang địa chỉ mới.
 
 Font Be Vietnam Pro được phân phối kèm [giấy phép OFL](OFL.txt).
 

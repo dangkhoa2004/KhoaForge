@@ -1,0 +1,167 @@
+import type { LibraryItem, Plan, Theme } from '../types.ts'
+import { CATALOG, NGINX_IMAGE, SITE } from '../catalog/versions.ts'
+import { baseCss, itemClass, itemCss, itemJs, pageJs } from '../core/library.ts'
+import { entities } from '../core/markup.ts'
+import { jsString, markdown, t, xml } from '../core/text.ts'
+import { THEMES } from '../catalog/themes.ts'
+import { htmlBadge } from './badge.ts'
+import { contents, customise, describe, FAVICON, storageKey, themeScript } from './node.ts'
+import { showcase } from './library.ts'
+import { svgOf } from './icons.ts'
+import { appCss, badgesCss, styleFiles, themesCss, tokensCss } from './styles.ts'
+
+const element = (item: LibraryItem) => `<div class="${itemClass(item)}" data-item="${item.id}">\n${item.html}\n</div>`
+export const switcher = (plan: Plan) =>
+  `<label class="app theme-switcher">Theme <select class="input select" data-theme-select>${plan.themes
+    .map((x) => `<option value="${x.id}"${x === plan.defaultTheme ? ' selected' : ''}>${x.name}</option>`)
+    .join('')}</select></label>`
+export const library = (plan: Plan, home = '<a href="index.html">Back to the page</a>') =>
+  showcase(plan, { icon: svgOf, badge: htmlBadge, item: element, home })
+export const START = t`
+// Starts the script of every library item on this page.
+document.querySelectorAll('[data-item]').forEach((element) => KhoaForge[element.dataset.item]?.(element));
+`
+export const switcherJs = (plan: Plan) => t`
+const storageKey = ${jsString(storageKey(plan))};
+const select = document.querySelector('[data-theme-select]');
+
+// The inline script in the page has already applied the saved theme.
+select.value = document.documentElement.dataset.theme ?? select.value;
+select.addEventListener('change', () => {
+  document.documentElement.dataset.theme = select.value;
+  try {
+    localStorage.setItem(storageKey, select.value);
+  } catch {
+    // Storage can be blocked. The theme still applies to this visit.
+  }
+});
+`
+
+export default function generate(plan: Plan) {
+  const { config, add, multi, has, template, components, items } = plan
+  const styles = styleFiles(plan).map(([path, css]) => ['css/' + path.split('/').pop(), css])
+  for (const [path, css] of styles) add(path, css)
+  add('css/library.css', baseCss(items))
+  add('js/page.js', pageJs({ classic: true }))
+  add('js/start.js', START)
+  add('favicon.svg', FAVICON)
+  for (const item of items) {
+    add(`library/${item.id}.css`, itemCss(item))
+    if (item.js) add(`library/${item.id}.js`, itemJs(item, { classic: true }))
+  }
+  if (multi) add('js/theme.js', switcherJs(plan))
+  const page = (path: string, title: string, list: LibraryItem[], body: string) =>
+    // Joined without the indenting template tag, because white space can matter inside an item.
+    add(path, `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="${xml(describe(plan))}" />
+    <title>${xml(title)}</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+${[...styles.map(([p]) => p), 'css/library.css', ...list.map((item: LibraryItem) => `library/${item.id}.css`)].map((p) => `    <link rel="stylesheet" href="${p}" />`).join('\n')}
+${multi ? `    <!-- Applies the saved theme before the first paint. -->\n    <script>\n      ${themeScript(plan)}\n    </script>\n    <script src="js/theme.js" defer></script>\n` : ''}${['js/page.js', ...list.filter((item: LibraryItem) => item.js).map((item: LibraryItem) => `library/${item.id}.js`), 'js/start.js'].map((p) => `    <script src="${p}" defer></script>`).join('\n')}
+  </head>
+  <body>
+${body}
+${multi ? switcher(plan) + '\n' : ''}  </body>
+</html>
+`)
+  page('index.html', config.name, [template], element(template))
+  if (plan.showcase) page('library.html', 'Library', components, library(plan))
+  add('.gitignore', '.DS_Store\n.idea/\n.vscode/\n*.log\n')
+  if (has('docker')) {
+    add('.dockerignore', '.git\nREADME.md\nDockerfile\nnginx.conf\n')
+    add('Dockerfile', `FROM ${NGINX_IMAGE}\nCOPY nginx.conf /etc/nginx/conf.d/default.conf\nCOPY . /usr/share/nginx/html\nEXPOSE 80\n`)
+    add('nginx.conf', 'server {\n  listen 80;\n  root /usr/share/nginx/html;\n\n  location / {\n    add_header Cache-Control "no-cache";\n    try_files $uri $uri/ =404;\n  }\n}\n')
+  }
+  add('README.md', t`
+# ${markdown(config.name)}
+
+${markdown(describe(plan))}
+
+${config.author && `Version ${config.projectVersion} by ${markdown(config.author)}`}
+
+${contents(plan)}
+
+## Getting started
+
+Open \`index.html\` in a browser. There is nothing to install or build. Upload the folder to any static host to publish it.
+
+## Structure
+
+- \`index.html\`: the ${template.name} template
+${plan.showcase && '- `library.html`: the selected components, icons and badges'}
+- \`library/\`: the styles and script of each library item
+- \`css/\`: sizes, colours and shared styles
+- \`js/\`: the runtime of the library items${multi && ' and the theme switcher'}
+
+${customise(plan, { page: '`library.html`', themes: 'css/themes.css', item: 'library', register: 'an `<option>` and the ID in the theme script of each page', icon: 'Copy the <svg class="icon"> of ID from library.html', badge: 'Copy the <span class="badge"> of ID from library.html' })}
+
+${has('docker') && `## Docker\n\n\`\`\`sh\ndocker build -t ${config.name} .\ndocker run --rm -p 8080:80 ${config.name}\n\`\`\`\n\nThen open <http://localhost:8080>.`}
+
+Generated with [KhoaForge Generator](${SITE}generator/), catalog ${CATALOG.version}.
+`)
+}
+
+// ----- Live preview -----
+// Documents for sandboxed frames. They hold every theme, so another theme is one message away.
+const ALL_THEMES = themesCss({ themes: THEMES, defaultTheme: THEMES[0], multi: true })
+const script = (code: string) => `<script>${code.replaceAll('</script', '<\\/script').replaceAll('<!--', '<\\!--')}</script>`
+const frame = ({ title, themeId, css, body, js }: Record<'title' | 'themeId' | 'css' | 'body' | 'js', string>) => `<!doctype html>
+<html lang="en" data-theme="${themeId}">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'" />
+<title>${entities(title)}</title>
+<style>${css}</style>
+</head>
+<body>
+${body}
+${js}
+</body>
+</html>`
+const scripts = (items: LibraryItem[]) => [pageJs({ classic: true }), ...items.filter((i) => i.js).map((i) => itemJs(i, { classic: true })), START].map(script).join('\n')
+
+export function previewDocument(plan: Plan, { themeId = plan.defaultTheme.id, page = 'home', extra = '' }: { themeId?: string; page?: 'home' | 'library'; extra?: string } = {}) {
+  const list = page === 'library' ? plan.components : [plan.template]
+  return frame({
+    title: plan.config.name,
+    themeId,
+    css: [tokensCss(plan), ALL_THEMES, appCss({ ...plan, showcase: true }), badgesCss(), baseCss(list), ...list.map(itemCss)].join('\n'),
+    body: (page === 'library' ? library(plan, '') : element(plan.template)) + (plan.multi ? switcher(plan) : ''),
+    js: scripts(list) + script(PREVIEW_SCRIPT) + extra,
+  })
+}
+export const itemDocument = (item: LibraryItem, theme: Theme, { extra = '' } = {}) =>
+  frame({
+    title: item.name, themeId: theme.id,
+    css: [ALL_THEMES, 'body{margin:0;background:var(--canvas)}', baseCss([item]), itemCss(item)].join('\n'),
+    body: element(item), js: scripts([item]) + script(PREVIEW_SCRIPT) + extra,
+  })
+const PREVIEW_SCRIPT = `{
+const root = document.documentElement;
+const select = document.querySelector('[data-theme-select]');
+const show = (theme) => {
+  root.dataset.theme = theme;
+  if (select?.querySelector('[value="' + theme + '"]')) select.value = theme;
+};
+show(root.dataset.theme);
+addEventListener('message', (event) => {
+  if (event.source === parent && typeof event.data?.previewTheme === 'string') show(event.data.previewTheme);
+});
+select?.addEventListener('change', () => {
+  show(select.value);
+  parent.postMessage({ previewTheme: select.value }, '*');
+});
+// A link such as #pricing would load the outer page inside this frame.
+addEventListener('click', (event) => {
+  const link = event.target.closest?.('a[href]');
+  if (!link) return;
+  event.preventDefault();
+  const id = link.getAttribute('href').slice(1);
+  if (id) document.getElementById(id)?.scrollIntoView();
+});
+}`

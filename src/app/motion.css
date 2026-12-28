@@ -1,0 +1,692 @@
+/* Bóng đèn kéo dây */
+#lamp {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 120px;
+  height: 260px;
+  z-index: 41;
+  pointer-events: none;
+}
+#lamp svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#pull {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 48px;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  border-radius: 24px;
+}
+#pull:active {
+  cursor: grabbing;
+}
+#cord,
+#arm {
+  stroke: var(--c-ink3);
+  stroke-width: 1.5;
+  fill: none;
+}
+#chain {
+  stroke: var(--c-ink2);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0 5;
+  fill: none;
+}
+#knob {
+  fill: var(--c-ink2);
+}
+#lamp.ready #knob {
+  fill: #f2b01e;
+}
+.cap {
+  fill: var(--c-ink2);
+}
+.glass {
+  fill: var(--c-raise);
+  stroke: var(--c-ink3);
+  stroke-width: 1.2;
+}
+.fil {
+  fill: none;
+  stroke: var(--c-ink3);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.glow {
+  opacity: 0;
+}
+#lamp.on .glass {
+  fill: #ffd866;
+  stroke: #e5a912;
+}
+#lamp.on .fil {
+  stroke: #a45f00;
+}
+#lamp.on .glow {
+  opacity: 1;
+}
+#lamp.on.flicker .glow,
+#lamp.on.flicker .glass {
+  animation: flick 0.5s linear;
+}
+@keyframes flick {
+  0% {
+    opacity: 0.1;
+  }
+  12% {
+    opacity: 1;
+  }
+  22% {
+    opacity: 0.3;
+  }
+  36% {
+    opacity: 1;
+  }
+  46% {
+    opacity: 0.6;
+  }
+  60%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Ánh sáng lan ra từ bóng đèn khi bật, thu về khi tắt */
+@property --r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+::view-transition-group(*) {
+  animation-duration: 0.95s;
+}
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-new(lamp) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(lamp) {
+  display: none;
+}
+[data-vt='light']::view-transition-new(root),
+[data-vt='dark']::view-transition-old(root) {
+  z-index: 2;
+  mask-image: radial-gradient(
+    circle at var(--lx) var(--ly),
+    #000 calc(var(--r) - 160px),
+    transparent var(--r)
+  );
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+[data-vt='light']::view-transition-new(root) {
+  animation: lit 0.95s cubic-bezier(0.45, 0.05, 0.25, 1) both;
+}
+[data-vt='dark']::view-transition-old(root) {
+  animation: lit 0.75s cubic-bezier(0.5, 0, 0.3, 1) reverse both;
+}
+@keyframes lit {
+  from {
+    --r: 0px;
+  }
+  to {
+    --r: var(--rmax);
+  }
+}
+
+/* Tab trượt */
+.glide {
+  position: relative;
+}
+.glide > button {
+  position: relative;
+  z-index: 1;
+  background: none !important;
+  transition: color 0.25s;
+}
+.thumb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transition:
+    translate 0.5s var(--spring),
+    width 0.5s var(--spring);
+}
+/* Khung nở ra theo tay cuộn */
+@supports (animation-timeline: view()) {
+  .unfold {
+    animation: grow linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 75%;
+  }
+  .unveil {
+    animation: unveil linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 45%;
+  }
+}
+@keyframes grow {
+  from {
+    transform: translateY(40px) scale(0.92);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes unveil {
+  from {
+    clip-path: inset(12% 22% round 36px);
+  }
+  to {
+    clip-path: inset(0 0 round 36px);
+  }
+}
+.fillbar {
+  animation: fillbar 1.4s var(--spring) both;
+  transform-origin: left;
+}
+/* Sóng lan từ đúng điểm con trỏ chạm vào nút */
+.wave {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.wave i {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(closest-side, transparent 35%, currentColor 82%, transparent);
+}
+
+/* Thanh cuộn */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-button {
+  display: none;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+html::-webkit-scrollbar-track {
+  background: var(--c-bg);
+}
+::-webkit-scrollbar-thumb {
+  min-height: 56px;
+  border: 3px solid transparent;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--c-tone) 50%, var(--c-line)) padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  border-width: 2px;
+  background-color: var(--c-tone);
+}
+::-webkit-scrollbar-thumb:active {
+  border-width: 1px;
+  background-color: var(--c-tone);
+}
+[data-panel]::-webkit-scrollbar-track,
+[data-panel] ::-webkit-scrollbar-track {
+  margin-block: 14px;
+}
+.no-bar::-webkit-scrollbar {
+  display: none;
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-tone) transparent;
+  }
+  .no-bar {
+    scrollbar-width: none;
+  }
+}
+dialog {
+  opacity: 0;
+  translate: 0 20px;
+  scale: 0.97;
+  transition:
+    opacity 0.25s,
+    translate 0.45s var(--spring),
+    scale 0.45s var(--spring),
+    overlay 0.3s allow-discrete,
+    display 0.3s allow-discrete;
+}
+dialog[open] {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+dialog::backdrop {
+  opacity: 0;
+  transition:
+    opacity 0.3s,
+    overlay 0.3s allow-discrete,
+    display 0.3s allow-discrete;
+}
+dialog[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    translate: 0 20px;
+    scale: 0.97;
+  }
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+.faq::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 0.45s var(--spring),
+    content-visibility 0.45s allow-discrete;
+}
+.faq[open]::details-content {
+  height: auto;
+}
+
+:root {
+  interpolate-size: allow-keywords;
+  --spring: cubic-bezier(0.16, 1, 0.3, 1);
+}
+#matrix {
+  display: block;
+  width: 96%;
+  height: 18vw;
+  margin: 18px auto 32px;
+}
+#lampSlot {
+  display: block;
+  width: 62px;
+  flex: none;
+}
+#lamp:not([data-ready]) {
+  visibility: hidden;
+}
+#pull {
+  width: 48px;
+}
+.tw {
+  display: inline-block;
+}
+.bar {
+  height: 73px;
+  width: calc(100% - 32px);
+  gap: clamp(20px, 2.5vw, 38px);
+}
+nav.wide {
+  color: var(--c-ink);
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+}
+.find {
+  height: 48px;
+  width: clamp(220px, 19vw, 400px);
+  font-size: 14px;
+}
+.hero {
+  padding: clamp(54px, 5.2vw, 90px) 0 clamp(54px, 5vw, 84px);
+}
+.hero h1.display {
+  font-size: min(7.5vw, 116px);
+  line-height: 1.14;
+  letter-spacing: -0.05em;
+  word-spacing: 0.035em;
+  margin: 0;
+}
+.hero-grid {
+  opacity: 0.75;
+  mask-image: radial-gradient(ellipse 60% 60% at 50% 42%, #000 10%, transparent 80%);
+}
+.hero p {
+  font-size: clamp(15px, 1.18vw, 18px);
+  margin: 25px auto 30px;
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--c-ink) 56%, var(--c-ink2));
+}
+.signals {
+  display: flex;
+  width: min(650px, 94%);
+  margin: 30px auto 0;
+  justify-content: space-between;
+}
+.signals a {
+  display: grid;
+  gap: 12px;
+  width: 15%;
+  justify-items: center;
+  color: var(--c-ink2);
+  font-size: 14px;
+  font-weight: 500;
+}
+.signals svg {
+  width: 85%;
+  fill: none;
+  stroke: var(--c-line);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.45s var(--spring);
+}
+.signals path + path {
+  stroke: var(--c-tone);
+  stroke-dasharray: 1;
+  animation: trace 0.52s ease-in-out calc(0.35s + var(--order) * 0.22s) backwards;
+}
+.signals a:is(:hover, :focus-visible) svg {
+  transform: translateY(-6px) scale(1.08);
+}
+.signals a:is(:hover, :focus-visible) path + path {
+  animation: trace-again 0.6s ease-out;
+}
+@keyframes trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes trace-again {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.pill,
+.chip,
+.find,
+.round-btn {
+  position: relative;
+}
+.stage {
+  border-radius: 24px;
+}
+.pop {
+  border-radius: 26px;
+  box-shadow: 0 24px 60px -12px #0006;
+}
+.pop a {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  animation: step 0.4s var(--spring) backwards;
+}
+.pop a:nth-of-type(2) {
+  animation-delay: 35ms;
+}
+.pop a:nth-of-type(3) {
+  animation-delay: 70ms;
+}
+.pop a:nth-of-type(n + 4) {
+  animation-delay: 105ms;
+}
+[data-do='explore'] svg {
+  transition: rotate 0.35s var(--spring);
+}
+[data-do='explore'][aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+.thumb {
+  background: var(--c-hover);
+  border-radius: 16px;
+  pointer-events: none;
+  transition:
+    translate 0.38s var(--spring),
+    width 0.38s var(--spring),
+    opacity 0.2s;
+}
+.pop:not(:is(:hover, :focus-within)) .thumb {
+  opacity: 0;
+}
+.glide .chip {
+  border-color: transparent;
+}
+dialog[open] {
+  animation: none;
+}
+@media (min-width: 1024px) and (max-width: 1439px) {
+  nav.wide {
+    gap: 16px;
+  }
+  .find {
+    width: clamp(170px, 100vw - 1115px, 290px);
+  }
+}
+@media (max-width: 1279px) {
+  .find {
+    width: 40px;
+    padding: 0;
+    background: none;
+    margin: 0;
+  }
+  .find span,
+  .find kbd {
+    display: none;
+  }
+  nav.wide {
+    font-size: 14px;
+  }
+}
+@media (max-width: 1099px) {
+  nav.wide {
+    gap: 12px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 1023px) {
+  .bar {
+    height: 66px;
+  }
+  .hero h1.display {
+    font-size: 8.7vw;
+  }
+}
+@media (max-width: 720px) {
+  #lampSlot {
+    width: 46px;
+  }
+  .find {
+    width: 32px;
+  }
+  .hero h1.display {
+    font-size: 9.4vw;
+  }
+  .signals {
+    width: 100%;
+    margin-top: 24px;
+  }
+  .signals a {
+    gap: 6px;
+    font-size: clamp(10px, 2.9vw, 13px);
+  }
+  .hero p {
+    margin: 20px auto;
+    font-size: 14px;
+  }
+  .hero {
+    padding: 46px 0;
+  }
+  .signals svg {
+    stroke-width: 6;
+  }
+}
+@media (max-width: 375px) {
+  .bar .logo svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .unfold,
+  .unveil,
+  .signals path + path {
+    animation: none !important;
+  }
+}
+
+/* Selection is reserved for editable fields. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce) .await-entry:not(:focus-within) {
+    opacity: 0;
+  }
+}
+body,
+body * {
+  -webkit-user-select: none;
+  user-select: none;
+}
+body :is(input, textarea, [contenteditable], [contenteditable] *) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+html[data-vt],
+html[data-vt] * {
+  transition: none !important;
+}
+[data-vt='palette']::view-transition-new(root) {
+  z-index: 2;
+  clip-path: circle(var(--r) at var(--lx) var(--ly));
+  animation: lit 0.82s cubic-bezier(0.25, 0.1, 0.28, 1) both;
+}
+nav.wide {
+  position: relative;
+}
+nav.wide [aria-current='page']::after {
+  display: none;
+}
+nav.wide::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  bottom: -10px;
+  left: 0;
+  height: 2px;
+  background: var(--c-tone);
+  border-radius: 99px;
+  width: var(--length, 0px);
+  translate: var(--left, 0px) 0;
+  opacity: var(--visible, 0);
+  transition:
+    translate 0.55s var(--spring),
+    width 0.55s var(--spring),
+    opacity 0.25s;
+}
+nav.wide :is(a, button) {
+  color: color-mix(in srgb, var(--c-ink) 78%, var(--c-ink2));
+  transition: color 0.32s;
+}
+nav.wide [aria-current='page'],
+nav.wide :is(a, button):hover {
+  color: var(--c-ink);
+}
+.pop {
+  transition:
+    opacity 0.18s,
+    translate 0.35s var(--spring),
+    scale 0.35s var(--spring),
+    display 0.18s allow-discrete;
+}
+.pop[hidden] {
+  opacity: 0;
+  translate: 0 8px;
+  scale: 0.97;
+  pointer-events: none;
+}
+@starting-style {
+  .pop:not([hidden]) {
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.97;
+  }
+}
+#menu {
+  transform-origin: top right;
+}
+#explore {
+  left: clamp(156px, 13vw, 212px);
+}
+.tool,
+.palette,
+#symbols article,
+.shelf .box a,
+.stage,
+.ib svg,
+.section-top a svg,
+.faq summary,
+footer a {
+  transition:
+    color 0.25s,
+    background-color 0.25s,
+    border-color 0.25s,
+    translate 0.5s var(--spring),
+    scale 0.5s var(--spring),
+    transform 0.5s var(--spring);
+}
+.stage {
+  isolation: isolate;
+}
+@media (hover: hover) {
+  .tile:hover .stage {
+    border-color: color-mix(in srgb, var(--c-tone) 60%, var(--c-line));
+  }
+  .tool:hover,
+  .palette:hover,
+  #symbols article:hover {
+    background-color: var(--c-stage);
+    border-color: var(--c-hover);
+    translate: 0 -4px;
+  }
+  .ib:hover svg {
+    scale: 1.13;
+  }
+  .section-top a:hover svg,
+  footer a:hover,
+  .shelf .box a:hover {
+    translate: 4px 0;
+  }
+  .faq summary:hover,
+  .section-top a:hover {
+    color: var(--c-tone);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  nav.wide::after,
+  .pop,
+  dialog::backdrop,
+  .faq::details-content {
+    transition: none !important;
+  }
+}
+.reduce nav.wide::after,
+.reduce .pop,
+.reduce dialog::backdrop,
+.reduce .faq::details-content {
+  transition: none !important;
+}
+
+/* The document head sets .booting, so entries do not show up before they animate in. Without
+   scripts, or if they fail, everything appears after a moment. */
+@media (prefers-reduced-motion: no-preference) {
+  html.booting:not(.reduce)
+    :is(.hero h1, .intro h1, .section-top h2, .tile, .palette, .tool, .faq, #symbols article) {
+    animation: boot 0.01s 2.5s both;
+  }
+}
+@keyframes boot {
+  from {
+    opacity: 0;
+  }
+}

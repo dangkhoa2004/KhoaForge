@@ -1,0 +1,55 @@
+{
+  "Marketing": [
+    "Hero",
+    "Features",
+    "Pricing",
+    "Testimonials",
+    "CTA",
+    "Footer",
+    "Navbar",
+    "Background",
+    "Typography"
+  ],
+  "UI": [
+    "Buttons",
+    "Cards",
+    "Inputs",
+    "Tabs",
+    "Dialogs",
+    "Avatars",
+    "Badges",
+    "Tooltips",
+    "Dropdowns",
+    "Accordions"
+  ],
+  "Forms": [
+    "Sign In",
+    "Sign Up",
+    "Select",
+    "Checkbox",
+    "Radio",
+    "Toggle",
+    "Slider",
+    "Date Picker",
+    "Textarea"
+  ],
+  "Data": [
+    "Charts",
+    "Tables",
+    "Dashboards",
+    "Stats",
+    "Progress",
+    "Toast",
+    "Alerts",
+    "Notifications",
+    "Loaders",
+    "Empty States"
+  ],
+  "Navigation": [
+    "Sidebar",
+    "Menu",
+    "Breadcrumb",
+    "Pagination",
+    "Dock"
+  ]
+}
