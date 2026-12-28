@@ -532,7 +532,7 @@
         }
       }
       @media (max-width: 375px) {
-        .bar .logo img {
+        .bar .logo svg {
           display: none;
         }
       }
@@ -706,7 +706,7 @@
             <path fill="#8662ff" d="m16 23 6-7 13 18H24z" /></svg
           >KhoaForge</a
         >
-        <nav class="wide flex items-center">
+        <nav aria-label="Chính" class="wide flex items-center">
           <button class="flex items-center gap-1" aria-expanded="false" data-do="explore" aria-current="page">
             Explore
             <svg
@@ -727,7 +727,7 @@
           ><a href="#/icons">Icons</a><a href="#/studio">Studio</a>
         </nav>
         <div class="actions flex items-center">
-          <button class="find" data-do="search" aria-label="Tìm kiếm">
+          <button class="find" data-do="search" aria-label="Tìm kiếm… Ctrl K" aria-keyshortcuts="Control+k Meta+k">
             <svg
               aria-hidden="true"
               width="19"
@@ -790,12 +790,12 @@
             </svg>
           </button>
         </div>
-        <nav class="pop step" id="explore" hidden="">
+        <nav class="pop step" id="explore" aria-label="Khám phá" hidden="">
           <a href="#/" aria-current="page">Trang chủ</a><a href="#/studio">Creator Studio</a
           ><a href="#/inspector">Design Inspector</a><a href="#/ai">KhoaForge AI</a
           ><a href="#/help">Trợ giúp</a>
         </nav>
-        <nav class="pop step" id="menu" hidden="">
+        <nav class="pop step" id="menu" aria-label="Menu di động" hidden="">
           <a href="#/components">Components</a><a href="#/templates">Templates</a><a href="#/themes">Themes</a
           ><a href="#/icons">Icons</a><a href="#/studio">Creator Studio</a
           ><a href="#/inspector">Design Inspector</a><a href="#/ai">KhoaForge AI</a
@@ -847,15 +847,15 @@
           <p class="mt-3">Design. Build. Create.</p>
           <p>Thư viện UI của Đăng Khoa.</p>
         </div>
-        <nav>
+        <nav aria-label="Explore">
           <b>Explore</b><a href="#/components">Components</a><a href="#/templates">Templates</a
           ><a href="#/themes">Themes</a><a href="#/icons">Icons</a><a href="#/studio">Studio</a>
         </nav>
-        <nav>
+        <nav aria-label="Tools">
           <b>Tools</b><a href="#/studio">Creator Studio</a><a href="#/inspector">Design Inspector</a
           ><a href="#/ai">KhoaForge AI</a>
         </nav>
-        <nav>
+        <nav aria-label="Help">
           <b>Help</b><a href="#/">Trang chủ</a><a href="#/bookmarks">Đã lưu</a
           ><a href="#/settings">Hồ sơ &amp; cài đặt</a><a href="#/help">Trợ giúp</a>
         </nav>
@@ -1743,7 +1743,7 @@
     "likes": 448,
     "createdAt": "2026-12-28",
     "featured": false,
-    "html": "<div class=\"unit\">\n  <div class=\"dial\" role=\"slider\" tabindex=\"0\" aria-label=\"Cutoff\" aria-valuemin=\"0\" aria-valuemax=\"100\"><i></i></div>\n  <p><b>CUTOFF</b><output></output></p>\n</div>",
+    "html": "<div class=\"unit\">\n  <div class=\"dial\" role=\"slider\" tabindex=\"0\" aria-label=\"Cutoff\" aria-valuenow=\"62\" aria-valuemin=\"0\" aria-valuemax=\"100\"><i></i></div>\n  <p><b>CUTOFF</b><output></output></p>\n</div>",
     "css": ".unit {\n  --led: #ff8a3c;\n  padding: 24px 36px 16px;\n  border-radius: 28px;\n  background: linear-gradient(145deg, #34363c, #202127);\n  color: #d9dbe2;\n  box-shadow:\n    0 20px 40px #0006,\n    inset 1px 1px 1px #fff3;\n}\n.dial {\n  position: relative;\n  width: 150px;\n  height: 150px;\n  touch-action: none;\n  cursor: grab;\n  border-radius: 50%;\n}\n.dial span {\n  position: absolute;\n  left: 73px;\n  top: 0;\n  width: 4px;\n  height: 11px;\n  border-radius: 4px;\n  background: #4a4c55;\n  transform-origin: 2px 75px;\n  rotate: var(--a);\n}\n.dial .on {\n  background: var(--led);\n  box-shadow: 0 0 9px var(--led);\n}\n.dial i {\n  position: absolute;\n  inset: 24px;\n  border-radius: 50%;\n  background: conic-gradient(#50525b, #24252b, #5c5e68, #24252b, #50525b);\n  box-shadow:\n    0 12px 22px #000a,\n    inset 0 0 0 7px #2b2c33;\n  rotate: var(--turn);\n}\n.dial i:after {\n  content: '';\n  position: absolute;\n  left: calc(50% - 3px);\n  top: 9px;\n  width: 6px;\n  height: 21px;\n  border-radius: 6px;\n  background: var(--led);\n}\np {\n  display: flex;\n  justify-content: space-between;\n  margin-top: 12px;\n  color: #d9dbe2;\n  font:\n    12px ui-monospace,\n    monospace;\n  letter-spacing: 0.1em;\n}",
     "javascript": "const dial = document.querySelector('.dial')\nconst lights = Array.from({ length: 25 }, (_, i) => {\n  const light = document.createElement('span')\n  light.style.setProperty('--a', -135 + i * 11.25 + 'deg')\n  dial.append(light)\n  return light\n})\nlet value = 62,\n  last = null\nfunction set(next) {\n  value = Math.max(0, Math.min(100, next))\n  dial.style.setProperty('--turn', -135 + value * 2.7 + 'deg')\n  dial.setAttribute('aria-valuenow', Math.round(value))\n  lights.forEach((light, i) => light.classList.toggle('on', i * 4 <= value + 0.5 || i === 0))\n  document.querySelector('output').textContent = Math.round(80 * 1.055 ** value) + ' Hz'\n}\nconst angle = (e) => {\n  const box = dial.getBoundingClientRect()\n  return (\n    (Math.atan2(e.clientY - box.top - box.height / 2, e.clientX - box.left - box.width / 2) * 180) / Math.PI\n  )\n}\ndial.onpointerdown = (e) => {\n  last = angle(e)\n  dial.setPointerCapture(e.pointerId)\n}\ndial.onpointermove = (e) => {\n  if (last === null) return\n  const now = angle(e)\n  set(value + (((now - last + 540) % 360) - 180) / 2.7)\n  last = now\n}\ndial.onpointerup = dial.onpointercancel = () => (last = null)\ndial.onkeydown = (e) => {\n  const step = { ArrowUp: 2, ArrowRight: 2, ArrowDown: -2, ArrowLeft: -2 }[e.key]\n  if (step) {\n    e.preventDefault()\n    set(value + step)\n  }\n}\nset(value)"
   },
@@ -1848,7 +1848,7 @@
     "likes": 421,
     "createdAt": "2026-12-28",
     "featured": false,
-    "html": "<div class=\"panel\">\n  <header><span>Tension</span><output>40</output></header>\n  <svg viewBox=\"0 0 280 100\"><path /><circle r=\"13\" tabindex=\"0\" role=\"slider\" aria-label=\"Tension\" aria-valuemin=\"0\" aria-valuemax=\"100\" /></svg>\n</div>",
+    "html": "<div class=\"panel\">\n  <header><span>Tension</span><output>40</output></header>\n  <svg viewBox=\"0 0 280 100\"><path /><circle r=\"13\" tabindex=\"0\" role=\"slider\" aria-label=\"Tension\" aria-valuenow=\"40\" aria-valuemin=\"0\" aria-valuemax=\"100\" /></svg>\n</div>",
     "css": "header {\n  display: flex;\n  justify-content: space-between;\n  align-items: baseline;\n}\noutput {\n  font-size: 40px;\n  font-weight: 700;\n  letter-spacing: -0.05em;\n}\nsvg {\n  width: 100%;\n  overflow: visible;\n  touch-action: none;\n}\npath {\n  fill: none;\n  stroke: var(--accent);\n  stroke-width: 4;\n  stroke-linecap: round;\n}\ncircle {\n  fill: var(--card);\n  stroke: var(--accent);\n  stroke-width: 5;\n  cursor: grab;\n}\ncircle:focus-visible {\n  outline: 2px solid var(--accent);\n  outline-offset: 6px;\n}",
     "javascript": "const $ = (s) => document.querySelector(s)\nconst knob = $('circle')\nlet value = 40,\n  y = 0,\n  speed = 0,\n  held = false,\n  running = false\nfunction draw() {\n  const x = 14 + value * 2.52\n  $('path').setAttribute(\n    'd',\n    `M4 50Q${x * 0.6} ${50 + y * 0.5} ${x} ${50 + y}T276 50`.replace(\n      /T.*/,\n      `Q${x + (276 - x) * 0.4} ${50 + y * 0.5} 276 50`,\n    ),\n  )\n  knob.setAttribute('cx', x)\n  knob.setAttribute('cy', 50 + y)\n  knob.setAttribute('aria-valuenow', Math.round(value))\n  $('output').textContent = Math.round(value)\n}\nfunction spring() {\n  if (held) return (running = false)\n  speed = (speed - y * 0.18) * 0.86\n  y += speed\n  draw()\n  running = Math.abs(y) + Math.abs(speed) > 0.1\n  if (running) requestAnimationFrame(spring)\n}\nfunction move(e) {\n  if (!held) return\n  const box = $('svg').getBoundingClientRect()\n  const k = 280 / box.width\n  value = Math.max(0, Math.min(100, ((e.clientX - box.left) * k - 14) / 2.52))\n  y = Math.max(-46, Math.min(46, (e.clientY - box.top) * k - 50))\n  draw()\n}\n$('svg').onpointerdown = (e) => {\n  held = true\n  $('svg').setPointerCapture(e.pointerId)\n  move(e)\n}\n$('svg').onpointermove = move\n$('svg').onpointerup = $('svg').onpointercancel = () => {\n  held = false\n  if (!running) spring()\n}\nknob.onkeydown = (e) => {\n  const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]\n  if (!step) return\n  e.preventDefault()\n  value = Math.max(0, Math.min(100, value + step * 5))\n  speed = 9\n  spring()\n}\ny = 34\nspring()"
   },
@@ -4216,7 +4216,7 @@
     "likes": 390,
     "createdAt": "2026-12-28",
     "featured": false,
-    "html": "<canvas aria-hidden=\"true\"></canvas>\n<main>\n  <div class=\"disc\" role=\"slider\" tabindex=\"0\" aria-label=\"Position\" aria-valuemin=\"0\" aria-valuemax=\"100\">\n    <i></i>\n  </div>\n  <section>\n    <p></p>\n    <h1></h1>\n    <div class=\"row\"><button id=\"play\">Play</button><button id=\"next\">Next record</button></div>\n    <progress max=\"100\"></progress>\n  </section>\n</main>",
+    "html": "<canvas aria-hidden=\"true\"></canvas>\n<main>\n  <div class=\"disc\" role=\"slider\" tabindex=\"0\" aria-label=\"Position\" aria-valuenow=\"0\" aria-valuemin=\"0\" aria-valuemax=\"100\">\n    <i></i>\n  </div>\n  <section>\n    <p></p>\n    <h1></h1>\n    <div class=\"row\"><button id=\"play\">Play</button><button id=\"next\">Next record</button></div>\n    <progress max=\"100\"></progress>\n  </section>\n</main>",
     "css": "body {\n  place-items: normal;\n  --a: #ff7847;\n  --b: #3b0d2e;\n  display: block;\n  padding: 0;\n  overflow: hidden;\n  color: #fff;\n  background: radial-gradient(circle at 30% 50%, var(--b), #07050a 72%);\n  transition: background 0.8s;\n}\ncanvas {\n  position: fixed;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n}\nmain {\n  position: relative;\n  min-height: 100vh;\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  align-items: center;\n  gap: 30px;\n  padding: clamp(20px, 5vw, 70px);\n}\n.disc {\n  justify-self: center;\n  width: min(38vw, 380px);\n  aspect-ratio: 1;\n  border-radius: 50%;\n  cursor: grab;\n  touch-action: none;\n  rotate: var(--turn);\n  background:\n    conic-gradient(#fff2, transparent 14% 36%, #fff2 50%, transparent 64% 86%, #fff2),\n    repeating-radial-gradient(#0b0b0d 0 2px, #1b1a1e 3px 5px);\n  box-shadow: 0 26px 60px #000a;\n}\n.disc i {\n  display: block;\n  margin: 31%;\n  aspect-ratio: 1;\n  border-radius: 50%;\n  background: radial-gradient(#07050a 7%, transparent 8%), linear-gradient(90deg, var(--a) 50%, #fff 50%);\n}\nsection p {\n  color: var(--a);\n}\nh1 {\n  font-size: clamp(42px, 8vw, 116px);\n  line-height: 0.92;\n  letter-spacing: -0.07em;\n  margin: 12px 0 26px;\n}\n.row {\n  display: flex;\n  gap: 8px;\n  flex-wrap: wrap;\n}\nbutton {\n  background: var(--a);\n  color: #0b0508;\n  border-radius: 99px;\n}\n#next {\n  background: #fff2;\n  color: #fff;\n}\nprogress {\n  appearance: none;\n  width: 100%;\n  height: 4px;\n  margin-top: 28px;\n  border: 0;\n  background: #fff3;\n}\nprogress::-webkit-progress-bar {\n  background: #fff3;\n}\nprogress::-webkit-progress-value {\n  background: var(--a);\n}\nprogress::-moz-progress-bar {\n  background: var(--a);\n}\n@media (max-width: 640px) {\n  main {\n    grid-template-columns: 1fr;\n    align-content: center;\n  }\n  .disc {\n    width: min(68vw, 270px);\n  }\n}",
     "javascript": "const $ = (s) => document.querySelector(s),\n  canvas = $('canvas'),\n  c = canvas.getContext('2d'),\n  disc = $('.disc')\nconst albums = [\n  ['Mai Lê', 'Paper Suns', '#ff7847', '#3b0d2e'],\n  ['North Pier', 'Slow Tide', '#5ee0c8', '#0c3040'],\n  ['Kilo', 'Night Bus', '#b69bff', '#23104f'],\n]\nlet index = 0,\n  time = 0,\n  on = false,\n  last = 0,\n  grab = null,\n  level = 0.25\nfunction load() {\n  const [by, title, a, b] = albums[index]\n  $('section p').textContent = by\n  $('h1').textContent = title\n  document.body.style.setProperty('--a', a)\n  document.body.style.setProperty('--b', b)\n}\nfunction size() {\n  canvas.width = innerWidth\n  canvas.height = innerHeight\n}\nfunction draw(now) {\n  const dt = Math.min(0.05, (now - last) / 1000)\n  last = now\n  if (on && grab === null) time += dt\n  if (time > 60) time = 0\n  level += ((on ? 1 : 0.25) - level) * 0.06\n  disc.style.setProperty('--turn', time * 150 + 'deg')\n  $('progress').value = time / 0.6\n  disc.setAttribute('aria-valuenow', Math.round(time / 0.6))\n  c.clearRect(0, 0, canvas.width, canvas.height)\n  const box = disc.getBoundingClientRect(),\n    r = disc.offsetWidth / 2 + 16,\n    x = box.left + box.width / 2,\n    y = box.top + box.height / 2\n  c.strokeStyle = albums[index][2]\n  c.lineWidth = 3\n  c.lineCap = 'round'\n  c.beginPath()\n  for (let i = 0; i < 120; i++) {\n    const a = (i / 120) * Math.PI * 2,\n      k =\n        Math.abs(Math.sin(i * 0.37 + time * 4) * Math.cos(i * 0.13 - time * 2.7)) +\n        0.3 * Math.abs(Math.sin(i * 1.7 + time * 9)),\n      l = 5 + k * 64 * level\n    c.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r)\n    c.lineTo(x + Math.cos(a) * (r + l), y + Math.sin(a) * (r + l))\n  }\n  c.stroke()\n  requestAnimationFrame(draw)\n}\n$('#play').onclick = () => {\n  on = !on\n  $('#play').textContent = on ? 'Pause' : 'Play'\n}\n$('#next').onclick = () => {\n  index = (index + 1) % 3\n  time = 0\n  load()\n}\nconst angle = (e) => {\n  const b = disc.getBoundingClientRect()\n  return (Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2) * 180) / Math.PI\n}\ndisc.onpointerdown = (e) => {\n  grab = angle(e)\n  disc.setPointerCapture(e.pointerId)\n}\ndisc.onpointermove = (e) => {\n  if (grab === null) return\n  const a = angle(e)\n  time = Math.max(0, time + (((a - grab + 540) % 360) - 180) / 150)\n  grab = a\n}\ndisc.onpointerup = disc.onpointercancel = () => (grab = null)\ndisc.onkeydown = (e) => {\n  const step = { ArrowRight: 3, ArrowLeft: -3 }[e.key]\n  if (step) time = Math.max(0, Math.min(60, time + step))\n}\nonresize = size\nsize()\nload()\nrequestAnimationFrame(draw)"
   },
@@ -5248,7 +5248,7 @@
       "ink": "#302319",
       "ink2": "#735941",
       "line": "#dfcfba",
-      "tone": "#a24a16"
+      "tone": "#994310"
     }
   },
   {
@@ -7443,6 +7443,9 @@ function moveActive() {
   }
 }
 function setupNavigation() {
+  document.addEventListener('focusin', (e) => {
+    if (!e.target.closest('.pop, [data-do=explore], [data-do=menu]')) dismiss()
+  })
   const hover = matchMedia('(hover:hover) and (pointer:fine)')
   let timer
   function toggle(open) {
@@ -7553,6 +7556,7 @@ function setupIcons() {
 }
 // Restart the motion even while the pointer is still hovering.
 function replay(svg) {
+  if (still.matches) return
   svg.classList.add('halt')
   void svg.getBoundingClientRect()
   $('path', svg) && getComputedStyle($('path', svg)).animationName
@@ -7630,6 +7634,7 @@ function shell(page) {
     .join('')
     .toUpperCase()
   $('.avatar').textContent = initials
+  $('.avatar').setAttribute('aria-label', initials + ' · Hồ sơ và cài đặt')
   for (const link of document.querySelectorAll('header a,nav.wide button')) {
     const active = link.matches('[data-do=explore]')
       ? ['', 'ai', 'inspector', 'help'].includes(page)
@@ -7642,7 +7647,7 @@ function shell(page) {
 }
 function react(v) {
   return `<div class="flex items-center reactions" data-id="${v.id}">
- <button class="ib" aria-label="Thích ${esc(v.name)}" data-do="like" aria-pressed="${state.likes.includes(v.id)}">${icon('heart', 16, 'currentColor', 1.7, 'beat')} ${count(v)}</button>
+ <button class="ib" aria-label="Thích ${esc(v.name)}, ${count(v)} lượt thích" data-do="like" aria-pressed="${state.likes.includes(v.id)}">${icon('heart', 16, 'currentColor', 1.7, 'beat')} ${count(v)}</button>
  <button class="ib" aria-label="Lưu ${esc(v.name)}" data-do="save" aria-pressed="${state.saves.includes(v.id)}">${icon('bookmark', 17, 'currentColor', 1.7, 'draw')}</button></div>`
 }
 function cards(list) {
@@ -7734,6 +7739,7 @@ function pump() {
 // rests, and moves again while the pointer is on it or for a while after a touch.
 const mini = () => `<style>html{overflow:hidden}html.rest *,html.rest *:before,html.rest *:after{animation-play-state:paused!important}</style>
 <script>{
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const REST=${isLite() ? 900 : 2500}
 const native=requestAnimationFrame.bind(window),held=[]
 let resting=false,timer
@@ -7741,11 +7747,22 @@ window.requestAnimationFrame=f=>resting?held.push(f):native(f)
 const every=setInterval.bind(window)
 window.setInterval=(f,ms,...a)=>every(()=>resting||f(...a),ms)
 const rest=()=>{resting=true;document.documentElement.classList.add('rest')}
-const wake=ms=>{clearTimeout(timer);if(resting){resting=false;document.documentElement.classList.remove('rest');held.splice(0).forEach(f=>native(f))}if(ms)timer=setTimeout(rest,ms)}
+const wake=ms=>{
+  clearTimeout(timer)
+  if(reduced.matches||${!!state.prefs.reduce})return rest()
+  if(resting){
+    resting=false
+    document.documentElement.classList.remove('rest')
+    held.splice(0).forEach(f=>native(f))
+  }
+  if(ms)timer=setTimeout(rest,ms)
+}
 document.addEventListener('pointermove',e=>wake(e.pointerType==='touch'?6000:0))
 document.addEventListener('pointerdown',e=>wake(e.pointerType==='touch'?6000:0))
 document.documentElement.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')wake(300)})
-wake(REST)
+reduced.onchange=()=>wake(REST)
+// Paint one static frame for canvas previews before pausing their loops.
+native(()=>wake(REST))
 }<\/script>`
 function mountStage(t) {
   const v = all().find((v) => v.id === t.dataset.preview)
@@ -7802,7 +7819,7 @@ const faq = (items) =>
         `<details class="faq border-b border-line"><summary class="flex items-center justify-between gap-4 py-5 font-medium">${q}<span class="plus">${icon('plus')}</span></summary><p class="text-ink2 leading-relaxed pb-5">${a}</p></details>`,
     )
     .join('')
-function themeCards(items) {
+function themeCards(items, heading = 'h3') {
   return `<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">${items
     .map(
       (t) => `<article class="box palette">
@@ -7813,7 +7830,7 @@ function themeCards(items) {
        `<span class="h-8 grow rounded-lg border border-line" title="${c}" style="background:${c}"></span>`,
    )
    .join('')}</div></div>
- <h3 class="mt-4 font-medium">${esc(t.name)}</h3><p class="text-sm text-ink2 mt-1 mb-4">${esc(t.description)}</p>${btn('theme-' + t.id, state.prefs.theme === t.id ? 'Đang dùng' : 'Áp dụng', state.prefs.theme === t.id ? 'check' : '', 'chip')}</article>`,
+ <${heading} class="mt-4 font-medium">${esc(t.name)}</${heading}><p class="text-sm text-ink2 mt-1 mb-4">${esc(t.description)}</p>${btn('theme-' + t.id, state.prefs.theme === t.id ? 'Đang dùng' : 'Áp dụng', state.prefs.theme === t.id ? 'check' : '', 'chip')}</article>`,
     )
     .join('')}</div>`
 }
@@ -7885,7 +7902,7 @@ function explorer(path, params, bookmarks = false) {
  <select name="tag" aria-label="Tag"><option value="">Tất cả tags</option>${options([...new Set(list.flatMap((v) => v.tags))].sort(), params.get('tag'))}</select>
  <select name="sort" aria-label="Sắp xếp"><option value="popular">Popular</option><option value="newest">Newest</option><option value="name">Name A–Z</option></select>
  <label><input type="checkbox" name="featured" ${params.has('featured') ? 'checked' : ''}> Featured</label></form>
- <p id="total" class="text-sm text-ink2 my-5"></p><div id="results"></div>`
+ <p id="total" role="status" class="text-sm text-ink2 my-5"></p><div id="results"></div>`
   const form = $('#filters')
   form.elements.sort.value = selected
   form.onsubmit = (e) => e.preventDefault()
@@ -7924,7 +7941,8 @@ function explorer(path, params, bookmarks = false) {
   return true
 }
 
-function openDialog(dialog) {
+function openDialog(dialog, label) {
+  if (label) dialog.setAttribute('aria-label', label)
   // Measure before locking scroll. Short pages and overlay scrollbars need no gutter.
   root.toggleAttribute('data-lock-gutter', innerWidth > root.clientWidth)
   dialog.showModal()
@@ -7999,7 +8017,7 @@ function openMenu(select, button) {
   picking = { select, button }
   button.setAttribute('aria-expanded', 'true')
   menu.style.cssText = ''
-  openDialog(menu)
+  openDialog(menu, button.dataset.name)
   // Phones get a bottom sheet from CSS. Wider screens anchor the list to its button.
   if (innerWidth >= 640) {
     const box = button.getBoundingClientRect(),
@@ -8200,7 +8218,7 @@ function notifications() {
     counters()
   }
   render()
-  openDialog(modal)
+  openDialog(modal, 'Thông báo')
   modal.onclick = (e) => {
     const b = e.target.closest('button')
     if (!b || b.dataset.do === 'close') return
@@ -8223,16 +8241,21 @@ function notifications() {
 function search() {
   if (modal.open || menu.open || colors.open) return
   modal.innerHTML = `<div class="flex items-center gap-3">${icon('search', 22)}<input type="search" class="grow min-w-0 py-3" placeholder="Tìm component, template, tác giả…" aria-label="Tìm kiếm" autofocus>${ib('close', 'Đóng', 'close')}</div>
- <div id="history"></div><div id="matches"></div><p class="mt-3 text-xs text-ink2">↑ ↓ Di chuyển　 Enter Mở　 Esc Đóng</p>`
-  openDialog(modal)
+ <div id="history"></div><div id="matches"></div><div class="sr-only" role="status" id="match-status"></div><p class="mt-3 text-xs text-ink2">↑ ↓ Di chuyển　 Enter Mở　 Esc Đóng</p>`
+  openDialog(modal, 'Tìm kiếm')
   const field = $('input', modal),
     results = $('#matches')
   let index = 0
   function select() {
     const rows = [...results.children].filter((t) => t.matches('a'))
-    if (!rows.length) return
+    const status = $('#match-status')
+    if (!rows.length) {
+      status.textContent = 'Không tìm thấy kết quả.'
+      return
+    }
     index = (index + rows.length) % rows.length
     rows.forEach((r, i) => r.classList.toggle('chosen', i === index))
+    status.textContent = (index + 1) + ' / ' + rows.length + ' · ' + $('span', rows[index]).innerText
     rows[index].scrollIntoView({ block: 'nearest' })
   }
   function render() {
@@ -8365,7 +8388,7 @@ function detail(v) {
       const d = $('#modal')
       d.className = 'expanded'
       d.innerHTML = `<div class="toolbar p-2">${esc(v.name)} ${ib('close', 'Đóng', 'close')}</div>${frame(v.name)}`
-      openDialog(d)
+      openDialog(d, 'Xem trước ' + v.name)
       mount($('iframe', d), v, theme)
     }
     if (id === 'share') copy(location.href, 'Đã sao chép liên kết')
@@ -8485,7 +8508,7 @@ function pickIcon(insert) {
     insert(moving ? animated(icon(name, 20), motionOf(name)) : icon(name, 20))
   }
   draw()
-  openDialog(modal)
+  openDialog(modal, 'Chọn icon')
 }
 function studio(params) {
   const saved = read('studio', {})
@@ -8775,7 +8798,7 @@ function studio(params) {
       if (action === 'expand') {
         modal.className = 'expanded'
         modal.innerHTML = `<div class="toolbar p-2">Live Preview ${ib('close', 'Đóng', 'close')}</div>${frame('Studio')}`
-        openDialog(modal)
+        openDialog(modal, 'Xem trước Studio')
         mount($('iframe', modal), ...painted())
       }
       if (action === 'import') file.click()
@@ -9229,7 +9252,7 @@ function inspector(params) {
        `<label class="field metric">${k}<output></output>${typeof s === 'string' ? `<input type="color" name="${k}" value="${s}">` : `<input name="${k}" type="range" min="${k === 'width' ? 90 : k === 'height' ? 40 : k === 'font-size' ? 10 : 0}" max="${s[1]}" value="${s[0]}">`}</label>`,
    )
    .join('')}${btn('initial', 'Reset', 'reset')}</form>
- <div class="min-w-0"><div class="box grid place-items-center min-h-80 overflow-auto" id="test"></div><div class="flex gap-3 my-5">${btn('css', 'Copy CSS', 'copy')}${btn('html', 'Copy HTML', 'code')}</div><pre tabindex="0"></pre></div></div>`
+ <div class="min-w-0"><div class="box grid place-items-center min-h-80 overflow-auto" id="test"></div><div class="flex flex-wrap gap-3 my-5">${btn('css', 'Copy CSS', 'copy')}${btn('html', 'Copy HTML', 'code')}</div><pre tabindex="0"></pre></div></div>`
   const form = $('form', main)
   $('#inspect-item').onchange = (e) =>
     (location.hash = '/inspector' + (e.target.value ? '?id=' + e.target.value : ''))
@@ -9499,8 +9522,8 @@ function render(restore = false) {
     if (page === 'themes')
       main.innerHTML =
         intro('Themes', 'Áp dụng bảng màu trên thiết bị này.') +
-        `<div class="flex gap-3 mb-6">${btn('theme-auto', state.prefs.theme === 'auto' ? '✓ Theo hệ thống' : 'Theo hệ thống', 'desktop')}${btn('theme-dark', 'Đặt lại', 'reset')}</div>` +
-        themeCards(db.themes)
+        `<div class="flex flex-wrap gap-3 mb-6">${btn('theme-auto', state.prefs.theme === 'auto' ? '✓ Theo hệ thống' : 'Theo hệ thống', 'desktop')}${btn('theme-dark', 'Đặt lại', 'reset')}</div>` +
+        themeCards(db.themes, 'h2')
     if (page === 'studio') cleanup = studio(params)
     if (['help', 'icons', 'ai', 'settings', 'inspector'].includes(page)) cleanup = tools(page, params)
   }
@@ -9532,7 +9555,7 @@ function dismiss(focus = false) {
   open.hidden = true
   const b = $('[data-do="' + open.id + '"]')
   b.setAttribute('aria-expanded', 'false')
-  if (focus) b.focus()
+  if (focus) b.focus({ preventScroll: true })
 }
 function changeTheme(theme) {
   if (!save('prefs', { ...state.prefs, theme })) return
@@ -9559,6 +9582,7 @@ function action(e) {
   if (id === 'explore' || id === 'menu') {
     $('#' + id).hidden = wasOpen
     b.setAttribute('aria-expanded', !wasOpen)
+    if (!wasOpen && e.detail === 0) $('a', $('#' + id))?.focus({ preventScroll: true })
   }
   if (id === 'close') modal.close()
   if (e.target === modal) {

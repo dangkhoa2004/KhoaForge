@@ -53,10 +53,24 @@ for (const v of records) {
   if (v.javascript)
     execFileSync(process.execPath, ['--input-type=commonjs', '--check'], { input: v.javascript })
 }
+function luminance(hex) {
+  return hex.match(/[a-f\d]{2}/gi).reduce((sum, pair, i) => {
+    const c = parseInt(pair, 16) / 255
+    const linear = c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    return sum + linear * [0.2126, 0.7152, 0.0722][i]
+  }, 0)
+}
 for (const t of themes) {
   assert.match(t.id, /^[a-z]+$/)
   for (const k of ['bg', 'stage', 'raise', 'hover', 'ink', 'ink2', 'tone', 'line'])
     assert.match(t.colors[k], /^#[0-9a-f]{6}$/i)
+  for (const text of ['ink', 'ink2', 'tone']) {
+    for (const surface of ['bg', 'stage', 'raise', 'hover']) {
+      const a = luminance(t.colors[text]) + 0.05
+      const b = luminance(t.colors[surface]) + 0.05
+      assert(Math.max(a / b, b / a) >= 4.5, `${t.id} ${text}/${surface} contrast below 4.5:1`)
+    }
+  }
 }
 for (const icon of icons) assert(/^[a-z]+$/.test(icon.name) && icon.category && /^m/i.test(icon.path))
 for (const [path, classes] of [

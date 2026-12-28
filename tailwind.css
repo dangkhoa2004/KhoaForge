@@ -83,6 +83,11 @@
     outline: 2px solid var(--c-tone);
     outline-offset: 2px;
   }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--c-ink2);
+    opacity: 1;
+  }
   ::selection {
     background: var(--c-tone);
     color: var(--c-bg);
@@ -183,9 +188,9 @@
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
+    animation: none !important;
     animation-delay: 0s !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
   }
   html {
     scroll-behavior: auto;

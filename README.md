@@ -54,3 +54,10 @@ Preview chạy trong iframe sandbox giới hạn tài nguyên mạng. Studio s�
 3. Mở URL do Pages cung cấp, thử `#/components/buttons` và tải lại. Đường dẫn tài nguyên tương đối và hash routing cho phép chạy dưới thư mục con.
 
 Font Be Vietnam Pro được phân phối kèm [giấy phép OFL](OFL.txt).
+
+## Contributors
+
+Các trợ lý AI hỗ trợ phát triển KhoaForge
+
+- Codex
+- Antigravity
