@@ -2,7 +2,7 @@
 
 **Design. Build. Create.** · Đăng Khoa
 
-Thư viện UI tiếng Việt viết bằng HTML5, Tailwind CSS, ES Modules và JSON. Bản đầu gồm 51 component, 16 template, 17 theme và 142 icon SVG.
+Thư viện UI tiếng Việt viết bằng HTML5, Tailwind CSS, ES Modules và JSON. Hiện có 69 component, 36 template, 17 theme và 142 icon SVG.
 
 ## Chạy local
 
@@ -13,7 +13,7 @@ Mở trực tiếp `index.html` để xem thư viện. Để dùng đầy đủ 
 - `index.html` chứa giao diện, SVG, hiệu ứng trong `style#motion`, mẫu trang chủ trong `template#home` và JavaScript trong `script#app` ở cuối trang.
 - Tìm `components-data`, `templates-data`, `categories-data`, `themes-data` và `icons-data` trong HTML để cập nhật các khối JSON. Khi thêm ví dụ có thẻ đóng script, ghi `<\/script>` trong JSON.
 - `preview-base` và `preview-utilities` chứa CSS cho iframe và bản Full Code. Nếu thêm utility mới cho mẫu đóng gói, bổ sung quy tắc tương ứng vào CSS của mẫu hoặc `preview-utilities`.
-- `tailwind.css` khai báo token, lớp giao diện và font Be Vietnam Pro nhúng ở cuối tệp. Tailwind chỉ quét `index.html` để tạo `style.css`. Không sửa trực tiếp tệp đã biên dịch.
+- `tailwind.css` khai báo token, lớp giao diện và font Be Vietnam Pro ở cuối tệp (tệp font nằm trong `fonts/`). Tailwind chỉ quét `index.html` để tạo `style.css`. Không sửa trực tiếp tệp đã biên dịch.
 - `manifest.webmanifest`, `sw.js` và thư mục `icons/` cho phép cài KhoaForge lên Android, iPhone và mở khi mất mạng.
 - `check.js` kiểm tra cú pháp JavaScript, JSON, trường dữ liệu, ID, danh mục, bảng màu và một số lớp CSS. Thư mục `reference/` chỉ dùng để đối chiếu nội bộ, được loại khỏi Git.
 
