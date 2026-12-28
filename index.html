@@ -791,11 +791,13 @@
           </button>
         </div>
         <nav class="pop step" id="explore" aria-label="Khám phá" hidden="">
+          <a href="#/badges">Badges</a>
           <a href="#/" aria-current="page">Trang chủ</a><a href="#/studio">Creator Studio</a
           ><a href="#/inspector">Design Inspector</a><a href="#/ai">KhoaForge AI</a
           ><a href="#/help">Trợ giúp</a>
         </nav>
         <nav class="pop step" id="menu" aria-label="Menu di động" hidden="">
+          <a href="#/badges">Badges</a>
           <a href="#/components">Components</a><a href="#/templates">Templates</a><a href="#/themes">Themes</a
           ><a href="#/icons">Icons</a><a href="#/studio">Creator Studio</a
           ><a href="#/inspector">Design Inspector</a><a href="#/ai">KhoaForge AI</a
@@ -848,7 +850,8 @@
           <p>Thư viện UI của Đăng Khoa.</p>
         </div>
         <nav aria-label="Explore">
-          <b>Explore</b><a href="#/components">Components</a><a href="#/templates">Templates</a
+          <b>Explore</b><a href="#/badges">Badges</a>
+          <a href="#/components">Components</a><a href="#/templates">Templates</a
           ><a href="#/themes">Themes</a><a href="#/icons">Icons</a><a href="#/studio">Studio</a>
         </nav>
         <nav aria-label="Tools">
@@ -7637,7 +7640,7 @@ function shell(page) {
   $('.avatar').setAttribute('aria-label', initials + ' · Hồ sơ và cài đặt')
   for (const link of document.querySelectorAll('header a,nav.wide button')) {
     const active = link.matches('[data-do=explore]')
-      ? ['', 'ai', 'inspector', 'help'].includes(page)
+      ? ['', 'badges', 'ai', 'inspector', 'help'].includes(page)
       : link.getAttribute('href') === '#/' + current
     if (active) link.setAttribute('aria-current', 'page')
     else link.removeAttribute('aria-current')
@@ -9469,6 +9472,88 @@ function help() {
       )
   }
 }
+// Load the catalog only on demand. A classic script also works when opened via file://.
+let badgeRequest
+function badges(params) {
+  main.innerHTML = intro('Badges', 'Chọn badge cho README của bạn. Nhấn vào thẻ để sao chép Markdown.') +
+    `<div class="filters mb-5">
+      <input type="search" aria-label="Tìm badge" placeholder="Tìm badge theo tên…" value="${esc(params.get('q'))}">
+      <span role="status" class="text-ink2" id="badge-count">Đang tải…</span>
+      <div class="flex gap-2 items-center">
+        <button class="chip" disabled>Trước</button>
+        <span class="tabular-nums" id="badge-page"></span>
+        <button class="chip" disabled>Sau</button>
+      </div>
+    </div><div id="badges" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></div>`
+  const grid = $('#badges'), search = $('.filters input', main), count = $('#badge-count')
+  const [prev, next] = $$('.filters button', main)
+  const size = 12
+  let page = Math.max(1, parseInt(params.get('page'), 10) || 1), timer
+  const visible = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting || !grid.contains(target)) continue
+      visible.unobserve(target)
+      const img = $('img', target)
+      img.src = img.dataset.src
+    }
+  })
+  function draw() {
+    const query = norm(search.value.trim())
+    const matches = badgeCatalog.filter(([name]) => norm(name).includes(query))
+    const pages = Math.ceil(matches.length / size)
+    page = Math.min(page, pages || 1)
+    count.textContent = matches.length ? matches.length + ' badge' : 'Không tìm thấy badge.'
+    $('#badge-page').textContent = pages ? page + ' / ' + pages : ''
+    prev.disabled = page === 1
+    next.disabled = page >= pages
+    const url = new URLSearchParams()
+    if (query) url.set('q', search.value.trim())
+    if (page > 1) url.set('page', page)
+    history.replaceState(null, '', '#/badges' + (url.size ? '?' + url : ''))
+    current = location.hash
+    visible.disconnect()
+    grid.replaceChildren()
+    for (const [name, label, logo, color = 'white'] of matches.slice((page - 1) * size, page * size)) {
+      const src = 'https://img.shields.io/badge/' + label + '?style=for-the-badge' +
+        (logo ? '&logo=' + logo + '&logoColor=' + color : '')
+      const card = document.createElement('button')
+      card.className = 'box !p-3 text-left hover:border-tone transition-colors'
+      card.setAttribute('aria-label', name + ' · Sao chép Markdown')
+      card.innerHTML = `<span class="flex items-center justify-center rounded-xl bg-stage h-24 px-3">
+        <img alt="" decoding="async" referrerpolicy="no-referrer" class="max-w-full"></span>
+        <span class="flex items-center justify-between gap-2 px-2 pt-4 pb-1 text-sm font-medium">${esc(name)}${icon('copy', 17)}</span>`
+      const img = $('img', card)
+      img.dataset.src = src
+      img.onerror = () => {
+        img.parentElement.textContent = 'Không tải được ảnh'
+      }
+      card.onclick = () => copy('![' + name + '](' + src + ')', 'Đã sao chép ' + name)
+      grid.append(card)
+      visible.observe(img.parentElement)
+    }
+  }
+  badgeRequest ??= new Promise((resolve, reject) => {
+    const script = document.createElement('script')
+    script.src = './badges.js'
+    script.onload = resolve
+    script.onerror = () => { badgeRequest = null; reject() }
+    document.head.append(script)
+  })
+  badgeRequest.then(() => {
+    if (!grid.isConnected) return
+    search.oninput = () => {
+      clearTimeout(timer)
+      page = 1
+      prev.disabled = next.disabled = true
+      timer = setTimeout(draw, 150)
+    }
+    prev.onclick = () => { page--; draw() }
+    next.onclick = () => { page++; draw() }
+    draw()
+  }, () => { count.textContent = 'Không tải được danh sách badge. Hãy tải lại trang.' })
+  return () => { clearTimeout(timer); visible.disconnect() }
+}
+
 function tools(page, params) {
   if (page === 'icons') icons(params)
   if (page === 'settings') settings()
@@ -9523,6 +9608,7 @@ function render(restore = false) {
         `<div class="flex flex-wrap gap-3 mb-6">${btn('theme-auto', state.prefs.theme === 'auto' ? '✓ Theo hệ thống' : 'Theo hệ thống', 'desktop')}${btn('theme-dark', 'Đặt lại', 'reset')}</div>` +
         themeCards(db.themes, 'h2')
     if (page === 'studio') cleanup = studio(params)
+    if (page === 'badges') cleanup = badges(params)
     if (['help', 'icons', 'ai', 'settings', 'inspector'].includes(page)) cleanup = tools(page, params)
   }
   if (!main.childElementCount)

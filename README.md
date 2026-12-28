@@ -34,12 +34,15 @@ Dùng `npm run watch` khi chỉnh giao diện để Tailwind tự cập nhật `
 | `#/components` | Lọc theo danh mục, tag, từ khóa và thứ tự. Ctrl/Cmd + K mở tìm kiếm toàn thư viện. |
 | `#/component/glass-dashboard` | Thử đổi tuần, kích thước, nền preview. Copy Code lấy tài liệu HTML hoàn chỉnh. Copy All kèm thông tin và hướng dẫn. |
 | `#/icons` | Rê chuột hoặc nhấn để xem hoạt ảnh, chọn kiểu hoạt ảnh. Copy động lấy SVG kèm CSS chuyển động. |
+| `#/badges` | Tìm theo tên trong 381 badge, xem trước và nhấn vào thẻ để sao chép Markdown. |
 | `#/studio` | Bắt đầu từ mẫu có sẵn, chèn icon và theme, xem ở ba kích thước, theo dõi Console, tự giữ nội dung chưa lưu, lưu nháp hoặc xuất bản trên thiết bị, nhập và xuất JSON, tải HTML. |
 | `#/inspector` | Chọn component, chỉnh phần tử gốc đầu tiên và sao chép CSS hoặc HTML. |
 | `#/ai` | Thử “Create a purple pricing card”. Demo chọn mẫu theo từ khóa và thay màu. |
 | `#/help` | Xem phím tắt và cách sao lưu dữ liệu. |
 
 ## Dữ liệu và giới hạn
+
+Danh mục `badges.js` được rút gọn từ [Badge Preview Service](https://github.com/dangkhoa2004/badge-preview-service) theo giấy phép MIT. KhoaForge chỉ tải danh mục khi mở Badges. Ảnh xem trước cần kết nối đến Shields.io và chỉ tải khi thẻ xuất hiện trên màn hình. Tìm kiếm chạy trong trình duyệt.
 
 Lượt thích ban đầu là số liệu minh họa. Top Today xếp theo lượt thích. Bookmark, lượt thích mới, hồ sơ, lịch sử, thông báo và tác phẩm Studio lưu trong localStorage theo từng địa chỉ website và hồ sơ trình duyệt. Không có đồng bộ, tài khoản, AI từ xa hay gửi email thật.
 
@@ -49,7 +52,7 @@ Preview chạy trong iframe sandbox giới hạn tài nguyên mạng. Studio s�
 
 ## Triển khai GitHub Pages
 
-1. Chạy build và kiểm tra. Đưa các tệp dự án lên nhánh `main` của repository `khoaforge`. Đặt index.html, style.css, manifest.webmanifest, sw.js và icons/ cùng cấp ở gốc, kèm OFL.txt và LICENSE.
+1. Chạy build và kiểm tra. Đưa các tệp dự án lên nhánh `main` của repository `khoaforge`. Đặt index.html, style.css, badges.js, manifest.webmanifest, sw.js và icons/ cùng cấp ở gốc, kèm OFL.txt và LICENSE.
 2. Mở **Settings → Pages → Build and deployment**. Chọn **Deploy from a branch**, nhánh **main**, thư mục **/(root)** và **Save** theo [hướng dẫn GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 3. Mở URL do Pages cung cấp, thử `#/components/buttons` và tải lại. Đường dẫn tài nguyên tương đối và hash routing cho phép chạy dưới thư mục con.
 

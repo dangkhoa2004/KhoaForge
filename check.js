@@ -16,6 +16,14 @@ const items = json('components')
 const templates = json('templates')
 const themes = json('themes')
 const icons = json('icons')
+const badges = JSON.parse(read('badges.js').split('const badgeCatalog = ')[1])
+assert(badges.length >= 381)
+assert.equal(new Set(badges.map(([name]) => name)).size, badges.length)
+for (const [name, label, logo, color = 'white'] of badges) {
+  assert(name && /^[^?#\s]+-[\da-f]{6}$/i.test(label), name)
+  assert(!logo || !/[&\s]/.test(logo), name)
+  assert(['black', 'white'].includes(color))
+}
 const categories = Object.values(json('categories')).flat()
 const records = [...items, ...templates]
 const unique = (list) => assert.equal(list.length, new Set(list).size, 'Duplicate record')
@@ -106,5 +114,5 @@ for (const { src, sizes } of [
   assert.equal(png.readUInt32BE(16) + 'x' + png.readUInt32BE(20), sizes, src)
 }
 console.log(
-  `OK · ${items.length} components · ${templates.length} templates · ${themes.length} themes · ${icons.length} icons`,
+  `OK · ${items.length} components · ${templates.length} templates · ${themes.length} themes · ${icons.length} icons · ${badges.length} badges`,
 )
