@@ -61,7 +61,6 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scrollbar-gutter: stable;
     scroll-padding-top: 96px;
     background: var(--c-bg);
   }
@@ -958,6 +957,9 @@
   }
   .expanded iframe {
     height: calc(96dvh - 74px);
+  }
+  html[data-lock-gutter]:has(dialog[open]) {
+    scrollbar-gutter: stable;
   }
   body:has(dialog[open]) {
     overflow: hidden;

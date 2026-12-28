@@ -2616,7 +2616,7 @@
     "featured": false,
     "html": "<button id=\"show\">Archive project</button>\n<dialog>\n  <form method=\"dialog\">\n    <h2>Archive Atlas?</h2>\n    <p>You can restore this project later.</p>\n    <button value=\"cancel\">Cancel</button> <button value=\"yes\">Archive</button>\n  </form>\n</dialog>",
     "css": "dialog {\n  margin: auto;\n  border: none;\n  border-radius: 20px;\n  background: var(--card);\n  color: inherit;\n  padding: 24px;\n}\np {\n  margin: 12px 0 20px;\n}\ndialog::backdrop {\n  background: #0008;\n}",
-    "javascript": "const find = (selector) => document.querySelector(selector)\nconst box = find('dialog')\nfind('#show').onclick = (e) => {\n  if (e.target.textContent === 'Restore') e.target.textContent = 'Archive project'\n  else {\n    box.returnValue = ''\n    box.showModal()\n  }\n}\nbox.onclose = () => {\n  if (box.returnValue === 'yes') find('#show').textContent = 'Restore'\n}"
+    "javascript": "const find = (selector) => document.querySelector(selector)\nconst box = find('dialog')\nfind('#show').onclick = (e) => {\n  if (e.target.textContent === 'Restore') e.target.textContent = 'Archive project'\n  else {\n    box.returnValue = ''\n    const root = document.documentElement\n    root.toggleAttribute('data-lock-gutter', innerWidth > root.clientWidth)\n    box.showModal()\n  }\n}\nbox.onclose = () => {\n  if (box.returnValue === 'yes') find('#show').textContent = 'Restore'\n}"
   },
   {
     "id": "team-stack",
@@ -6131,7 +6131,7 @@
 </script>
 
 <script type="text/plain" id="preview-base">
-:root:has(dialog) {
+:root[data-lock-gutter]:has(dialog[open]) {
   scrollbar-gutter: stable;
 }
 body:has(dialog[open]) {
@@ -7924,6 +7924,12 @@ function explorer(path, params, bookmarks = false) {
   return true
 }
 
+function openDialog(dialog) {
+  // Measure before locking scroll. Short pages and overlay scrollbars need no gutter.
+  root.toggleAttribute('data-lock-gutter', innerWidth > root.clientWidth)
+  dialog.showModal()
+}
+
 // ===== Danh sách chọn =====
 // The native select stays in the form and keeps its value and events. A button and one
 // shared dialog replace only its menu, so it follows the theme on every phone and browser.
@@ -7993,7 +7999,7 @@ function openMenu(select, button) {
   picking = { select, button }
   button.setAttribute('aria-expanded', 'true')
   menu.style.cssText = ''
-  menu.showModal()
+  openDialog(menu)
   // Phones get a bottom sheet from CSS. Wider screens anchor the list to its button.
   if (innerWidth >= 640) {
     const box = button.getBoundingClientRect(),
@@ -8157,7 +8163,7 @@ function openColors(field) {
   }
   readColor(parseHex(initial))
   colors.style.margin = 'auto'
-  colors.showModal()
+  openDialog(colors)
   const rect = field.getBoundingClientRect(), w = colors.offsetWidth, height = colors.offsetHeight
   if (innerWidth >= 640) {
     const right = rect.right + 12 + w <= document.documentElement.clientWidth
@@ -8194,7 +8200,7 @@ function notifications() {
     counters()
   }
   render()
-  modal.showModal()
+  openDialog(modal)
   modal.onclick = (e) => {
     const b = e.target.closest('button')
     if (!b || b.dataset.do === 'close') return
@@ -8218,7 +8224,7 @@ function search() {
   if (modal.open || menu.open || colors.open) return
   modal.innerHTML = `<div class="flex items-center gap-3">${icon('search', 22)}<input type="search" class="grow min-w-0 py-3" placeholder="Tìm component, template, tác giả…" aria-label="Tìm kiếm" autofocus>${ib('close', 'Đóng', 'close')}</div>
  <div id="history"></div><div id="matches"></div><p class="mt-3 text-xs text-ink2">↑ ↓ Di chuyển　 Enter Mở　 Esc Đóng</p>`
-  modal.showModal()
+  openDialog(modal)
   const field = $('input', modal),
     results = $('#matches')
   let index = 0
@@ -8359,7 +8365,7 @@ function detail(v) {
       const d = $('#modal')
       d.className = 'expanded'
       d.innerHTML = `<div class="toolbar p-2">${esc(v.name)} ${ib('close', 'Đóng', 'close')}</div>${frame(v.name)}`
-      d.showModal()
+      openDialog(d)
       mount($('iframe', d), v, theme)
     }
     if (id === 'share') copy(location.href, 'Đã sao chép liên kết')
@@ -8479,7 +8485,7 @@ function pickIcon(insert) {
     insert(moving ? animated(icon(name, 20), motionOf(name)) : icon(name, 20))
   }
   draw()
-  modal.showModal()
+  openDialog(modal)
 }
 function studio(params) {
   const saved = read('studio', {})
@@ -8769,7 +8775,7 @@ function studio(params) {
       if (action === 'expand') {
         modal.className = 'expanded'
         modal.innerHTML = `<div class="toolbar p-2">Live Preview ${ib('close', 'Đóng', 'close')}</div>${frame('Studio')}`
-        modal.showModal()
+        openDialog(modal)
         mount($('iframe', modal), ...painted())
       }
       if (action === 'import') file.click()
