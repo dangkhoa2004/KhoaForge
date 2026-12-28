@@ -6,6 +6,6 @@ Mã dự án thuộc giấy phép [MIT](LICENSE). Font Be Vietnam Pro thuộc [S
 
 Tên thương hiệu, logo, badge và tài nguyên của bên thứ ba thuộc chủ sở hữu tương ứng. Việc hiển thị qua Shields.io không cấp quyền sử dụng nhãn hiệu. Xem điều kiện của từng chủ sở hữu trước khi sử dụng. Xem [THIRD_PARTY.md](THIRD_PARTY.md).
 
-Chỉ chạy mã bạn tin tưởng trong Studio. Sandbox giới hạn quyền truy cập nhưng mã vẫn có thể tiêu thụ tài nguyên trình duyệt. Không nhập mật khẩu, khóa API hoặc dữ liệu nhạy cảm vào mã mẫu. Bản nháp được lưu trên thiết bị và có thể mất khi xóa dữ liệu trình duyệt.
+Chỉ khôi phục bản sao lưu và chạy mã từ nguồn bạn tin tưởng. Sandbox giới hạn quyền truy cập nhưng mã vẫn có thể tiêu thụ tài nguyên trình duyệt. Không nhập mật khẩu, khóa API hoặc dữ liệu nhạy cảm vào mã mẫu. Dữ liệu được lưu trên thiết bị và có thể mất khi xóa dữ liệu trình duyệt.
 
 Báo lỗi bảo mật theo [SECURITY.md](SECURITY.md).

@@ -6,7 +6,11 @@
     "build": "tailwindcss -i tailwind.css -o style.css --minify",
     "watch": "tailwindcss -i tailwind.css -o style.css --watch",
     "start": "npx --yes serve@14 . -l 4173 -C",
-    "check": "node check.js"
+    "check": "node check.js",
+    "test": "node --test \"tests/generator/*.test.js\"",
+    "test:browser": "node tests/generator/browser.mjs",
+    "test:library": "node tests/generator/library.mjs",
+    "test:generated": "node scripts/test-generated.mjs"
   },
   "devDependencies": {
     "@tailwindcss/cli": "4.3.5",

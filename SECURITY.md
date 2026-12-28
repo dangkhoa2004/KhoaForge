@@ -1,8 +1,8 @@
 # Chính sách bảo mật
 
-## Studio
+## Preview
 
-Studio chạy mã xem trước trong iframe có sandbox, không cấp allow-same-origin. CSP chặn tài nguyên mạng mặc định, chỉ cho phép script và style nội tuyến, ảnh data/blob và font từ website. Biểu mẫu không được gửi ra ngoài. Log được giới hạn số lượng và độ dài, hiển thị bằng textContent sau khi kiểm tra cửa sổ gửi.
+Preview chạy mã mẫu trong iframe có sandbox, không cấp allow-same-origin. CSP chặn tài nguyên mạng mặc định, chỉ cho phép script và style nội tuyến, ảnh data/blob và font từ website. Biểu mẫu không được gửi ra ngoài.
 
 Sandbox không giới hạn CPU hoặc bộ nhớ và không bảo đảm mã lạ hoàn toàn an toàn. Chỉ chạy mã đáng tin cậy, tránh nhập bí mật. Không dùng dữ liệu localStorage để lưu khóa API hoặc mật khẩu.
 

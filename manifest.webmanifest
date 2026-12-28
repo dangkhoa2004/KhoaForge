@@ -15,6 +15,6 @@
   ],
   "shortcuts": [
     { "name": "Components", "url": "./#/components" },
-    { "name": "Creator Studio", "url": "./#/studio" }
+    { "name": "Generator", "url": "./#/generator" }
   ]
 }

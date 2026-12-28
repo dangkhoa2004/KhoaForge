@@ -360,7 +360,7 @@
       }
       .find {
         height: 48px;
-        width: clamp(220px, 22vw, 400px);
+        width: clamp(220px, 19vw, 400px);
         font-size: 14px;
       }
       .hero {
@@ -485,10 +485,10 @@
           gap: 16px;
         }
         .find {
-          width: clamp(204px, 100vw - 1050px, 290px);
+          width: clamp(170px, 100vw - 1115px, 290px);
         }
       }
-      @media (max-width: 1250px) {
+      @media (max-width: 1279px) {
         .find {
           width: 40px;
           padding: 0;
@@ -501,6 +501,12 @@
         }
         nav.wide {
           font-size: 14px;
+        }
+      }
+      @media (max-width: 1099px) {
+        nav.wide {
+          gap: 12px;
+          font-size: 13px;
         }
       }
       @media (max-width: 1023px) {
@@ -733,7 +739,8 @@
             </svg>
           </button>
           <a href="#/components">Components</a><a href="#/templates">Templates</a><a href="#/themes">Themes</a
-          ><a href="#/icons">Icons</a><a href="#/badges">Badges</a><a href="#/studio">Studio</a>
+          ><a href="#/icons">Icons</a><a href="#/badges">Badges</a
+          ><a href="#/generator">Generator</a>
         </nav>
         <div class="actions flex items-center">
           <button class="find" data-do="search" aria-label="Tìm kiếm… Ctrl K" aria-keyshortcuts="Control+k Meta+k">
@@ -800,13 +807,14 @@
           </button>
         </div>
         <nav class="pop step" id="explore" aria-label="Khám phá" hidden="">
-          <a href="#/" aria-current="page">Trang chủ</a><a href="#/studio">Creator Studio</a
+          <a href="#/" aria-current="page">Trang chủ</a
           ><a href="#/inspector">Design Inspector</a><a href="#/ai">KhoaForge AI</a
           ><a href="#/help">Trợ giúp</a>
         </nav>
         <nav class="pop step" id="menu" aria-label="Menu di động" hidden="">
           <a href="#/components">Components</a><a href="#/templates">Templates</a><a href="#/themes">Themes</a
-          ><a href="#/icons">Icons</a><a href="#/badges">Badges</a><a href="#/studio">Creator Studio</a
+          ><a href="#/icons">Icons</a><a href="#/badges">Badges</a
+          ><a href="#/generator">Generator</a
           ><a href="#/inspector">Design Inspector</a><a href="#/ai">KhoaForge AI</a
           ><a href="#/" aria-current="page">Trang chủ</a><a href="#/bookmarks">Đã lưu</a
           ><a href="#/settings">Hồ sơ &amp; cài đặt</a><a href="#/help">Trợ giúp</a>
@@ -859,10 +867,11 @@
         <nav aria-label="Explore">
           <b>Explore</b>
           <a href="#/components">Components</a><a href="#/templates">Templates</a
-          ><a href="#/themes">Themes</a><a href="#/icons">Icons</a><a href="#/badges">Badges</a><a href="#/studio">Studio</a>
+          ><a href="#/themes">Themes</a><a href="#/icons">Icons</a><a href="#/badges">Badges</a>
         </nav>
         <nav aria-label="Tools">
-          <b>Tools</b><a href="#/studio">Creator Studio</a><a href="#/inspector">Design Inspector</a
+          <b>Tools</b><a href="#/generator">Generator</a
+          ><a href="#/inspector">Design Inspector</a
           ><a href="#/ai">KhoaForge AI</a>
         </nav>
         <nav aria-label="Help">
@@ -942,22 +951,6 @@
               >
                 <path d="M4 12h16m-7-7 7 7-7 7"></path></svg
             ></a>
-            <a class="pill pill-soft" href="#/studio"
-              ><svg
-                aria-hidden="true"
-                width="19"
-                height="19"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"></path>
-              </svg>
-              Mở Creator Studio</a
-            >
           </div>
         </div>
       </div>
@@ -1229,24 +1222,8 @@
             >Creative Tools
           </h2>
         </div>
-        <div class="grid sm:grid-cols-[1.4fr_1fr] gap-4">
-          <a href="#/studio" class="box tool sm:row-span-2"
-            ><svg
-              aria-hidden="true"
-              width="30"
-              height="30"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"></path>
-            </svg>
-            <h3>Creator Studio ↗</h3>
-            <p>Viết HTML, CSS và JavaScript. Xem trước, lưu và xuất bản trên trình duyệt.</p></a
-          ><a href="#/inspector" class="box tool"
+        <div class="grid sm:grid-cols-2 gap-4">
+          <a href="#/inspector" class="box tool"
             ><svg
               aria-hidden="true"
               width="30"
@@ -1358,7 +1335,7 @@
         </details>
         <details class="faq border-b border-line">
           <summary class="flex items-center justify-between gap-4 py-5 font-medium">
-            Làm sao chuyển bản nháp sang thiết bị mới?<span class="plus"
+            Làm sao chuyển dữ liệu sang thiết bị mới?<span class="plus"
               ><svg
                 aria-hidden="true"
                 width="19"
@@ -1374,12 +1351,13 @@
             ></span>
           </summary>
           <p class="text-ink2 leading-relaxed pb-5">
-            Trong Creator Studio, chọn Export JSON. Trên thiết bị mới hãy mở Studio và chọn Import JSON.
+            Trong Cài đặt, mục Dữ liệu, chọn Tải bản sao lưu. Trên thiết bị mới, chọn Khôi phục và mở tệp đó.
           </p>
         </details>
       </section></template
     >
     <dialog id="modal" aria-label="KhoaForge"></dialog>
+    <dialog id="ask" role="alertdialog" aria-labelledby="ask-title" aria-describedby="ask-text"></dialog>
     <div id="toast" role="status"></div>
 
 <!-- categories -->
@@ -7352,7 +7330,7 @@
     "likes": 318,
     "createdAt": "2026-12-28",
     "featured": false,
-    "html": "<header>\n  <div><span>No. 20,418</span><span>Hai Phong</span><button>Late edition</button></div>\n  <h1>The Morning Paper</h1>\n  <div><time></time><span>All the news that loads fast</span><span>Free</span></div>\n</header>\n<main>\n  <article class=\"lead\">\n    <h2>City wakes to a quieter web</h2>\n    <p class=\"by\">By MINH ANH</p>\n    <div class=\"photo\" role=\"img\" aria-label=\"Harbour at dawn\"><i></i></div>\n    <p class=\"text\">\n      Pages arrived before the kettle boiled on Monday, as a small group of designers removed everything\n      nobody had asked for. Pop-ups were the first to go. Then the spinning logos. Readers reported finishing\n      entire articles, some of them twice. “I had forgotten that text could simply sit there,” said one. The\n      change is expected to spread along the coast by the weekend, weather permitting.\n    </p>\n  </article>\n  <aside>\n    <article>\n      <h3>Font found alive after 90 years</h3>\n      <p>A drawer in a printing house held one complete set, still sharp.</p>\n    </article>\n    <article>\n      <h3>Tides</h3>\n      <table>\n        <tr>\n          <td>High</td>\n          <td>05:42</td>\n          <td>\n            3.4 m\n            <tr>\n              <td>Low</td>\n              <td>12:10</td>\n              <td>\n                0.8 m\n                <tr>\n                  <td>High</td>\n                  <td>18:26</td>\n                  <td>3.1 m</td>\n                </tr>\n              </td>\n            </tr>\n          </td>\n        </tr>\n      </table>\n    </article>\n    <article class=\"ad\">\n      <b>WANTED</b>\n      <p>One good headline. Enquire within.</p>\n    </article>\n  </aside>\n</main>",
+    "html": "<header>\n  <div><span>No. 20,418</span><span>Hai Phong</span><button>Late edition</button></div>\n  <h1>The Morning Paper</h1>\n  <div><time></time><span>All the news that loads fast</span><span>Free</span></div>\n</header>\n<main>\n  <article class=\"lead\">\n    <h2>City wakes to a quieter web</h2>\n    <p class=\"by\">By MINH ANH</p>\n    <div class=\"photo\" role=\"img\" aria-label=\"Harbour at dawn\"><i></i></div>\n    <p class=\"text\">\n      Pages arrived before the kettle boiled on Monday, as a small group of designers removed everything\n      nobody had asked for. Pop-ups were the first to go. Then the spinning logos. Readers reported finishing\n      entire articles, some of them twice. “I had forgotten that text could simply sit there,” said one. The\n      change is expected to spread along the coast by the weekend, weather permitting.\n    </p>\n  </article>\n  <aside>\n    <article>\n      <h3>Font found alive after 90 years</h3>\n      <p>A drawer in a printing house held one complete set, still sharp.</p>\n    </article>\n    <article>\n      <h3>Tides</h3>\n      <table>\n        <tbody>\n          <tr>\n            <td>High</td>\n            <td>05:42</td>\n            <td>3.4 m</td>\n          </tr>\n          <tr>\n            <td>Low</td>\n            <td>12:10</td>\n            <td>0.8 m</td>\n          </tr>\n          <tr>\n            <td>High</td>\n            <td>18:26</td>\n            <td>3.1 m</td>\n          </tr>\n        </tbody>\n      </table>\n    </article>\n    <article class=\"ad\">\n      <b>WANTED</b>\n      <p>One good headline. Enquire within.</p>\n    </article>\n  </aside>\n</main>",
     "css": "body {\n  place-items: normal;\n  --paper: #f1ead9;\n  --ink: #1c1812;\n  display: block;\n  padding: clamp(16px, 4vw, 54px);\n  background: var(--paper);\n  color: var(--ink);\n  font-family: Georgia, 'Times New Roman', serif;\n  transition: 0.5s;\n}\nbody.late {\n  --paper: #1a1916;\n  --ink: #e8dfcb;\n}\np {\n  color: inherit;\n}\nheader {\n  text-align: center;\n  border-bottom: 5px double;\n}\nheader div {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 12px;\n  font-size: 13px;\n  border-block: 1px solid;\n  padding: 6px 0;\n}\nheader button {\n  background: none;\n  color: inherit;\n  padding: 0;\n  font-style: italic;\n  text-decoration: underline;\n}\nh1 {\n  font:\n    400 clamp(36px, 9.4vw, 126px)/1.15 'Old English Text MT',\n    'UnifrakturCook',\n    Georgia,\n    serif;\n  letter-spacing: -0.04em;\n}\nmain {\n  display: grid;\n  grid-template-columns: 2.6fr 1fr;\n  gap: 30px;\n  padding-top: 24px;\n}\nh2 {\n  font-size: clamp(30px, 5vw, 64px);\n  line-height: 1;\n  letter-spacing: -0.03em;\n}\n.by {\n  font-size: 12px;\n  letter-spacing: 0.12em;\n  margin: 14px 0;\n}\n.photo {\n  height: clamp(170px, 26vw, 330px);\n  position: relative;\n  overflow: hidden;\n  filter: grayscale(1) contrast(1.4);\n  background:\n    radial-gradient(circle at 70% 46%, #fff 7%, transparent 8%),\n    linear-gradient(#777, #ddd 60%, #333 60%, #888);\n}\n.photo:after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  background: radial-gradient(#000 28%, transparent 30%) 0 0/5px 5px;\n  mix-blend-mode: soft-light;\n}\n.photo i {\n  position: absolute;\n  left: 20%;\n  bottom: 32%;\n  width: 26%;\n  height: 14%;\n  background: #111;\n  clip-path: polygon(0 40%, 30% 40%, 34% 0, 50% 0, 52% 40%, 100% 40%, 88% 100%, 10% 100%);\n  animation: sail 24s linear infinite alternate;\n}\n.text {\n  columns: 3 200px;\n  column-rule: 1px solid;\n  column-gap: 28px;\n  margin-top: 18px;\n  text-align: justify;\n  hyphens: auto;\n}\n.text:first-letter {\n  float: left;\n  font-size: 70px;\n  line-height: 0.8;\n  padding: 6px 9px 0 0;\n}\naside {\n  border-left: 1px solid;\n  padding-left: 24px;\n  display: grid;\n  gap: 20px;\n  align-content: start;\n}\nh3 {\n  font-size: 25px;\n  line-height: 1.1;\n  margin-bottom: 8px;\n}\ntable {\n  width: 100%;\n  border-collapse: collapse;\n}\ntd {\n  border-top: 1px solid;\n  padding: 5px 0;\n}\n.ad {\n  border: 3px solid;\n  padding: 18px;\n  text-align: center;\n}\n.ad b {\n  font-size: 30px;\n  letter-spacing: 0.1em;\n}\n@keyframes sail {\n  to {\n    left: 68%;\n  }\n}\n@media (max-width: 700px) {\n  main {\n    grid-template-columns: 1fr;\n  }\n  aside {\n    border: 0;\n    padding: 0;\n  }\n  header div {\n    font-size: 11px;\n  }\n}",
     "javascript": "document.querySelector('time').textContent = new Date().toLocaleDateString('en-GB', {\n  weekday: 'long',\n  day: 'numeric',\n  month: 'long',\n  year: 'numeric',\n})\ndocument.querySelector('button').onclick = (e) => {\n  e.currentTarget.textContent = document.body.classList.toggle('late') ? 'Morning edition' : 'Late edition'\n}"
   },
@@ -14467,6 +14445,25 @@ function openDialog(dialog, label) {
   lenis?.scrollTo(scrollY, { immediate: true, force: true })
 }
 
+// ===== Hộp xác nhận =====
+// Replaces the browser's confirm(). It may open above the other dialogs. Resolves to true only for "yes".
+const asking = $('#ask')
+function ask(title, { detail = '', yes = 'Đồng ý', no = 'Hủy', danger = false } = {}) {
+  if (asking.open) asking.close()
+  asking.returnValue = ''
+  asking.toggleAttribute('data-danger', danger)
+  asking.innerHTML = `<form method="dialog"><span class="ask-mark">${icon(danger ? 'trash' : 'help', 24)}</span>
+ <h2 id="ask-title">${esc(title)}</h2><p id="ask-text"${detail ? '' : ' hidden'}>${esc(detail)}</p>
+ <div class="ask-actions"><button value="" class="pill pill-soft" ${danger ? 'autofocus' : ''}>${esc(no)}</button><button value="yes" class="pill ${danger ? 'pill-danger' : 'pill-main'}" ${danger ? '' : 'autofocus'}>${esc(yes)}</button></div></form>`
+  openDialog(asking)
+  return new Promise((resolve) => {
+    asking.addEventListener('close', () => resolve(asking.returnValue === 'yes'), { once: true })
+  })
+}
+asking.onclick = (e) => {
+  if (e.target === asking) asking.close('')
+}
+
 // ===== Danh sách chọn =====
 // The native select stays in the form and keeps its value and events. A button and one
 // shared dialog replace only its menu, so it follows the theme on every phone and browser.
@@ -14758,7 +14755,7 @@ function notifications() {
   }
 }
 function search() {
-  if (modal.open || menu.open || colors.open) return
+  if (modal.open || menu.open || colors.open || asking.open) return
   modal.innerHTML = `<div class="flex items-center gap-3">${icon('search', 22)}<input type="search" class="grow min-w-0 py-3" placeholder="Tìm component, template, tác giả…" aria-label="Tìm kiếm" autofocus>${ib('close', 'Đóng', 'close')}</div>
  <div id="history"></div><div id="matches"></div><div class="sr-only" role="status" id="match-status"></div><p class="mt-3 text-xs text-ink2">↑ ↓ Di chuyển　 Enter Mở　 Esc Đóng</p>`
   openDialog(modal, 'Tìm kiếm')
@@ -14934,460 +14931,6 @@ function detail(v) {
   }
 }
 
-// ===== Creator Studio =====
-const fields = {
-  name: 'Component Name',
-  author: 'Author',
-  category: 'Category',
-  tags: 'Tags · phân tách bằng dấu phẩy',
-  description: 'Description',
-  purpose: 'Overview · Mục đích',
-  features: 'Tính năng · mỗi dòng một mục',
-  usage: 'Cách dùng',
-  customization: 'Tùy chỉnh',
-  responsive: 'Responsive',
-  html: 'HTML',
-  css: 'CSS',
-  javascript: 'JavaScript',
-}
-const code = ['html', 'css', 'javascript']
-const generateID = () => 'local-' + Array.from(crypto.getRandomValues(new Uint32Array(3))).join('-')
-const sample = () => ({
-  name: 'Hello Forge',
-  author: state.prefs.name,
-  category: 'Buttons',
-  tags: ['action'],
-  description: 'Nút chào tương tác.',
-  overview: {
-    purpose: 'Chào người xem.',
-    features: ['Đổi nhãn khi nhấn'],
-    usage: 'Nhấn nút để thử.',
-    customization: 'Thay màu nền trong CSS.',
-    responsive: 'Nhãn tự xuống dòng.',
-  },
-  html: '<button class="flex items-center gap-2">Hello</button>',
-  css: 'button { background: var(--accent); border-radius: 32px; }',
-  javascript:
-    "document.querySelector('button').addEventListener('click', event => {\n  event.currentTarget.textContent = 'Hello, KhoaForge!'\n})",
-})
-function check(v) {
-  if (
-    !valid(v) ||
-    !db.cats.includes(v.category) ||
-    !v.overview.features.every((f) => f.trim()) ||
-    v.tags.some((s) => s.includes(','))
-  )
-    throw Error('Cần đủ thông tin, Overview hợp lệ, danh mục có sẵn và mã HTML.')
-  if (JSON.stringify(v).length > 180000 || v.name.length > 90 || v.author.length > 80)
-    throw Error('Mẫu quá lớn. Tối đa 180.000 ký tự, tên 90 và tác giả 80.')
-}
-// Map a site palette onto the variables declared in preview-base.
-const themeCSS = (t) => `/* Theme: ${t.name} */
-:root[data-theme] {
-  color-scheme: ${t.light ? 'light' : 'dark'};
-  --canvas: ${t.colors.bg};
-  --card: ${t.colors.raise};
-  --soft: ${t.colors.stage};
-  --text: ${t.colors.ink};
-  --muted: ${t.colors.ink2};
-  --accent: ${t.colors.tone};
-}
-button { color: var(--canvas); }
-/* End theme */
-`
-const THEME_BLOCK = /\/\* Theme: [^*]*\*\/[\s\S]*?\/\* End theme \*\/\n?/
-// Runs inside the sandbox before the user's code and reports logs and errors, at most 100 per run.
-const consoleBridge = `<script>{
-let left=100
-const send=(level,args)=>{if(left-->0)parent.postMessage({studioLog:{level,text:args.map(a=>{try{return typeof a==='string'?a:a instanceof Error?String(a):JSON.stringify(a)??String(a)}catch{return String(a)}}).join(' ').slice(0,500)}},'*')}
-for(const level of ['log','info','warn','error']){const native=console[level];console[level]=(...args)=>{send(level,args);native.apply(console,args)}}
-addEventListener('error',e=>send('error',[e.message]))
-addEventListener('unhandledrejection',e=>send('error',['Promise: '+(e.reason?.message??e.reason)]))
-}<\/script>`
-function pickIcon(insert) {
-  if (modal.open) return
-  modal.innerHTML = `<div class="flex items-center gap-3">${icon('search', 22)}<input type="search" class="grow min-w-0 py-3" placeholder="Tìm trong ${db.icons.length} icon…" aria-label="Tìm icon" autofocus>${ib('close', 'Đóng', 'close')}</div><label class="flex items-center gap-2 mt-2 text-sm"><input type="checkbox" checked> Kèm hoạt ảnh khi rê chuột</label><div id="picker" class="mt-3"></div>`
-  const field = $('input', modal)
-  const draw = () => {
-    $('#picker').innerHTML =
-      db.icons
-        .filter((i) => norm(i.name + ' ' + i.category).includes(norm(field.value.trim())))
-        .map(
-          (i) =>
-            `<button type="button" class="ib" data-icon="${i.name}" aria-label="${i.name}" title="${i.name}">${icon(i.name, 22, 'currentColor', 1.7, motionOf(i.name))}</button>`,
-        )
-        .join('') || '<p class="text-ink2">Không tìm thấy icon.</p>'
-  }
-  field.oninput = draw
-  modal.onclick = (e) => {
-    const name = e.target.closest('[data-icon]')?.dataset.icon
-    if (!name) return
-    const moving = $('[type=checkbox]', modal).checked
-    modal.close()
-    insert(moving ? animated(icon(name, 20), motionOf(name)) : icon(name, 20))
-  }
-  draw()
-  openDialog(modal, 'Chọn icon')
-}
-function studio(params) {
-  const saved = read('studio', {})
-  let current = state.items.find((v) => v.id === params.get('id')),
-    timer,
-    dirty = false,
-    theme = '',
-    size = startSize()
-  main.innerHTML =
-    intro('Creator Studio', 'Lưu và xuất bản trên thiết bị này. Chỉ chạy mã bạn tin cậy.') +
-    `<div class="toolbar mb-5"><div class="flex flex-wrap gap-2">
- ${btn('new', 'Tạo mới', 'plus') + btn('import', 'Import JSON', 'upload') + btn('export', 'Export JSON', 'download') + btn('html', 'Tải HTML', 'code')}</div>
- <input hidden id="file" type="file" accept=".json,application/json"><span id="status" class="text-ink2"></span></div>
- <div class="toolbar mb-5"><label class="field grow">Bắt đầu từ mẫu có sẵn<select id="starter"><option value="">Chọn component hoặc template…</option>${[
-   ['Components', components()],
-   ['Templates', db.templates],
- ]
-   .map(
-     ([group, list]) =>
-       `<optgroup label="${group}">${list.map((v) => `<option value="${v.id}">${esc(v.name)} · ${esc(v.category)}</option>`).join('')}</optgroup>`,
-   )
-   .join('')}</select></label>
- <label class="field grow">Theme cho preview<select id="paint"><option value="">Theo website</option>${db.themes.map((t) => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label>
- <div class="flex flex-wrap gap-2 self-end">${btn('paint', 'Chèn theme vào CSS', 'palette')}${btn('symbol', 'Chèn icon', 'star')}</div></div>
- <div class="grid lg:grid-cols-2 gap-6 items-start">
- <form class="box grid sm:grid-cols-2 gap-4" id="creator">${Object.entries(fields)
-   .map(
-     ([key, label], i) =>
-       `<label class="field ${code.includes(key) ? 'sm:col-span-2' : ''}">${label}${key === 'category' ? `<select name="category">${options(db.cats)}</select>` : i < 4 ? `<input name="${key}" ${key === 'tags' ? '' : 'required'}>` : `<textarea spellcheck="false" rows="${i > 8 ? 6 : 2}" name="${key}" ${['css', 'javascript'].includes(key) ? '' : 'required'} class="${code.includes(key) ? 'font-mono text-[13px]' : ''}"></textarea>`}</label>`,
-   )
-   .join('')}</form>
- <div class="lg:sticky lg:top-24 min-w-0"><div class="toolbar mb-4"><b>Live Preview</b><div class="flex items-center">${ib('expand', 'Mở toàn màn hình', 'expand')}${btn('refresh', 'Chạy lại', 'reset', 'chip')}</div>${sizeTabs()}</div>
- ${device('Studio')}
- <details class="box !p-3 mt-4" id="logs"><summary class="flex items-center justify-between text-sm font-medium">Console <span id="log-count" class="text-ink2">0</span></summary><pre tabindex="0" class="mt-3" aria-label="Console"></pre></details>
- <div class="flex gap-3 flex-wrap mt-4">${btn('draft', 'Save Draft', 'file')}${btn('publish', 'Publish Locally', 'upload', 'pill pill-main')}</div>
- <p class="text-sm text-ink2 mt-3">Ctrl/Cmd + S lưu mẫu. Nội dung đang sửa được tự động giữ lại trên thiết bị này.</p>
- </div></div>
- <h2 class="mt-10 mb-5 text-xl font-semibold">Mẫu của tôi</h2><div id="mine" class="grid gap-3"></div>`
-  const form = $('#creator'),
-    file = $('#file'),
-    status = $('#status'),
-    logs = $('#logs pre')
-  let logged = 0
-  form.onsubmit = (e) => e.preventDefault()
-  // Keep unsaved edits so that a reload or a page change does not lose them.
-  function keep() {
-    if (dirty) save('studio', { id: current?.id || '', fields: Object.fromEntries(new FormData(form)) })
-  }
-  function clean() {
-    dirty = false
-    localStorage.removeItem(prefix + 'studio')
-  }
-  const leave = () => !dirty || confirm('Bỏ những thay đổi chưa lưu trong Studio?')
-  function touch() {
-    dirty = true
-    status.textContent = 'Chưa lưu'
-    clearTimeout(timer)
-    timer = setTimeout(() => {
-      keep()
-      preview()
-    }, 400)
-  }
-  // execCommand keeps the browser's undo history. setRangeText is the fallback.
-  function put(field, text, from, to) {
-    field.focus()
-    field.setSelectionRange(from, to)
-    if (!document.execCommand('insertText', false, text)) field.setRangeText(text, from, to, 'end')
-    touch()
-  }
-  const resize = () => setDevice(size)
-  // The palette goes first so that the author's own rules win.
-  function painted() {
-    const v = model(),
-      t = db.themes.find((t) => t.id === theme)
-    return t
-      ? [{ ...v, css: themeCSS(t) + v.css.replace(THEME_BLOCK, '') }, t.light ? 'light' : 'dark']
-      : [v, mode()]
-  }
-  function onLog(e) {
-    const log = e.data?.studioLog
-    if (e.source !== $('.live', main)?.contentWindow || typeof log?.text !== 'string') return
-    if (logged >= 100) return
-    const line = document.createElement('div')
-    line.textContent = (log.level === 'error' ? '✕ ' : log.level === 'warn' ? '! ' : '› ') + log.text.slice(0, 500)
-    logs.append(line)
-    $('#log-count').textContent = ++logged
-    if (log.level === 'error') $('#logs').open = true
-  }
-  addEventListener('message', onLog)
-  function load(v) {
-    clean()
-    current = v
-    fill(v || sample())
-    status.textContent = v ? (v.published ? 'Đã xuất bản' : 'Bản nháp') : 'Mẫu mới'
-    preview()
-  }
-  function fill(source) {
-    const flat = {
-      ...source,
-      ...source.overview,
-      tags: source.tags.join(', '),
-      features: source.overview.features.join('\n'),
-    }
-    for (const field of form.elements) field.value = flat[field.name] || ''
-  }
-  function model() {
-    const values = Object.fromEntries(new FormData(form))
-    const {
-      name,
-      author,
-      category,
-      tags,
-      description,
-      purpose,
-      usage,
-      customization,
-      responsive,
-      features,
-      html,
-      css,
-      javascript,
-    } = values
-    const id = current?.id || generateID()
-    return {
-      id,
-      slug: id,
-      name: name.trim(),
-      author: author.trim(),
-      category,
-      tags: tags
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean),
-      description,
-      overview: {
-        purpose,
-        usage,
-        customization,
-        responsive,
-        features: features
-          .split('\n')
-          .map((s) => s.trim())
-          .filter(Boolean),
-        technologies: ['HTML5', 'Tailwind CSS', 'CSS', ...(javascript.trim() ? ['JavaScript'] : [])],
-      },
-      html,
-      css,
-      javascript,
-      createdAt: current?.createdAt || new Date().toISOString(),
-      likes: 0,
-      featured: false,
-      published: !!current?.published,
-    }
-  }
-  function preview() {
-    clearTimeout(timer)
-    logs.replaceChildren()
-    logged = 0
-    $('#log-count').textContent = 0
-    mount($('.live', main), ...painted(), consoleBridge)
-  }
-  function persistForm(published, message) {
-    if (form.reportValidity()) persist({ ...model(), published }, message)
-  }
-  function download(text, type, name) {
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob([text], { type }))
-    a.download = name
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(a.href), 3000)
-  }
-  function list() {
-    $('#mine').innerHTML =
-      state.items
-        .map(
-          (v) =>
-            `<div class="box toolbar" data-record="${v.id}"><div><b>${esc(v.name)}</b><p class="text-ink2 text-sm">${v.published ? `<a class="text-tone" href="#/component/${v.id}">Đã xuất bản ↗</a>` : 'Bản nháp'}</p></div><div class="flex flex-wrap gap-2">${btn('edit', 'Edit', 'edit', 'chip') + btn('duplicate', 'Duplicate', 'copy', 'chip') + btn('delete', 'Delete', 'trash', 'chip')}</div></div>`,
-        )
-        .join('') || '<p class="text-ink2">Chưa có bản nháp hoặc mẫu đã xuất bản.</p>'
-  }
-  function persist(v, message) {
-    check(v)
-    if (save('items', [v, ...state.items.filter((r) => r.id !== v.id)])) {
-      load(v)
-      list()
-      notify(message)
-    }
-  }
-  function remove(id) {
-    if (!confirm('Xóa mẫu này khỏi trình duyệt?')) return
-    if (
-      !save(
-        'items',
-        state.items.filter((v) => v.id !== id),
-      )
-    )
-      return
-    for (const k of ['saves', 'likes'])
-      if (state[k].includes(id))
-        save(
-          k,
-          state[k].filter((x) => x !== id),
-        )
-    if (current?.id === id) load()
-    list()
-    counters()
-    toast('Đã xóa mẫu')
-  }
-  form.oninput = touch
-  function onKey(e) {
-    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.key.toLowerCase() !== 's' || modal.open) return
-    e.preventDefault()
-    try {
-      persistForm(!!current?.published, 'Đã lưu mẫu')
-    } catch (err) {
-      toast(err.message)
-    }
-  }
-  addEventListener('keydown', onKey)
-  $('#paint').onchange = (e) => {
-    theme = e.target.value
-    preview()
-  }
-  $('#starter').onchange = (e) => {
-    const v = all().find((v) => v.id === e.target.value)
-    e.target.value = ''
-    if (!v || !leave()) return
-    load()
-    fill({
-      ...v,
-      name: v.name.slice(0, 82) + ' (copy)',
-      author: state.prefs.name,
-      category: db.cats.includes(v.category) ? v.category : db.cats[0],
-    })
-    touch()
-    toast('Đã mở ' + v.name)
-  }
-  file.onchange = async () => {
-    const f = file.files[0]
-    file.value = ''
-    if (!f) return
-    try {
-      if (f.size > 800000) throw Error('Tệp vượt quá 800 KB.')
-      const v = JSON.parse(await f.text())
-      check(v)
-      if (
-        !form.isConnected ||
-        !confirm('Nhập bản nháp và chạy mã trong sandbox? Chỉ tiếp tục nếu bạn tin tưởng nguồn tệp.')
-      )
-        return
-      load({ ...v, id: generateID(), published: false, createdAt: new Date().toISOString() })
-      persist(model(), 'Đã nhập bản nháp')
-    } catch (e) {
-      toast(e instanceof SyntaxError ? 'JSON sai định dạng.' : e.message)
-    }
-  }
-  main.onclick = (e) => {
-    const b = e.target.closest('[data-do]')
-    if (!b) return
-    const action = b.dataset.do,
-      v = state.items.find((r) => r.id === b.closest('[data-record]')?.dataset.record)
-    try {
-      if (action === 'new' && leave()) load()
-      if (action.startsWith('size-')) {
-        size = action.slice(5)
-        resize()
-      }
-      if (action === 'symbol') {
-        const field = form.elements.html,
-          from = field.selectionStart,
-          to = field.selectionEnd
-        pickIcon((svg) => put(field, svg, from, to))
-      }
-      if (action === 'paint') {
-        const t = db.themes.find((t) => t.id === theme),
-          field = form.elements.css,
-          old = field.value.match(THEME_BLOCK)
-        if (!t) return toast('Chọn một theme cho preview trước.')
-        put(field, themeCSS(t), old?.index ?? 0, old ? old.index + old[0].length : 0)
-        toast('Đã chèn theme ' + t.name)
-      }
-      if (action === 'html') {
-        const item = model()
-        check(item)
-        download(bundle(item)['Full Code'], 'text/html', (slug(item.name) || 'khoaforge') + '.html')
-      }
-      if (action === 'expand') {
-        modal.className = 'expanded'
-        modal.innerHTML = `<div class="toolbar p-2">Live Preview ${ib('close', 'Đóng', 'close')}</div>${frame('Studio')}`
-        openDialog(modal, 'Xem trước Studio')
-        mount($('iframe', modal), ...painted())
-      }
-      if (action === 'import') file.click()
-      if (action === 'refresh') preview()
-      if (action === 'delete') remove(v.id)
-      if (action === 'edit' && leave()) {
-        load(v)
-        form.scrollIntoView()
-      }
-      if (action === 'duplicate' && leave()) {
-        const id = generateID()
-        persist(
-          {
-            ...v,
-            id,
-            slug: id,
-            name: v.name.slice(0, 82) + ' (copy)',
-            createdAt: new Date().toISOString(),
-            published: false,
-          },
-          'Đã nhân bản',
-        )
-      }
-      if (action === 'draft' || action === 'publish') {
-        if (!form.reportValidity()) return
-        if (
-          action === 'draft' &&
-          current?.published &&
-          !confirm('Chuyển mẫu đã xuất bản về bản nháp và ẩn khỏi Explorer?')
-        )
-          return
-        const publish = action === 'publish'
-        persistForm(publish, publish ? 'Đã xuất bản trên thiết bị' : 'Đã lưu bản nháp')
-      }
-      if (action === 'export') {
-        const item = model()
-        check(item)
-        download(JSON.stringify(item, null, 2), 'application/json', item.id + '.json')
-      }
-    } catch (err) {
-      toast(err.message)
-    }
-  }
-  list()
-  resize()
-  const wanted = params.get('id')
-  const restore =
-    saved.fields &&
-    typeof saved.fields === 'object' &&
-    typeof saved.fields.html === 'string' &&
-    (!wanted || wanted === saved.id)
-  load(restore ? state.items.find((v) => v.id === saved.id) : current)
-  if (restore) {
-    for (const field of form.elements)
-      if (typeof saved.fields[field.name] === 'string') field.value = saved.fields[field.name]
-    dirty = true
-    keep()
-    preview()
-    status.textContent = 'Đã khôi phục nội dung chưa lưu'
-  }
-  addEventListener('pagehide', keep)
-  return () => {
-    clearTimeout(timer)
-    keep()
-    removeEventListener('message', onLog)
-    removeEventListener('keydown', onKey)
-    removeEventListener('pagehide', keep)
-  }
-}
-
 // ===== Tạo UI theo từ khóa =====
 // Only catalog IDs and predefined colors may be selected by a prompt.
 const rules = [
@@ -15511,13 +15054,10 @@ function settings() {
     .filter((k) => k.startsWith(prefix))
     .reduce((sum, k) => sum + localStorage.getItem(k), '')
   const share = Math.min(100, (used.length / 2500000) * 100)
-  const drafts = state.items.filter((v) => !v.published).length
   const theme = db.themes.find((t) => t.id === p.theme)
   const stats = [
     ['Đã lưu', state.saves.length, '#/bookmarks'],
     ['Đã thích', state.likes.length, '#/components'],
-    ['Đã xuất bản', state.items.length - drafts, '#/studio'],
-    ['Bản nháp', drafts, '#/studio'],
   ]
   main.innerHTML =
     intro('Hồ sơ & cài đặt', 'Mọi thay đổi có hiệu lực ngay và chỉ lưu trên trình duyệt này.') +
@@ -15550,7 +15090,7 @@ function settings() {
    `<div class="swatches" role="radiogroup" aria-label="Giao diện"><label><input type="radio" name="theme" value="auto" ${p.theme === 'auto' ? 'checked' : ''}><i style="background:linear-gradient(120deg,#0a0a0a 50%,#fafafa 50%)"></i><span>Theo hệ thống</span></label>${db.themes.map((t) => `<label><input type="radio" name="theme" value="${t.id}" ${t.id === p.theme ? 'checked' : ''}><i style="background:${t.colors.bg}"><u style="background:${t.colors.tone}"></u><u style="background:${t.colors.ink}"></u><u style="background:${t.colors.stage}"></u></i><span>${esc(t.name)}</span></label>`).join('')}</div>
  ${row(
    'Khung preview mặc định',
-   'Kích thước mở đầu trong trang chi tiết và Studio.',
+   'Kích thước mở đầu trong trang chi tiết.',
    segment(
      'size',
      'Khung preview mặc định',
@@ -15665,13 +15205,13 @@ function settings() {
       if (IN_APP) toast('Nếu không thấy tệp tải về, hãy mở bằng Chrome hoặc Safari.')
     }
     if (id === 'recover') $('#backup-file').click()
-    if (id === 'forget' && confirm('Xóa lịch sử xem và mọi thông báo?')) {
+    if (id === 'forget' && (await ask('Xóa lịch sử xem và mọi thông báo?', { detail: 'Bạn không thể hoàn tác.', yes: 'Xóa', danger: true }))) {
       save('notes', [])
       save('recent', [])
       counters()
       render(true)
     }
-    if (id === 'restore' && confirm('Đưa mọi cài đặt về mặc định?')) {
+    if (id === 'restore' && (await ask('Đưa mọi cài đặt về mặc định?', { detail: 'Mẫu đã lưu và lượt thích vẫn được giữ.', yes: 'Đặt lại', danger: true }))) {
       if (save('prefs', defaults)) {
         apply()
         render(true)
@@ -15692,8 +15232,11 @@ async function recover(file) {
     if (data?.type !== 'khoaforge-backup' || !Array.isArray(data.items)) throw Error()
     const taken = new Set([...db.components, ...db.templates, ...state.items].map((v) => v.id))
     const items = data.items.filter((v) => fullRecord(v) && !taken.has(v.id) && taken.add(v.id))
-    if (!confirm(`Khôi phục cài đặt và thêm ${items.length} mẫu? Mã trong mẫu sẽ chạy trong sandbox, chỉ tiếp tục nếu bạn tin tưởng tệp.`))
-      return
+    const sure = await ask(`Khôi phục cài đặt và thêm ${items.length} mẫu?`, {
+      detail: 'Mã trong mẫu sẽ chạy trong sandbox. Chỉ tiếp tục nếu bạn tin tưởng tệp.',
+      yes: 'Khôi phục',
+    })
+    if (!sure) return
     const ids = (list) => (Array.isArray(list) ? list.filter((id) => typeof id === 'string') : [])
     const prefs = { ...state.prefs }
     for (const key of Object.keys(defaults))
@@ -15877,15 +15420,6 @@ const GUIDE = [
     ],
   ],
   [
-    'Creator Studio',
-    'code',
-    [
-      ['Tạo mẫu mới', 'Mở <a href="#/studio">Studio</a>, điền thông tin rồi viết HTML, CSS và JavaScript. Preview tự cập nhật và lỗi hiện trong Console.'],
-      ['Save Draft và Publish Locally', 'Save Draft lưu riêng cho bạn. Publish Locally đưa mẫu vào Components của trình duyệt này, người khác không nhìn thấy.'],
-      ['Import và Export JSON', 'Export JSON sao lưu một mẫu. Import JSON tạo bản nháp mới từ tệp đó. Chỉ nhập tệp từ người bạn tin tưởng.'],
-    ],
-  ],
-  [
     'Giao diện và cài đặt',
     'palette',
     [
@@ -15910,8 +15444,16 @@ const GUIDE = [
       ['Trang bị chậm trong Facebook hoặc Zalo', 'Trình duyệt bên trong ứng dụng yếu hơn Chrome và Safari. KhoaForge tự bật chế độ nhẹ ở đó. Để mượt nhất, mở menu ⋮ hoặc ⋯ của ứng dụng và chọn Mở bằng trình duyệt.'],
       ['Không sao chép được', 'Một số ứng dụng chặn clipboard. Hãy mở trang bằng Chrome hoặc Safari, hoặc chọn đoạn mã trong tab rồi sao chép bằng tay.'],
       ['Mẫu đứng yên trong danh sách', 'Preview nghỉ sau vài giây để tiết kiệm pin. Rê chuột hoặc chạm vào mẫu để chạy tiếp. Nếu vẫn đứng yên, kiểm tra mục Giảm chuyển động trong <a href="#/settings">Cài đặt</a>.'],
-      ['Mất bản nháp', 'Dữ liệu nằm trong trình duyệt và địa chỉ trang bạn đang dùng. Mở bằng trình duyệt khác hoặc xóa dữ liệu trang sẽ không còn bản nháp. Hãy tải bản sao lưu định kỳ.'],
-      ['Không lưu được mẫu', 'Mỗi mẫu tối đa 180.000 ký tự, tổng khoảng 1,5 triệu ký tự. Hãy xuất rồi xóa bớt mẫu cũ.'],
+      ['Mất dữ liệu đã lưu', 'Dữ liệu nằm trong trình duyệt và địa chỉ trang bạn đang dùng. Mở bằng trình duyệt khác hoặc xóa dữ liệu trang sẽ không còn mục đã lưu. Hãy tải bản sao lưu định kỳ.'],
+    ],
+  ],
+  [
+    'Generator',
+    'download',
+    [
+      ['Tạo một dự án', 'Mở <a href="#/generator">Generator</a>, đặt tên, chọn framework và một template, rồi nhấn Generate ZIP. Giải nén và làm theo README trong dự án.'],
+      ['Thêm component, theme, icon và badge', 'Mỗi phần có ô tìm kiếm, nút Chọn hết và Xóa hết. Chọn từ hai theme trở lên thì dự án có sẵn bộ chuyển theme.'],
+      ['Chia sẻ cấu hình', 'Nút Chia sẻ tạo liên kết chứa các lựa chọn. Cấu hình cũng được nhớ trong trình duyệt này, nhưng không nằm trong bản sao lưu.'],
     ],
   ],
   [
@@ -15929,14 +15471,13 @@ function help() {
     ['search', 'Tìm mẫu', 'Lọc theo danh mục và tag', '#/components'],
     ['desktop', 'Thử trực tiếp', 'Xem trên ba thiết bị', '#/templates'],
     ['copy', 'Sao chép', 'Dán vào dự án của bạn', '#/icons'],
-    ['code', 'Tùy chỉnh', 'Sửa và xuất bản trong Studio', '#/studio'],
+    ['code', 'Tùy chỉnh', 'Chỉnh màu và khoảng cách', '#/inspector'],
   ]
   const keys = [
     ['Ctrl K', 'Mở tìm kiếm'],
     ['↑ ↓', 'Chọn kết quả'],
     ['Enter', 'Mở mục đang chọn'],
     ['Esc', 'Đóng hộp thoại'],
-    ['Ctrl S', 'Lưu mẫu trong Studio'],
     ['Tab', 'Chuyển tới mục kế tiếp'],
   ]
   const wanted = new URLSearchParams(location.hash.split('?')[1]).get('q') || ''
@@ -16074,6 +15615,43 @@ function badges(params) {
   return () => { clearTimeout(timer); visible.disconnect() }
 }
 
+const description = $('meta[name=description]').content
+// The Generator lives in its own modules, so other pages never download it.
+function generator(params) {
+  main.innerHTML =
+    intro('KhoaForge Generator', 'Tạo dự án frontend theo lựa chọn của bạn.') +
+    '<p role="status">Đang tải Generator…</p>'
+  let leave,
+    gone = false
+  const css = $('#generator-css') || Object.assign(document.createElement('link'), { id: 'generator-css', rel: 'stylesheet', href: './generator/generator.css' })
+  const styled = css.sheet || new Promise((resolve, reject) => {
+    css.onload = resolve
+    css.onerror = reject
+    document.head.append(css)
+  })
+  Promise.all([import('./generator/app.js'), styled]).then(
+    ([{ mountGenerator }]) => {
+      if (gone) return
+      leave = mountGenerator(main, params, {
+        esc, norm, icon, toast, openDialog, modal, ask, dressSelect, copy,
+        wheelBridge: () => (lenis ? wheelBridge : ''),
+      })
+    },
+    (error) => {
+      console.error(error)
+      css.remove()
+      if (gone) return
+      main.innerHTML =
+        intro('KhoaForge Generator', 'Chưa tải được Generator.') +
+        `<p>${location.protocol === 'file:' ? 'Trình duyệt chặn module khi mở tệp trực tiếp. Hãy chạy <code>npm start</code> rồi mở lại trang này.' : 'Kiểm tra kết nối mạng rồi tải lại trang.'}</p>`
+    },
+  )
+  return () => {
+    gone = true
+    leave?.()
+  }
+}
+
 function tools(page, params) {
   if (page === 'icons') icons(params)
   if (page === 'settings') settings()
@@ -16102,6 +15680,7 @@ function render(restore = false) {
   cleanup?.()
   cleanup = null
   if (modal.open) modal.close()
+  if (asking.open) asking.close()
   if (colors.open) colors.close()
   closeMenu()
   main.onclick = main.oninput = main.onchange = main.onsubmit = null
@@ -16127,17 +15706,22 @@ function render(restore = false) {
         intro('Themes', 'Áp dụng bảng màu trên thiết bị này.') +
         `<div class="flex flex-wrap gap-3 mb-6">${btn('theme-auto', state.prefs.theme === 'auto' ? '✓ Theo hệ thống' : 'Theo hệ thống', 'desktop')}${btn('theme-dark', 'Đặt lại', 'reset')}</div>` +
         themeCards(db.themes, 'h2')
-    if (page === 'studio') cleanup = studio(params)
     if (page === 'badges') cleanup = badges(params)
+    if (page === 'generator') cleanup = generator(params)
     if (['help', 'icons', 'ai', 'settings', 'inspector'].includes(page)) cleanup = tools(page, params)
   }
   if (!main.childElementCount)
     main.innerHTML =
       intro('404 · Không tìm thấy', 'Trang hoặc mẫu này không tồn tại.') +
       '<a class="pill pill-main" href="#/">Về trang chủ</a>'
-  document.title = page
+  document.title = page === 'generator'
+    ? 'KhoaForge Generator – Project Starter Generator'
+    : page
     ? $('h1', main).textContent + ' · KhoaForge'
     : 'KhoaForge — Design. Build. Create.'
+  $('meta[name=description]').content = page === 'generator'
+    ? 'Generate customized project starters with selected frameworks, dependencies, and complete source code.'
+    : description
   main.querySelectorAll('select').forEach(dressSelect)
   for (const field of main.querySelectorAll('input[type=color]')) field.setAttribute('aria-haspopup', 'dialog')
   watch()

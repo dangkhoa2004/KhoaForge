@@ -244,7 +244,7 @@
     color: var(--c-ink);
   }
   nav.wide {
-    gap: clamp(16px, 2vw, 34px);
+    gap: clamp(13px, 1.5vw, 34px);
     font-size: 14px;
     color: var(--c-ink2);
     font-weight: 500;
@@ -1008,6 +1008,50 @@
   dialog[open] {
     animation: step 0.25s ease-out;
   }
+  #ask {
+    width: min(420px, 92vw);
+    padding: 26px 24px 22px;
+    text-align: center;
+  }
+  .ask-mark {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ask, var(--c-tone)) 16%, transparent);
+    color: color-mix(in srgb, var(--ask, var(--c-tone)) 72%, var(--c-ink));
+  }
+  #ask[data-danger] {
+    --ask: #e5484d;
+  }
+  #ask h2 {
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  #ask p {
+    margin-top: 8px;
+    color: var(--c-ink2);
+    font-size: 15px;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  .ask-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .pill-danger {
+    background: #c62a2f;
+    color: #fff;
+  }
+  .pill-danger:hover {
+    background: #a71d22;
+  }
   dialog.expanded {
     width: 96vw;
     max-width: 96vw;
@@ -1044,12 +1088,10 @@
     }
   }
   #matches,
-  #picker,
   #options [role='listbox'] {
     overscroll-behavior: contain;
   }
-  #matches .result,
-  #picker .ib {
+  #matches .result {
     outline-offset: -2px;
   }
   #matches {
@@ -1076,16 +1118,6 @@
     display: block;
     color: var(--c-ink2);
     margin-top: 3px;
-  }
-  #picker {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
-    gap: 4px;
-    max-height: 52vh;
-    overflow: auto;
-  }
-  #picker .ib {
-    height: 44px;
   }
   #toast {
     position: fixed;

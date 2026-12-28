@@ -1,0 +1,62 @@
+# Installs, checks and builds real projects. This takes long, so it only runs when the Generator
+# changes, once a week and on demand.
+name: Generated projects
+on:
+  pull_request:
+    paths: ['generator/**', 'scripts/**', 'index.html', '.github/workflows/generated-projects.yml']
+  schedule:
+    - cron: '20 3 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        projects:
+          - react-full,react-js,react-minimal
+          - vue-full,vue-js,vue-minimal
+          - svelte-full,svelte-js,svelte-minimal
+          - next-full,next-js,next-minimal
+          - angular-full,angular-minimal
+          - nuxt-full,nuxt-js
+          - sveltekit-full,sveltekit-js
+          - astro-full,astro-js
+          - blazor-full,blazor-minimal
+          - vaadin-full,vaadin-minimal
+          - flutter-full,flutter-minimal
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - if: startsWith(matrix.projects, 'blazor')
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 11.0.x
+      - if: startsWith(matrix.projects, 'vaadin')
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - if: startsWith(matrix.projects, 'flutter')
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.4
+      - run: node scripts/test-generated.mjs --only=${{ matrix.projects }} --jobs=2 --dir=${{ runner.temp }}/projects
+      - run: npm install --no-save --no-package-lock playwright@1.66.1
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/check-built.mjs ${{ runner.temp }}/projects
+  versions:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node scripts/check-versions.mjs

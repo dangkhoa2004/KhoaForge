@@ -1,5 +1,5 @@
 // Network first, so a new deployment shows up at once. The cache only serves offline visits.
-const CACHE = 'khoaforge-v3'
+const CACHE = 'khoaforge-v4'
 const FILES = [
   './',
   './style.css',
@@ -9,6 +9,51 @@ const FILES = [
   ...[400, 500, 600, 700].flatMap((weight) =>
     ['vi', 'latin'].map((part) => `./fonts/be-vietnam-pro-${weight}-${part}.woff2`),
   ),
+  // The Generator. check.js compares this list with the folder.
+  './generator/app.js',
+  './generator/catalog/badges.js',
+  './generator/catalog/dependencies.js',
+  './generator/catalog/frameworks.js',
+  './generator/catalog/icons.js',
+  './generator/catalog/library.js',
+  './generator/catalog/presets.js',
+  './generator/catalog/themes.js',
+  './generator/catalog/versions.js',
+  './generator/core/generate.js',
+  './generator/core/library.js',
+  './generator/core/markup.js',
+  './generator/core/resolve.js',
+  './generator/core/share.js',
+  './generator/core/storage.js',
+  './generator/core/text.js',
+  './generator/core/validate.js',
+  './generator/core/vfs.js',
+  './generator/core/zip.js',
+  './generator/generator.css',
+  './generator/generators/angular.js',
+  './generator/generators/astro.js',
+  './generator/generators/badge.js',
+  './generator/generators/blazor.js',
+  './generator/generators/flutter-web.js',
+  './generator/generators/html.js',
+  './generator/generators/icons.js',
+  './generator/generators/library.js',
+  './generator/generators/nextjs.js',
+  './generator/generators/node.js',
+  './generator/generators/nuxt.js',
+  './generator/generators/react-vite.js',
+  './generator/generators/react.js',
+  './generator/generators/styles.js',
+  './generator/generators/svelte-vite.js',
+  './generator/generators/svelte.js',
+  './generator/generators/sveltekit.js',
+  './generator/generators/vaadin.js',
+  './generator/generators/vue-vite.js',
+  './generator/generators/vue.js',
+  './generator/i18n.js',
+  './generator/ui/files.js',
+  './generator/ui/highlight.js',
+  './generator/ui/sections.js',
 ]
 
 self.addEventListener('install', (event) => {

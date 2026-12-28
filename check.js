@@ -1,6 +1,6 @@
 // Development check only. The deployed site does not load this file.
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 
 const read = (path) => readFileSync(path, 'utf8')
@@ -119,6 +119,19 @@ for (const [path, classes] of [
 for (const [, file] of read('style.css').matchAll(/url\(["']?(\.\/fonts\/[^"')]+)/g)) assert(existsSync(file), file)
 const manifest = JSON.parse(read('manifest.webmanifest'))
 execFileSync(process.execPath, ['--check', 'sw.js'])
+const generatorFiles = readdirSync('generator', { recursive: true, withFileTypes: true })
+  .filter((entry) => entry.isFile())
+  .map((entry) => `./${entry.parentPath}/${entry.name}`.replaceAll('\\', '/'))
+const cached = [...read('sw.js').matchAll(/'(\.\/generator\/[^']+)'/g)].map((m) => m[1])
+assert.deepEqual(cached.sort(), generatorFiles.sort(), 'sw.js must list every file of generator/')
+for (const file of generatorFiles) {
+  const text = read(file)
+  assert(!text.includes('allow-same-origin') && !/\beval\(|new Function\(/.test(text), file)
+}
+// Importing the engine checks the syntax and the exports of all modules it uses.
+await import('./generator/core/generate.js')
+for (const file of generatorFiles.filter((f) => /\/(app|i18n)\.js$|\/ui\//.test(f))) execFileSync(process.execPath, ['--check', file])
+assert(read('generator.html').includes("location.replace('./#/generator' + location.search)"))
 execFileSync(process.execPath, ['--check', 'lenis.min.js'])
 for (const { src, sizes } of [
   ...manifest.icons,

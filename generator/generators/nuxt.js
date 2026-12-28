@@ -1,0 +1,87 @@
+import { t } from '../core/text.js'
+import { itemPath, structureOf } from './library.js'
+import { commonFiles, describe, dockerBuild, dockerIgnore, FAVICON, hasExamples, packageJson, playwright, themeScript } from './node.js'
+import { CATALOG } from '../catalog/versions.js'
+import { jsString } from '../core/text.js'
+import { writeStyles } from './styles.js'
+import { vueFiles } from './vue.js'
+
+export default function generate(plan) {
+  const { add, has, ts, multi, config, template } = plan
+  const lang = ts ? ' lang="ts"' : ''
+  plan.examples = hasExamples(plan)
+  packageJson(plan, {
+    dev: 'nuxt dev', build: 'nuxt build', preview: 'nuxt preview', postinstall: 'nuxt prepare',
+    ...(ts && { typecheck: 'nuxt typecheck' }),
+  })
+  const modules = [has('pinia') && "'@pinia/nuxt'", has('eslint') && "'@nuxt/eslint'"].filter(Boolean)
+  add(`nuxt.config.${plan.x}`, t`
+${has('tailwind') && "import tailwindcss from '@tailwindcss/vite';\n"}
+export default defineNuxtConfig({
+  compatibilityDate: '${CATALOG.checkedAt}',
+  srcDir: 'src/',
+  telemetry: false,
+  // Components are imported by name, so that every file shows what it uses.
+  components: false,
+  ${modules.length > 0 && `modules: [${modules.join(', ')}],`}
+  css: ['~/style.css'],
+  // Library markup relies on the white space between inline elements.
+  vue: { compilerOptions: { whitespace: 'preserve' } },
+  ${ts && 'typescript: { tsConfig: { compilerOptions: { allowJs: true } } },'}
+  ${has('tailwind') && 'vite: { plugins: [tailwindcss()] },'}
+  app: {
+    head: {
+      htmlAttrs: { lang: 'en' },
+      title: ${jsString(config.name)},
+      meta: [{ name: 'description', content: ${jsString(describe(plan))} }],
+      link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+      ${multi && `// Applies the saved theme before the first paint.\nscript: [{ innerHTML: \`${themeScript(plan)}\` }],`}
+    },
+  },
+});
+`)
+  if (ts)
+    add('tsconfig.json', t`
+{
+  "files": [],
+  "references": [
+    { "path": "./.nuxt/tsconfig.app.json" },
+    { "path": "./.nuxt/tsconfig.server.json" },
+    { "path": "./.nuxt/tsconfig.shared.json" },
+    { "path": "./.nuxt/tsconfig.node.json" }
+  ]
+}
+`)
+  add('public/favicon.svg', FAVICON)
+  writeStyles(plan, 'src/style.css')
+  vueFiles(plan)
+  add('src/app.vue', multi
+    ? `<script setup${lang}>\nimport ThemeSwitcher from './components/ui/ThemeSwitcher.vue';\n</script>\n\n<template>\n  <NuxtPage />\n  <ThemeSwitcher />\n</template>\n`
+    : '<template>\n  <NuxtPage />\n</template>\n')
+  const page = (path, name, from) => add(`src/pages/${path}.vue`, `<script setup${lang}>\nimport ${name} from '${from}';\n</script>\n\n<template>\n  <${name} />\n</template>\n`)
+  page('index', template.component, itemPath(template, '../', '.vue'))
+  if (plan.showcase) page('library', 'Library', '../views/Library.vue')
+  if (plan.examples) page('examples', 'Examples', '../examples/Examples.vue')
+  if (has('eslint'))
+    add('eslint.config.mjs', t`
+import withNuxt from './.nuxt/eslint.config.mjs';
+
+export default withNuxt(
+  // Library scripts and markup are kept as they were designed.
+  { ignores: ['src/{templates,components}/*/*.js', 'src/library/page.js'${has('playwright') && ", 'playwright-report/**', 'test-results/**'"}] },
+  {
+    files: ['src/{templates,components}/*/*.vue'],
+    rules: { 'vue/attributes-order': 'off', 'vue/html-self-closing': 'off', 'vue/multi-word-component-names': 'off' },
+  },
+  { files: ['src/{views,examples}/*.vue'], rules: { 'vue/multi-word-component-names': 'off' } },
+);
+`)
+  playwright(plan, 3000)
+  if (has('docker')) {
+    plan.dockerPort = 3000
+    dockerIgnore(plan, ['.nuxt', '.output', ...(has('playwright') ? ['playwright-report', 'test-results'] : [])])
+    // The postinstall script reads the configuration, so the sources have to be there first.
+    add('Dockerfile', dockerBuild(plan).replace(/COPY package\.json .*\n(RUN .* install\n)COPY \. \.\n/, 'COPY . .\n$1') + `\nFROM ${CATALOG.nodeImage}\nWORKDIR /app\nENV NODE_ENV=production PORT=3000\nCOPY --from=build --chown=node:node /app/.output ./.output\nUSER node\nEXPOSE 3000\nCMD ["node", ".output/server/index.mjs"]\n`)
+  }
+  commonFiles(plan, { port: 3000, ignore: ['/.nuxt/', '/.output/'], structure: structureOf(plan, [['src/pages', 'one file for each address'], ['src/app.vue', 'the root component']]) })
+}
