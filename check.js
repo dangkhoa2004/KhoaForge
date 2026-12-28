@@ -23,7 +23,7 @@ unique(records.map((v) => v.id))
 unique(records.map((v) => v.html))
 unique(icons.map((v) => v.name))
 unique(themes.map((v) => v.id))
-assert(items.length >= 40 && templates.length >= 8 && icons.length >= 30 && themes.length >= 7)
+assert(items.length >= 40 && templates.length >= 8 && icons.length >= 142 && themes.length >= 17)
 for (const name of categories)
   assert(
     items.some((v) => v.category === name),
@@ -54,10 +54,11 @@ for (const v of records) {
     execFileSync(process.execPath, ['--input-type=commonjs', '--check'], { input: v.javascript })
 }
 for (const t of themes) {
+  assert.match(t.id, /^[a-z]+$/)
   for (const k of ['bg', 'stage', 'raise', 'hover', 'ink', 'ink2', 'tone', 'line'])
     assert.match(t.colors[k], /^#[0-9a-f]{6}$/i)
 }
-for (const icon of icons) assert(icon.name && icon.category && /^m/i.test(icon.path))
+for (const icon of icons) assert(/^[a-z]+$/.test(icon.name) && icon.category && /^m/i.test(icon.path))
 for (const [path, classes] of [
   [
     'style.css',

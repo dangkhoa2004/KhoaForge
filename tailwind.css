@@ -94,8 +94,7 @@
     margin: auto;
   }
   dialog::backdrop {
-    background: rgb(0 0 0/0.6);
-    backdrop-filter: blur(6px);
+    background: rgb(0 0 0/0.7);
   }
 }
 @utility pill {
@@ -217,8 +216,7 @@
     padding-bottom: 88px;
   }
   header {
-    background: color-mix(in srgb, var(--c-bg) 95%, transparent);
-    backdrop-filter: blur(20px);
+    background: var(--c-bg);
     transition: box-shadow 0.2s;
   }
   .scrolled {
@@ -662,6 +660,16 @@
     display: block;
     color: var(--c-ink2);
     margin-top: 3px;
+  }
+  #picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    gap: 4px;
+    max-height: 52vh;
+    overflow: auto;
+  }
+  #picker .ib {
+    height: 44px;
   }
   #toast {
     position: fixed;
