@@ -61,6 +61,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scrollbar-gutter: stable;
     scroll-padding-top: 96px;
     background: var(--c-bg);
   }
@@ -850,6 +851,26 @@
   }
   body:has(dialog[open]) {
     overflow: hidden;
+  }
+  #modal > div:has(> input[type='search']) {
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--c-line);
+    transition: border-color 180ms ease;
+  }
+  #modal > div:has(> input[type='search']:focus) {
+    border-color: color-mix(in srgb, var(--c-tone) 55%, var(--c-line));
+  }
+  #modal > div:has(> input[type='search']:focus) > svg {
+    color: var(--c-tone);
+  }
+  #modal input[type='search'] {
+    caret-color: var(--c-tone);
+    outline: none;
+  }
+  @media (forced-colors: active) {
+    #modal input[type='search']:focus-visible {
+      outline: 2px solid Highlight;
+    }
   }
   #matches {
     max-height: 48vh;
