@@ -6,7 +6,7 @@ import type { Page } from 'playwright'
 import { COMPONENT_IDS, ICON_IDS, TEMPLATE_IDS } from '../../src/generator/catalog/library.ts'
 import { renderPreview } from '../../src/generator/core/generate.ts'
 import { defaultConfig } from '../../src/generator/core/validate.ts'
-import { active, ADDRESS, archive, goOffline, test as register, unzip, type Open } from './harness.ts'
+import { active, ADDRESS, archive, goOffline, test as register, type Open, unzip, visit } from './harness.ts'
 
 // Opens the Generator unless a test names another address.
 const test = (name: string, run: (open: Open) => Promise<unknown>) =>
@@ -281,7 +281,7 @@ test('the confirm dialog: cancel, Escape, backdrop, keyboard and focus', async (
   await page.click('#ask [value=yes]')
   await page.waitForFunction(() => document.querySelector<HTMLInputElement>('[name=name]')!.value === 'my-awesome-app')
   // The other places that ask use the same dialog.
-  await page.goto(ADDRESS + 'settings/')
+  await visit(page, 'settings/')
   await page.click('[data-do=restore]')
   await page.click('#ask [value=yes]')
   await page.waitForSelector('#ask', { state: 'hidden' })

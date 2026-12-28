@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium, type BrowserContext, type BrowserContextOptions, type Page } from 'playwright'
 import { serve } from '../../scripts/serve.ts'
+import { annotate } from '../annotate.ts'
 
 export type Open = (options?: BrowserContextOptions, path?: string) => Promise<Page>
 type Run = (open: Open) => Promise<unknown>
@@ -23,6 +24,14 @@ const offline = new WeakSet<BrowserContext>()
 export async function goOffline(page: Page) {
   offline.add(page.context())
   await page.context().setOffline(true)
+}
+// Pages react to clicks once React has taken over, and to keys a moment later, after its effects
+// have run. SiteEffects sets --zoom in one of them.
+export const ready = (page: Page) =>
+  page.waitForFunction(() => Object.keys(document.querySelector('header button') ?? {}).some((key) => key.startsWith('__react')) && document.documentElement.style.getPropertyValue('--zoom'))
+export async function visit(page: Page, path: string) {
+  await page.goto(ADDRESS + path)
+  await ready(page)
 }
 async function open(problems: string[], options: BrowserContextOptions = {}, path = '') {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'vi-VN', ...options })
@@ -43,9 +52,7 @@ async function open(problems: string[], options: BrowserContextOptions = {}, pat
   // Leaving a page cancels what it was still loading.
   page.on('requestfailed', (r) => !offline.has(context) && r.failure()?.errorText !== 'net::ERR_ABORTED' && problems.push(`failed ${r.url()} ${r.failure()?.errorText}`))
   page.on('response', (r) => r.status() >= 400 && problems.push(r.status() + ' ' + r.url()))
-  await page.goto(ADDRESS + path)
-  // The page reacts to keys and clicks once React has taken over.
-  await page.waitForFunction(() => Object.keys(document.querySelector('header button') ?? {}).some((key) => key.startsWith('__react')))
+  await visit(page, path)
   return page
 }
 async function execute(name: string, run: Run) {
@@ -62,7 +69,9 @@ async function execute(name: string, run: Run) {
     console.log('ok   ' + name)
   } catch (error) {
     passed = false
-    console.log(`FAIL ${name}\n${String((error as Error).stack).slice(0, 1500)}\n${problems.join('\n').slice(0, 600)}`)
+    const reason = `${String((error as Error).stack).slice(0, 1500)}\n${problems.join('\n').slice(0, 600)}`
+    console.log(`FAIL ${name}\n${reason}`)
+    annotate(name, reason)
     const path = join(FAILURES, name.replace(/\W+/g, '-').slice(0, 60) + '.png')
     await pages.at(-1)?.screenshot({ path }).catch(() => {})
   }

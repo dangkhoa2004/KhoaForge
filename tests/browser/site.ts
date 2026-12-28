@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import type { Page } from 'playwright'
 import components from '../../src/data/components.json' with { type: 'json' }
-import { active, ADDRESS, archive, goOffline, test } from './harness.ts'
+import { active, ADDRESS, archive, goOffline, ready, test, visit } from './harness.ts'
 
 const PAGES = ['', 'components/', 'components/pricing/', 'component/holo-card/', 'templates/', 'template/saas-landing/', 'themes/', 'icons/', 'badges/', 'inspector/', 'ai/', 'bookmarks/', 'settings/', 'help/', 'privacy/', 'terms/', 'licenses/']
 const clipboard = (page: Page) => page.evaluate(() => navigator.clipboard.readText())
@@ -52,7 +52,7 @@ test('components: search, category, address, and back to the same place', async 
   await page.waitForURL(/pricing\/\?sort=name$/)
   await page.reload()
   await page.waitForFunction(() => document.querySelector<HTMLSelectElement>('#filters [name=sort]')!.value === 'name')
-  await page.goto(ADDRESS + 'components/')
+  await visit(page, 'components/')
   await page.evaluate(() => scrollTo({ top: 2400, behavior: 'instant' }))
   const card = page.locator('.tile a.truncate').nth(16)
   await card.scrollIntoViewIfNeeded()
@@ -164,7 +164,7 @@ test('likes, bookmarks, backup and restore', async (open) => {
   await page.waitForFunction(() => document.querySelector('#saved-count')!.textContent === '1')
   await page.click('header a[href="/KhoaForge/bookmarks/"]')
   await page.waitForFunction(() => document.querySelector('#total')?.textContent === '1 / 1 mẫu')
-  await page.goto(ADDRESS + 'settings/')
+  await visit(page, 'settings/')
   await page.fill('main [name=name]', 'Lan Anh')
   await page.locator('main [name=name]').blur()
   await said(page, 'Đã lưu')
@@ -188,7 +188,7 @@ test('likes, bookmarks, backup and restore', async (open) => {
   await other.waitForFunction(() => document.querySelector('main h1')?.textContent === 'Mẫu cũ của tôi')
   await other.reload()
   await other.waitForFunction(() => document.querySelector('main h1')?.textContent === 'Mẫu cũ của tôi')
-  await other.goto(ADDRESS + 'settings/')
+  await visit(other, 'settings/')
   writeFileSync(file.path, '{"type":"other"}')
   await other.setInputFiles('#backup-file', file.path)
   await said(other, 'không phải bản sao lưu')
@@ -204,7 +204,7 @@ test('themes: choose, keep without a flash, and the lamp', async (open) => {
   assert.notEqual(ocean, dark)
   // The first painted frame of the next page already has the theme.
   await page.addInitScript(() => requestAnimationFrame(() => ((window as { first?: string }).first = getComputedStyle(document.documentElement).backgroundColor)))
-  await page.goto(ADDRESS + 'icons/')
+  await visit(page, 'icons/')
   await page.waitForTimeout(300)
   const [first, now] = await page.evaluate(() => [(window as { first?: string }).first, getComputedStyle(document.documentElement).backgroundColor])
   assert.equal(first, now)
@@ -224,6 +224,7 @@ test('settings: theme, motion, reset and history', async (open) => {
   await page.locator('[name=reduce]').check({ force: true })
   await page.waitForFunction(() => document.documentElement.classList.contains('reduce'))
   await page.reload()
+  await ready(page)
   assert(await page.isChecked('#look [name=theme][value=light]'))
   assert(await page.isChecked('[name=reduce]'))
   await page.click('[data-do=restore]')
@@ -271,7 +272,7 @@ test('inspector and assistant', async (open) => {
   await page.selectOption('#inspect-item', 'holo-card')
   await page.waitForURL(/inspector\/\?id=holo-card$/)
   await page.locator('#test iframe').waitFor()
-  await page.goto(ADDRESS + 'ai/')
+  await visit(page, 'ai/')
   await page.fill('main textarea', 'Create a purple pricing card')
   await page.click('main .pill-main')
   await page.locator('#output iframe').waitFor()
@@ -306,7 +307,7 @@ test('the menu of a select and the color dialog', async (open) => {
   await page.keyboard.press('Enter')
   await page.waitForURL(/components\/pricing\/$/)
   assert.match((await page.evaluate(() => document.activeElement!.getAttribute('aria-label')))!, /Pricing/)
-  await page.goto(ADDRESS + 'inspector/')
+  await visit(page, 'inspector/')
   await page.click('main [name=background]')
   await page.waitForSelector('#colors[open]')
   await page.getByLabel('HEX').fill('#12ab34')

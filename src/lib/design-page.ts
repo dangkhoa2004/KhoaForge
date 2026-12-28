@@ -165,6 +165,8 @@ export function openPage(host: HTMLElement, design: DesignSource, { card, still,
   const root = document.createElement('kf-page')
   const body = document.createElement('kf-body')
   root.dataset.page = ''
+  // The reset of the styles takes the language of the site with it, which hyphenation needs.
+  root.lang = document.documentElement.lang
   function paint({ mode, colors }: Look) {
     root.dataset.theme = colors && design.own ? 'dark' : mode
     const rules = colors && !design.own ? Object.entries(colors).map(([name, value]) => `--${name}: ${value};`) : []

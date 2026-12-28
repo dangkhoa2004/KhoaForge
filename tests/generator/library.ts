@@ -12,13 +12,15 @@ import { COMPONENTS, TEMPLATES } from '../../src/generator/catalog/library.ts'
 import { themeOf } from '../../src/generator/catalog/themes.ts'
 import { renderItem } from '../../src/generator/core/generate.ts'
 import type { LibraryItem } from '../../src/generator/types.ts'
+import { annotate } from '../annotate.ts'
 
 const all = { ...TEMPLATES, ...COMPONENTS }
 const only = process.argv.slice(2)
 const items = Object.values(all).filter((x) => !only.length || only.includes(x.id))
 // The preview pages of the site and its themes name slightly different colours.
 const COLORS = Object.entries(themeOf('dark').colors).map(([name, value]) => `--${name}: ${value};`).join(' ')
-const original = (v: LibraryItem) => `<!doctype html><html lang="vi" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+// Both pages need the same language, because browsers hyphenate the languages they know.
+const original = (v: LibraryItem) => `<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
 ${PREVIEW_UTILITIES}\n${PREVIEW_BASE}\n:root[data-theme] { ${COLORS} }\n${v.css}</style></head><body>
 ${v.html}
 <script>
@@ -26,7 +28,7 @@ ${v.js.replace(/<\/script/gi, '<\\/script')}
 </script></body></html>`
 
 const designs = new Map(DESIGNS.map((v) => [v.id, v]))
-const onSite = (id: string) => `<!doctype html><html lang="vi"><meta charset="utf-8"><div id="host"></div>
+const onSite = (id: string) => `<!doctype html><html lang="en"><meta charset="utf-8"><div id="host"></div>
 <script type="module">
 import { openPage } from '/src/lib/design-page.ts'
 openPage(document.querySelector('#host'), ${designObject({ ...designs.get(id)!, own: false }).replace(/<\/script/gi, '<\\/script')}, { card: false, still: false, mode: 'dark', colors: ${JSON.stringify(themeOf('dark').colors)} })
@@ -43,6 +45,10 @@ const EXPECTED = new Set([
   'weight-wave', // its letters follow the width of the place it is shown in, not of the window
 ])
 const failures: string[] = []
+function report(name: string, reason: string) {
+  failures.push(`${name}: ${reason}`)
+  console.log(`FAIL ${name}: ${reason}`)
+}
 async function shot(context: BrowserContext, item: LibraryItem, kind: Kind) {
   const page = await context.newPage()
   const problems: string[] = []
@@ -110,17 +116,16 @@ await Promise.all(Array.from({ length: Math.min(8, queue.length) }, async () => 
       if (result.failed) result = await look(item, kind)
       const { a, b, difference, news } = result
       if (result.failed) {
-        failures.push(name)
-        console.log(`FAIL ${name}: ${difference.toFixed(2)}% differs ${news.join(' | ').slice(0, 300)}`)
+        report(name, `${difference.toFixed(2)}% differs ${news.join(' | ').slice(0, 300)}`)
         if (OUT) [a, b].forEach((x, i) => writeFileSync(join(OUT, `${item.id}-${i ? kind : 'original'}.png`), x.picture))
       }
     } catch (error) {
-      failures.push(name)
-      console.log(`FAIL ${name}: ${String(error).slice(0, 300)}`)
+      report(name, String(error).slice(0, 300))
     }
   }
   await context.close()
 }))
 await browser.close()
 console.log(`${amount - failures.length} of ${amount} components look as designed`)
+if (failures.length) annotate('Pictures', failures.join('\n').slice(0, 60000))
 process.exitCode = failures.length ? 1 : 0
