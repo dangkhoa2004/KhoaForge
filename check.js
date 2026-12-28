@@ -27,6 +27,13 @@ for (const [name, label, logo, color = 'white'] of badges) {
 const categories = Object.values(json('categories')).flat()
 const records = [...items, ...templates]
 const unique = (list) => assert.equal(list.length, new Set(list).size, 'Duplicate record')
+const featuredBadges = json('featured-badges')
+assert.equal(featuredBadges.length, 8, 'Expected two rows of four homepage badges')
+unique(featuredBadges.map(([name]) => name))
+for (const row of featuredBadges) {
+  const entry = badges.find(([name]) => name === row[0])
+  assert.deepEqual(row, entry, `Homepage badge differs from catalog: ${row[0]}`)
+}
 unique(records.map((v) => v.id))
 unique(records.map((v) => v.html))
 unique(icons.map((v) => v.name))

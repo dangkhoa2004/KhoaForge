@@ -5148,6 +5148,18 @@
 </script>
 
 <!-- themes -->
+<script type="application/json" id="featured-badges-data">
+[
+  ["GitHub", "GitHub-181717", "github"],
+  ["TypeScript", "TypeScript-3178C6", "typescript"],
+  ["Figma", "Figma-F24E1E", "figma"],
+  ["Python", "Python-3776AB", "python"],
+  ["Docker", "Docker-2496ED", "docker"],
+  ["JavaScript", "JavaScript-F7DF1E", "javascript", "black"],
+  ["Node.js", "Node.js-339933", "node.js"],
+  ["Vue.js", "Vue.js-4FC08D", "vuedotjs"]
+]
+</script>
 <script type="application/json" id="themes-data">
 [
   {
@@ -7896,16 +7908,7 @@ function home() {
     .join('')
   fill('icons', '<div class="grid grid-cols-6 sm:grid-cols-12 gap-3">' + symbols + '</div>')
   // Keep home independent of the full catalog. Load only the featured images near the viewport.
-  const featuredBadges = [
-    ['GitHub', 'GitHub-181717', 'github'],
-    ['TypeScript', 'TypeScript-3178C6', 'typescript'],
-    ['Figma', 'Figma-F24E1E', 'figma'],
-    ['Python', 'Python-3776AB', 'python'],
-    ['Docker', 'Docker-2496ED', 'docker'],
-    ['JavaScript', 'JavaScript-F7DF1E', 'javascript', 'black'],
-    ['Node.js', 'Node.js-339933', 'node.js'],
-    ['Vue.js', 'Vue.js-4FC08D', 'vuedotjs'],
-  ]
+  const featuredBadges = JSON.parse($('#featured-badges-data').textContent)
   const previews = featuredBadges.map(([name, ...parts]) =>
     '<a class="box !p-3 flex items-center justify-center h-20 hover:border-tone transition-colors" href="#/badges?q=' +
     encodeURIComponent(name) + '"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" class="max-w-full" alt="' +
