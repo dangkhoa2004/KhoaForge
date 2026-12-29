@@ -44,6 +44,21 @@ const pages = files.filter((f) => /(^|\/)index\.html$/.test(f) && !/^(component|
 const code = files.filter((f) => /^_next\/static\/.*\.(js|css|json)$/.test(f))
 // The designs as components, one file each. Every other file is part of the site itself.
 const designs = code.filter((f) => f.endsWith('.js') && /\bown:(![01]|true|false),html:/.test(readFileSync(join(OUT, f), 'utf8')))
+// A list knows its first designs before any script runs, so the browser fetches them along with the
+// scripts and does not have to wait for those.
+const chunkOf = new Map(designs.map((f) => [/\bid:"([\w-]+)",name:/.exec(readFileSync(join(OUT, f), 'utf8'))?.[1], f]))
+const base = process.env.BASE_PATH ?? '/KhoaForge'
+let ahead = 0
+for (const page of files.filter((f) => f.endsWith('index.html'))) {
+  const html = readFileSync(join(OUT, page), 'utf8')
+  const first = [...html.matchAll(/data-preview="([\w-]+)"/g)].slice(0, 8).flatMap(([, id]) => chunkOf.get(id) ?? [])
+  // On the page of one design, the related ones are far down.
+  if (!first.length || /^(component|template)\//.test(page)) continue
+  const links = first.map((f) => `<link rel="preload" as="script" fetchpriority="low" href="${base}/${f}"/>`).join('')
+  writeFileSync(join(OUT, page), html.replace('</head>', links + '</head>'))
+  ahead++
+}
+if (!ahead) throw Error('No page loads its first designs ahead')
 const assets = code.filter((f) => !designs.includes(f))
 // The interface is Vietnamese, so the two parts of the font with its letters are enough.
 const fonts = files.filter((f) => /^_next\/static\/media\/be-vietnam-pro-\d+-(vi|latin)[.-].*\.woff2$/.test(f))
@@ -53,7 +68,8 @@ const list = ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon.svg', ..
 const hash = createHash('sha256')
 for (const file of files) if (file !== 'sw.js') hash.update(file).update(readFileSync(join(OUT, file)))
 const source = `// Written by scripts/finish-build.ts.
-// Network first, so a new deployment shows up at once. The cache only serves offline visits.
+// Pages come from the network first, so a new deployment shows up at once. Files below _next/static
+// have a new name whenever they change, so a stored copy is always right and needs no request.
 const CACHE = 'khoaforge-${hash.digest('hex').slice(0, 12)}'
 const FILES = ${JSON.stringify(list, null, 2)}
 const DESIGNS = ${JSON.stringify(designs.map((f) => './' + f), null, 2)}
@@ -80,16 +96,17 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return
-  event.respondWith(
-    fetch(request)
-      .then((response) => {
+  const network = () =>
+    fetch(request).then((response) => {
         if (response.ok) {
           const copy = response.clone()
           event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)))
         }
         return response
       })
-      .catch(async () => {
+  if (request.url.startsWith(self.registration.scope + '_next/static/')) return event.respondWith(caches.match(request).then((hit) => hit || network()))
+  event.respondWith(
+    network().catch(async () => {
         const cache = await caches.open(CACHE)
         const hit = await cache.match(request, { ignoreSearch: true })
         return hit || (request.mode === 'navigate' && (await cache.match('./'))) || Response.error()

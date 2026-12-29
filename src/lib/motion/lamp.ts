@@ -1,6 +1,7 @@
 import { isLite, isStill } from '../device.ts'
 import { toast } from '../feedback.ts'
 import { currentMode, setTheme, transitionAt } from '../themes.ts'
+import { createLampCanvas, type Pose } from './lamp-canvas.ts'
 
 // The lamp in the header: a bulb on a cord and a pull chain, simulated as two hanging weights.
 interface Weight {
@@ -32,6 +33,7 @@ export function createLamp(lamp: HTMLElement, slot: HTMLElement) {
   const part = <T extends Element>(id: string) => lamp.querySelector<T>('#' + id)!
   const pull = part<HTMLButtonElement>('pull')
   const [cord, bulb, chain, knob] = ['cord', 'bulb', 'chain', 'knob'].map((id) => part<SVGElement>(id))
+  const canvas = createLampCanvas(part<HTMLCanvasElement>('swing'), lamp)
   const abort = new AbortController()
   const { signal } = abort
 
@@ -53,6 +55,8 @@ export function createLamp(lamp: HTMLElement, slot: HTMLElement) {
   let top = scrollY
   let width = innerWidth
   let hero = false
+  // Whether the canvas shows the lamp and not the SVG.
+  let swinging = false
 
   function goal() {
     if (width >= 1024 && hero && top < 160) return 1
@@ -108,18 +112,35 @@ export function createLamp(lamp: HTMLElement, slot: HTMLElement) {
     const at = hook(scale)
     const X = 60
     const sag = Math.max(0, reach - Math.hypot(handle.x - at.x, handle.y - at.y)) * 0.6
-    cord.setAttribute('d', `M${X} -40L${X} 0L${X + weight.x} ${weight.y}`)
-    bulb.setAttribute('transform', `translate(${X + weight.x} ${weight.y}) rotate(${-Math.atan2(weight.x, weight.y) * 57.3}) scale(${scale})`)
-    chain.setAttribute('d', `M${X + at.x} ${at.y}Q${X + (at.x + handle.x) / 2} ${(at.y + handle.y) / 2 + sag} ${X + handle.x} ${handle.y}`)
-    knob.setAttribute('cx', String(X + handle.x))
-    knob.setAttribute('cy', String(handle.y))
+    const pose: Pose = {
+      cord: `M${X} -40L${X} 0L${X + weight.x} ${weight.y}`,
+      bulb: { x: X + weight.x, y: weight.y, angle: -Math.atan2(weight.x, weight.y) * 57.3, scale },
+      chain: `M${X + at.x} ${at.y}Q${X + (at.x + handle.x) / 2} ${(at.y + handle.y) / 2 + sag} ${X + handle.x} ${handle.y}`,
+      knob: { x: X + handle.x, y: handle.y },
+    }
+    if (swinging) return canvas.draw(pose)
+    cord.setAttribute('d', pose.cord)
+    bulb.setAttribute('transform', `translate(${pose.bulb.x} ${pose.bulb.y}) rotate(${pose.bulb.angle}) scale(${scale})`)
+    chain.setAttribute('d', pose.chain)
+    knob.setAttribute('cx', String(pose.knob.x))
+    knob.setAttribute('cy', String(pose.knob.y))
     const y = Math.min(weight.y, handle.y) - 4
     const center = size < 0.1 ? 0 : (weight.x + handle.x) / 2
     pull.style.transform = `translate(${X + center - 24}px,${y}px)`
     pull.style.height = Math.max(44, Math.max(handle.y, weight.y) + 16 - y) + 'px'
     lamp.classList.toggle('ready', !!drag && over > 30)
   }
+  // The small lamp swings along while the page scrolls. The SVG is there for everything else: the
+  // large lamp, a hand on the chain, and the light going on.
+  function swing(on: boolean) {
+    if (on === swinging) return
+    swinging = on
+    if (on) canvas.start()
+    lamp.classList.toggle('swinging', on)
+  }
+  const small = () => size < 0.1 && !goal() && !drag && performance.now() > peek
   function rest() {
+    swing(false)
     if (isStill()) peek = 0
     size = goal()
     const { length, scale, reach } = measures()
@@ -137,11 +158,15 @@ export function createLamp(lamp: HTMLElement, slot: HTMLElement) {
     const dt = Math.min(0.033, Math.max(0.001, (now - last) / 1000))
     last = now
     step(dt)
+    swing(small())
     draw()
     const speed = Math.abs(weight.vx) + Math.abs(weight.vy) + Math.abs(handle.vx) + Math.abs(handle.vy)
     calm = speed < 3 && Math.abs(goal() - size) < 0.004 ? calm + 1 : 0
-    if (!drag && performance.now() > peek && calm > 6) running = false
-    else requestAnimationFrame(loop)
+    if (!drag && performance.now() > peek && calm > 6) {
+      running = false
+      swing(false)
+      draw()
+    } else requestAnimationFrame(loop)
   }
   function wake() {
     if (isStill()) return rest()

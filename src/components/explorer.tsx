@@ -1,6 +1,6 @@
 'use client'
 import { Suspense, useDeferredValue, useMemo } from 'react'
-import { matches, useLibrary } from '../lib/library'
+import { loadLibrary, matches, useLibrary } from '../lib/library'
 import { slug } from '../lib/text'
 import { byName, newest, popular } from '../lib/sort'
 import type { Card } from '../lib/types'
@@ -12,6 +12,7 @@ import { Entered } from './entered'
 import { Icon } from './icon'
 import { Link } from './link'
 import { Select, toOptions } from './select'
+import { CardsSkeleton } from './skeleton'
 
 interface ExplorerProps {
   cards: Card[]
@@ -67,7 +68,8 @@ function FilteredList(props: ExplorerProps) {
 }
 
 function List({ cards, bookmarks, filters, change }: ExplorerProps & { filters: Filters; change: (part: Partial<Filters>) => void }) {
-  const library = useLibrary()
+  // Only a search reads the descriptions. The cards have everything else.
+  const library = useLibrary(bookmarks || !!filters.q)
   const { items, saves } = useUserData()
   const ready = useHydrated()
   const q = useDeferredValue(filters.q)
@@ -86,7 +88,7 @@ function List({ cards, bookmarks, filters, change }: ExplorerProps & { filters: 
   return (
     <>
       <form className="filters" id="filters" onSubmit={(e) => e.preventDefault()}>
-        <input type="search" name="q" aria-label="Tìm mẫu" placeholder="Tìm kiếm…" value={filters.q} onChange={(e) => change({ q: e.target.value })} />
+        <input type="search" name="q" aria-label="Tìm mẫu" placeholder="Tìm kiếm…" onFocus={() => void loadLibrary().catch(console.error)} value={filters.q} onChange={(e) => change({ q: e.target.value })} />
         <Select
           name="category"
           label="Danh mục"
@@ -112,7 +114,7 @@ function List({ cards, bookmarks, filters, change }: ExplorerProps & { filters: 
         {ready || !bookmarks ? `${shown.length} / ${all.length} mẫu` : ' '}
       </p>
       <div id="results">
-        {(ready || !bookmarks) && <Cards items={shown} />}
+        {ready || !bookmarks ? <Cards items={shown} /> : <CardsSkeleton count={4} />}
         {ready && !shown.length && (
           <Link className="pill pill-main mt-4" href="/components/">
             Khám phá tất cả

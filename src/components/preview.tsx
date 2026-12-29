@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useLayoutEffect, useRef, type ComponentProps } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from 'react'
 import { previewDocument, SANDBOX, type Source } from '../lib/document'
 import type { Mode } from '../lib/themes'
 import type { DeviceSize } from '../lib/user-data'
@@ -45,6 +45,7 @@ export function DevicePreview({ size, ...props }: PreviewProps & { size: DeviceS
   const canvas = useRef<HTMLDivElement>(null)
   const device = useRef<HTMLDivElement>(null)
   const screen = useRef<HTMLDivElement>(null)
+  const [loaded, setLoaded] = useState(false)
   useLayoutEffect(() => {
     const { width, height } = DEVICES[size]
     function fit() {
@@ -64,8 +65,9 @@ export function DevicePreview({ size, ...props }: PreviewProps & { size: DeviceS
   return (
     <div className="canvas" data-size={size} ref={canvas}>
       <div className="device" ref={device}>
-        <div className="screen" ref={screen}>
-          <Preview {...props} />
+        <div className="screen" data-loaded={loaded || undefined} ref={screen}>
+          {/* An empty frame reports that it loaded, too. */}
+          <Preview {...props} onLoad={(e) => e.currentTarget.srcdoc && setLoaded(true)} />
         </div>
       </div>
     </div>

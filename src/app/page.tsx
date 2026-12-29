@@ -1,4 +1,5 @@
 import { CategoryShelf } from '../components/category-shelf'
+import { BadgeImage } from '../components/badge-image'
 import { Cards } from '../components/cards'
 import { Entered } from '../components/entered'
 import { Glyph, Icon } from '../components/icon'
@@ -110,8 +111,7 @@ export default function Home() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {(featured as BadgeRow[]).map(([name, ...parts]) => (
             <Link className="box !p-3 flex items-center justify-center h-20 hover:border-tone transition-colors" href={'/badges/?q=' + encodeURIComponent(name)} key={name}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- the badge service sends small SVG files */}
-              <img loading="lazy" decoding="async" referrerPolicy="no-referrer" className="max-w-full" alt={name} src={badgeURL(...parts)} />
+              <BadgeImage alt={name} src={badgeURL(...parts)} />
             </Link>
           ))}
         </div>

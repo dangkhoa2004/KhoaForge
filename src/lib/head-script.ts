@@ -4,7 +4,6 @@ import { cssVariables, THEMES } from './theme-colors.ts'
 // Runs in the document head, before the first paint:
 // - sends an address of the old site, such as #/components, to its page
 // - applies the stored theme, so the page never flashes in another one
-// - hides entries that are about to animate in (motion.css shows them after a moment in any case)
 export function headScript() {
   const themes = Object.fromEntries(THEMES.map((t) => [t.id, [t.light ? 'light' : 'dark', Object.fromEntries(cssVariables(t))]]))
   const run = (base: string, all: Record<string, [string, Record<string, string>]>, first: string) => {
@@ -24,7 +23,6 @@ export function headScript() {
     root.dataset.theme = mode
     for (const name in colors) root.style.setProperty(name, colors[name])
     root.classList.toggle('reduce', !!prefs.reduce)
-    root.classList.add('booting')
   }
   return `(${run})(${JSON.stringify(BASE)},${JSON.stringify(themes)},${JSON.stringify(THEMES[0].id)})`
 }

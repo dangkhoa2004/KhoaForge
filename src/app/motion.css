@@ -13,6 +13,27 @@
   height: 100%;
   overflow: visible;
 }
+#swing {
+  position: absolute;
+  top: 0;
+  visibility: hidden;
+}
+#lamp.swinging #swing {
+  visibility: visible;
+}
+#lamp.swinging svg {
+  visibility: hidden;
+}
+/* Keeps the pointer off the page while it rushes past, see lib/scroll-shield.ts. */
+.scroll-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 38;
+  pointer-events: none;
+}
+.scroll-shield[data-on] {
+  pointer-events: auto;
+}
 #pull {
   position: absolute;
   left: 0;
@@ -677,16 +698,86 @@ footer a {
   transition: none !important;
 }
 
-/* The document head sets .booting, so entries do not show up before they animate in. Without
-   scripts, or if they fail, everything appears after a moment. */
-@media (prefers-reduced-motion: no-preference) {
-  html.booting:not(.reduce)
-    :is(.hero h1, .intro h1, .section-top h2, .tile, .palette, .tool, .faq, #symbols article) {
-    animation: boot 0.01s 2.5s both;
+/* Loading: grey shapes with a light that moves across, and content that fades in over them. */
+.bone,
+.stage:empty,
+.g-thumb:empty,
+.g-stage:empty,
+.screen:not([data-loaded]) {
+  position: relative;
+  overflow: hidden;
+}
+.bone {
+  border-radius: 12px;
+  background: var(--c-hl);
+}
+.badge-bone {
+  width: 96px;
+  height: 20px;
+  border-radius: 5px;
+  color: transparent;
+}
+.stage:empty::before,
+.g-thumb:empty::before,
+.g-stage:empty::before,
+.screen:not([data-loaded])::before {
+  --bone: linear-gradient(var(--c-hl) 0 0);
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    var(--bone) 19.4% 16% / 38% 9% no-repeat,
+    var(--bone) 31.6% 34% / 62% 6% no-repeat,
+    var(--bone) 24% 47% / 50% 6% no-repeat,
+    var(--bone) 16.2% 82% / 26% 15% no-repeat,
+    var(--c-raise);
+}
+/* Only the first cards move. Animating a whole list costs more than it shows. */
+.bone::after,
+.cards > :nth-child(-n + 8) .stage:empty::after,
+.g-stage:empty::after,
+.screen:not([data-loaded])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(100deg, transparent 25%, color-mix(in srgb, var(--c-ink) 7%, transparent) 50%, transparent 75%);
+  transform: translateX(-100%);
+  animation: glint 1.4s ease-in-out infinite;
+}
+.stage > .mini {
+  animation: arrive 0.25s ease-out;
+}
+@keyframes glint {
+  to {
+    transform: translateX(100%);
   }
 }
-@keyframes boot {
+@keyframes arrive {
   from {
     opacity: 0;
   }
+}
+.page-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  overflow: hidden;
+  padding-top: 76px;
+  background: var(--c-bg);
+  animation: arrive 0.12s ease-out;
+}
+.skeleton-title {
+  font-size: clamp(36px, 4vw, 56px);
+}
+@media (max-width: 1023px) {
+  .page-loading {
+    padding-top: 66px;
+  }
+}
+/* 500 icons: the browser lays out only those near the screen. Every card has the same height. */
+#symbols article {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 142px;
 }

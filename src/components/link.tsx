@@ -9,5 +9,5 @@ type LinkProps = Omit<ComponentProps<typeof NextLink>, 'href'> & { href: string 
 export function Link({ href, ...props }: LinkProps) {
   const router = useRouter()
   const prefetch = () => router.prefetch(href)
-  return <NextLink href={href} prefetch={false} onPointerEnter={prefetch} onFocus={prefetch} {...props} />
+  return <NextLink href={href} prefetch={false} onPointerEnter={prefetch} onFocus={prefetch} onPointerDown={prefetch} {...props} />
 }

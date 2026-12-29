@@ -2,6 +2,7 @@
 import { useRouter } from 'next/navigation'
 import { useDeferredValue, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { matches, useLibrary } from '../lib/library'
+import { startPageLoad } from '../lib/page-load'
 import { itemPath } from '../lib/routes'
 import type { Item } from '../lib/types'
 import { save, useUserData } from '../lib/user-data'
@@ -9,6 +10,7 @@ import { IconButton } from './button'
 import { Icon } from './icon'
 import { closeModal, Modal } from './modal'
 import { Link } from './link'
+import { RowsSkeleton } from './skeleton'
 
 export function Search({ onClose }: { onClose: () => void }) {
   const router = useRouter()
@@ -43,6 +45,7 @@ export function Search({ onClose }: { onClose: () => void }) {
     if (!list.length) return
     if (e.key === 'Enter') {
       remember(chosen)
+      startPageLoad(itemPath(chosen), chosen.name)
       router.push(itemPath(chosen))
     } else setIndex((index + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length)
   }
@@ -93,10 +96,10 @@ export function Search({ onClose }: { onClose: () => void }) {
             </span>
           </Link>
         ))}
-        {!list.length && <p className="p-5">{library ? 'Không tìm thấy kết quả.' : 'Đang tải…'}</p>}
+        {!list.length && (library ? <p className="p-5">Không tìm thấy kết quả.</p> : <RowsSkeleton />)}
       </div>
       <div className="sr-only" role="status">
-        {chosen ? `${index + 1} / ${list.length} · ${chosen.name}` : library ? 'Không tìm thấy kết quả.' : ''}
+        {chosen ? `${index + 1} / ${list.length} · ${chosen.name}` : library ? 'Không tìm thấy kết quả.' : 'Đang tải…'}
       </div>
       <p className="mt-3 text-xs text-ink2">↑ ↓ Di chuyển　 Enter Mở　 Esc Đóng</p>
     </Modal>

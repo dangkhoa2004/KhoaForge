@@ -20,6 +20,19 @@ const visible = new Set<HTMLElement>()
 const pending = new Map<HTMLElement, () => void>()
 let pumping = false
 let lastScroll = 0
+// How fast the page or a list in it moves, in pixels per millisecond.
+let speed = 0
+let lastMount = 0
+// What drawing one design takes on this device, in milliseconds.
+let cost = 10
+const tops = new WeakMap<EventTarget, number>()
+function onScroll({ target }: Event) {
+  const now = performance.now()
+  const top = target instanceof Element ? target.scrollTop : scrollY
+  speed = Math.abs(top - (tops.get(target!) ?? top)) / Math.max(8, now - lastScroll)
+  tops.set(target!, top)
+  lastScroll = now
+}
 
 function distance(stage: HTMLElement) {
   const { top, bottom } = stage.getBoundingClientRect()
@@ -37,14 +50,20 @@ async function enqueue(stage: HTMLElement) {
   requestAnimationFrame(pump)
 }
 // Draws as many designs of the screen as fit in half a frame, or one that is still to come.
+// Drawing one takes most of a frame. So nothing is drawn while the page rushes past, and while it
+// glides, drawing gets an eighth of the time. A slow device then draws less often, but still scrolls.
 function pump() {
   const start = performance.now()
   const still = start - lastScroll > 140
+  if (!still && (speed > 0.9 || start - lastMount < cost * 8)) return void requestAnimationFrame(pump)
   const queue = [...pending.keys()].map((stage) => ({ stage, gap: distance(stage) })).sort((a, b) => a.gap - b.gap)
   for (const { stage, gap } of queue) {
     if (gap && !still) break
+    const before = performance.now()
     mount(stage)
-    if (gap || performance.now() - start > 8) break
+    lastMount = performance.now()
+    cost = Math.min(60, cost * 0.8 + (lastMount - before) * 0.2)
+    if (gap || !still || performance.now() - start > 8) break
   }
   pumping = pending.size > 0
   if (pumping) requestAnimationFrame(pump)
@@ -139,7 +158,7 @@ function watch() {
         }
       }
     },
-    { rootMargin: lite ? '160px' : '900px' },
+    { rootMargin: lite ? '160px' : '1300px' },
   )
   for (const stage of stages.keys()) near.observe(stage)
 }
@@ -153,7 +172,7 @@ function start() {
     }
   })
   watch()
-  addEventListener('scroll', () => (lastScroll = performance.now()), { passive: true, capture: true })
+  addEventListener('scroll', onScroll, { passive: true, capture: true })
   // Frames only know light and dark, so a palette change within one mode costs nothing.
   onModeChange(() => stages.forEach(({ id, live }, stage) => live && !(id in DESIGNS) && enqueue(stage)))
   subscribeUserData(() => lite !== isLite() && watch())

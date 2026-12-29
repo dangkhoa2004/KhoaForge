@@ -16,3 +16,15 @@ export function isLite() {
 }
 export const motionQuery = media('(prefers-reduced-motion:reduce)')
 export const isStill = () => !!motionQuery?.matches || userData().prefs.reduce
+
+// Runs something that can wait, some time after the page has loaded everything it shows.
+export function whenIdle(run: () => void, delay = 2500) {
+  let timer: ReturnType<typeof setTimeout>
+  const wait = () => (timer = setTimeout(run, delay))
+  if (document.readyState === 'complete') wait()
+  else addEventListener('load', wait, { once: true })
+  return () => {
+    removeEventListener('load', wait)
+    clearTimeout(timer)
+  }
+}

@@ -6,6 +6,7 @@ import { Footer } from '../components/footer'
 import { Header } from '../components/header'
 import { Lamp } from '../components/lamp'
 import { Matrix } from '../components/matrix'
+import { PageLoading } from '../components/page-loading'
 import { ModalHost } from '../components/modal'
 import { SelectMenu } from '../components/select'
 import { SiteEffects } from '../components/site-effects'
@@ -40,6 +41,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <SkipLink />
         <Header />
         <Lamp />
+        <PageLoading />
         <main className="wrap" tabIndex={-1}>
           {children}
         </main>

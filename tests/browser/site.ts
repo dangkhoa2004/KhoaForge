@@ -138,6 +138,55 @@ test('a design: preview, theme, size, code and copy', async (open) => {
   assert.equal(await page.getAttribute('.canvas iframe', 'sandbox'), 'allow-scripts allow-forms')
 })
 
+test('the interface is there before scripts and before the next page', async (open) => {
+  const page = await open({}, 'components/')
+  // The next page does not arrive until it is let through.
+  let arrive = () => {}
+  const wait = new Promise<void>((done) => (arrive = done))
+  await page.route(/\/component\/holo-card\/.*\.txt/, async (route) => {
+    await wait
+    await route.continue()
+  })
+  await page.click('.tile a[href$="/component/holo-card/"]')
+  await page.locator('.page-loading .screen').waitFor()
+  arrive()
+  await page.waitForURL(/component\/holo-card\/$/)
+  await page.locator('.page-loading').waitFor({ state: 'detached' })
+  await page.locator('.canvas .screen[data-loaded]').waitFor()
+  // Without any script, the first screen is visible and its designs are skeletons.
+  await page.route(/_next\/.*\.js/, (route) => route.fulfill({ contentType: 'text/javascript', body: '' }))
+  await page.goto(ADDRESS + 'templates/')
+  const seen = await page.evaluate(() =>
+    ['main h1', '.tile', '.tile .stage:empty'].map((part) => document.querySelector(part)!.checkVisibility({ opacityProperty: true })),
+  )
+  assert.deepEqual(seen, [true, true, true])
+})
+
+test('scrolling: the lamp swings on a canvas, the pointer waits, and everything is back after it', async (open) => {
+  const page = await open({}, 'icons/')
+  await page.waitForTimeout(1500)
+  await page.mouse.move(700, 600)
+  await page.evaluate(() => {
+    const seen = { swinging: false, shield: false }
+    Object.assign(window, { seen })
+    const look = () => {
+      seen.swinging ||= document.querySelector('#lamp')!.classList.contains('swinging')
+      seen.shield ||= document.querySelector('.scroll-shield')!.hasAttribute('data-on')
+      requestAnimationFrame(look)
+    }
+    look()
+  })
+  for (let i = 0; i < 8; i++) await page.mouse.wheel(0, 300)
+  await page.waitForFunction(() => scrollY > 1500)
+  await page.waitForFunction(() => !document.querySelector('.scroll-shield')!.hasAttribute('data-on') && !document.querySelector('#lamp')!.classList.contains('swinging'))
+  assert.deepEqual(await page.evaluate(() => (window as unknown as { seen: object }).seen), { swinging: true, shield: true })
+  // Every icon on the screen has appeared, and none keeps an animation.
+  await page.waitForFunction(() => {
+    const shown = [...document.querySelectorAll('#symbols article')].filter((e) => e.getBoundingClientRect().bottom > 0 && e.getBoundingClientRect().top < innerHeight - 20)
+    return shown.length > 10 && shown.every((e) => getComputedStyle(e).opacity === '1' && !e.getAnimations().length)
+  })
+})
+
 test('search with the keyboard', async (open) => {
   const page = await open()
   await page.keyboard.press('Control+k')

@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef } from 'react'
 import { createLamp } from '../lib/motion/lamp'
+import { CANVAS } from '../lib/motion/lamp-canvas'
 import { createStore } from '../lib/store'
 import { useMode } from '../lib/themes'
 
@@ -23,6 +24,7 @@ export function Lamp() {
   useEffect(() => void root.current!.classList.toggle('on', on), [on])
   return (
     <div id="lamp" ref={root}>
+      <canvas id="swing" style={{ left: -CANVAS.left, width: CANVAS.width, height: CANVAS.height }} aria-hidden="true" />
       <svg viewBox="0 0 120 260" aria-hidden="true">
         <defs>
           <radialGradient id="g-glow">

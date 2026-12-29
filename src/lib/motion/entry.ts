@@ -37,52 +37,84 @@ function speak(heading: Element, gap = 70) {
   })
 }
 
+// The browser puts the layers of the page together again whenever an animation ends, and while the
+// page scrolls, one ends all the time. So they keep their last frame, which looks like no animation
+// at all, and leave together once the page rests.
+let held: Animation[] = []
+let release: ReturnType<typeof setTimeout> | undefined
+function letGo() {
+  release = undefined
+  const over = held.filter((a) => a.playState === 'finished')
+  held = held.filter((a) => a.playState !== 'finished')
+  for (const animation of over) animation.cancel()
+  if (held.length) later()
+}
+function later() {
+  clearTimeout(release)
+  release = setTimeout(letGo, 700)
+}
+function hold(animation: Animation) {
+  held.push(animation)
+  // Each one is a layer, and too many of those are a burden, too.
+  if (held.length > 160) letGo()
+  else later()
+}
+
 let reveal: IntersectionObserver | undefined
+// Entries side by side appear together, so watching the first of a row is enough.
+const rows = new WeakMap<Element, Element[]>()
 let seen = new WeakSet<Element>()
 const observer = () =>
   (reveal ??= new IntersectionObserver(
     (entries, self) => {
       let order = 0
-      for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting || !target.isConnected) continue
-        self.unobserve(target)
+      const arrived = entries.filter((e) => e.isIntersecting)
+      for (const { target } of arrived) self.unobserve(target)
+      for (const target of arrived.flatMap((e) => rows.get(e.target) ?? [])) {
+        if (!target.isConnected) continue
         target.classList.remove('await-entry')
         if (isStill() || target.contains(document.activeElement)) continue
         if (target.matches('h2')) speak(target)
         else
-          target.animate(
+          hold(target.animate(
             [
               { opacity: 0, transform: 'translateY(28px)' },
               { opacity: 1, transform: 'none' },
             ],
-            { duration: 550, delay: Math.min(4, order++) * 50, easing: EASE, fill: 'backwards' },
-          )
+            { duration: 550, delay: Math.min(4, order++) * 50, easing: EASE, fill: 'both' },
+          ))
       }
     },
     { threshold: 0.06 },
   ))
 const ENTRIES = '.section-top h2,.tile,.palette,.tool,.faq,footer nav,.shelf .box.grid>div,#symbols article'
-// Hides what has not been shown yet until it scrolls into view.
+// Hides what is further down until it scrolls into view. The first screen is there at once.
 export function revealEntries(selector = ENTRIES) {
   if (isStill()) return
-  for (const el of document.querySelectorAll(selector)) {
-    if (seen.has(el)) continue
-    seen.add(el)
-    el.classList.add('await-entry')
-    observer().observe(el)
+  const fresh = [...document.querySelectorAll(selector)].filter((el) => !seen.has(el))
+  // Measures everything before the first change, so the browser lays the page out once.
+  const below = fresh.map((el) => ({ el, top: el.getBoundingClientRect().top })).filter(({ top }) => top >= innerHeight)
+  for (const el of fresh) seen.add(el)
+  let first: { el: Element; top: number } | undefined
+  for (const entry of below) {
+    entry.el.classList.add('await-entry')
+    if (first && first.top === entry.top && first.el.parentElement === entry.el.parentElement) rows.get(first.el)!.push(entry.el)
+    else {
+      first = entry
+      rows.set(entry.el, [entry.el])
+      observer().observe(entry.el)
+    }
   }
 }
-// Runs once when a page appears.
-export function enterPage() {
+// Runs once when a page appears. On the first one the heading is already on the screen.
+export function enterPage(first: boolean) {
   reveal?.disconnect()
   seen = new WeakSet()
   const heading = document.querySelector('.hero h1,.intro h1')
-  if (heading) speak(heading, 105)
+  if (heading && !first) speak(heading, 105)
   revealEntries()
   document.querySelectorAll('.shelf>.box,.canvas').forEach((el) => el.classList.add('unfold'))
   document.querySelector('.tool')?.parentElement?.classList.add('unveil')
-  // The document head hides entries until this moment, see head-script.ts.
-  document.documentElement.classList.remove('booting')
 }
 
 // Slides the highlight of a menu or tab row to one of its entries.

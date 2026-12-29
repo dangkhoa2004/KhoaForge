@@ -26,8 +26,10 @@ export function loadLibrary() {
   )
   return request
 }
-export function useLibrary() {
-  useEffect(() => void loadLibrary().catch(console.error), [])
+export function useLibrary(wanted = true) {
+  useEffect(() => {
+    if (wanted) loadLibrary().catch(console.error)
+  }, [wanted])
   return useStore(store, null)
 }
 export const findItem = (id: string) => store.get()?.get(id) ?? userData().items.find((v) => v.id === id)

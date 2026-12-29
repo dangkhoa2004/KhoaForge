@@ -9,7 +9,7 @@ let first = true
 // The last element of every page. Starts the entry motion once the page is in the document.
 export function Entered() {
   useLayoutEffect(() => {
-    enterPage()
+    enterPage(first)
     lampStore.get()?.place()
     // After following a link, keyboards and screen readers continue at the new page, and the wheel
     // loses its momentum.

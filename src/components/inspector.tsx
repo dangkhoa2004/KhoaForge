@@ -13,6 +13,7 @@ import { ColorField } from './color-field'
 import { Icon } from './icon'
 import { Preview } from './preview'
 import { Select } from './select'
+import { InspectorSkeleton } from './skeleton'
 
 // A color, or the smallest, usual and largest number of pixels.
 const SPECS = {
@@ -69,7 +70,7 @@ function Workbench({ components, id }: InspectorProps & { id?: string }) {
           onChange={(value) => router.push('/inspector/' + (value ? '?id=' + value : ''))}
         />
       </div>
-      {known && !item ? <p role="status">Đang tải…</p> : item && !item.template ? <DesignPanel item={item} /> : <ButtonPanel />}
+      {known && !item ? <InspectorSkeleton /> : item && !item.template ? <DesignPanel item={item} /> : <ButtonPanel />}
     </>
   )
 }

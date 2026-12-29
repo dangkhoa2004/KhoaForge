@@ -6,6 +6,7 @@ import { copy } from '../lib/feedback'
 import { norm } from '../lib/text'
 import type { BadgeRow } from '../lib/types'
 import { useAddress } from '../lib/use-address'
+import { BadgeImage } from './badge-image'
 import { Entered } from './entered'
 import { Icon } from './icon'
 
@@ -84,7 +85,6 @@ function Browser({ query, page: wanted, change }: BrowserProps) {
   )
 }
 function Badge({ badge: [name, ...parts] }: { badge: BadgeRow }) {
-  const [failed, setFailed] = useState(false)
   const src = badgeURL(...parts)
   return (
     <button
@@ -94,12 +94,7 @@ function Badge({ badge: [name, ...parts] }: { badge: BadgeRow }) {
       onClick={() => copy(`![${name}](${src})`, 'Đã sao chép ' + name)}
     >
       <span className="flex items-center justify-center rounded-xl bg-stage h-24 px-3">
-        {failed ? (
-          'Không tải được ảnh'
-        ) : (
-          // eslint-disable-next-line @next/next/no-img-element -- the badge service sends small SVG files
-          <img alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" className="max-w-full" src={src} onError={() => setFailed(true)} />
-        )}
+        <BadgeImage alt="" src={src} />
       </span>
       <span className="flex items-center justify-between gap-2 px-2 pt-4 pb-1 text-sm font-medium">
         {name}

@@ -1,11 +1,12 @@
 'use client'
-import NextLink from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { whenIdle } from '../lib/device'
 import { positionMark } from '../lib/motion/entry'
 import { withoutSlash } from '../lib/routes'
 import { initials, useUserData } from '../lib/user-data'
 import { Icon } from './icon'
+import { Link } from './link'
 import { Logo } from './logo'
 import { Notifications } from './notifications'
 import { Search } from './search'
@@ -25,6 +26,7 @@ type Panel = 'search' | 'bell' | null
 
 export function Header() {
   const pathname = usePathname()
+  const router = useRouter()
   const page = section(pathname)
   const user = useUserData()
   const [popup, setPopup] = useState<Popup>(null)
@@ -43,6 +45,8 @@ export function Header() {
   const menu = useRef<HTMLElement>(null)
   const hoverTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
+  // The main pages load ahead, but only once this one has had the connection for itself.
+  useEffect(() => whenIdle(() => LIBRARY.forEach(([href]) => router.prefetch(href))), [router])
   useEffect(() => {
     const onScroll = () => setScrolled(scrollY > 8)
     const onKey = (e: globalThis.KeyboardEvent) => {
@@ -118,9 +122,9 @@ export function Header() {
   const current = (href: string) => (withoutSlash(href) === '/' + page ? 'page' : undefined)
   const links = (list: readonly (readonly [string, string])[]) =>
     list.map(([href, name]) => (
-      <NextLink href={href} aria-current={current(href)} key={href} onClick={() => setPopup(null)}>
+      <Link href={href} aria-current={current(href)} key={href} onClick={() => setPopup(null)}>
         {name}
-      </NextLink>
+      </Link>
     ))
   const unread = user.notes.filter((n) => !n.read).length
   const badge = initials(user.prefs.name)
@@ -152,17 +156,17 @@ export function Header() {
             <kbd>Ctrl K</kbd>
           </button>
           <span id="lampSlot" aria-hidden="true" />
-          <NextLink href="/bookmarks/" className="ib" aria-label="Đã lưu" aria-current={current('/bookmarks')}>
+          <Link href="/bookmarks/" className="ib" aria-label="Đã lưu" aria-current={current('/bookmarks')}>
             <Icon name="bookmark" lively />
             <sup id="saved-count">{user.saves.length || ''}</sup>
-          </NextLink>
+          </Link>
           <button type="button" className="ib" data-do="bell" aria-label="Thông báo" onClick={() => setPanel('bell')}>
             <Icon name="bell" lively />
             <sup id="unread">{unread || ''}</sup>
           </button>
-          <NextLink href="/settings/" className="avatar" aria-label={badge + ' · Hồ sơ và cài đặt'} title="Hồ sơ và cài đặt" aria-current={current('/settings')}>
+          <Link href="/settings/" className="avatar" aria-label={badge + ' · Hồ sơ và cài đặt'} title="Hồ sơ và cài đặt" aria-current={current('/settings')}>
             {badge}
-          </NextLink>
+          </Link>
           <button type="button" className="ib compact" ref={menuButton} data-do="menu" aria-expanded={popup === 'menu'} aria-label="Menu" onClick={(e) => toggle('menu', e.detail)}>
             <Icon name="menu" size={22} lively />
           </button>
