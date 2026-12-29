@@ -80,6 +80,8 @@ async function check(id: string) {
   const config = configOf(id)
   await writeProject(config, dir)
   if (id.endsWith('-full')) await addTemplates(id, dir)
+  // Plain HTML needs no build.
+  if (config.framework === 'html') return
   const native = NATIVE[config.framework]
   if (native) {
     for (const command of native) if (!(await step(id, command, dir))) return

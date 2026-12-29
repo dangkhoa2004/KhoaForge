@@ -2,10 +2,13 @@ import { BADGES, SHAPES, SIZES, TONES, badgeOf } from '../catalog/badges.ts'
 import { FRAMEWORKS } from '../catalog/frameworks.ts'
 import { ICON_COLORS, ICON_SIZES, ICON_STROKES } from '../catalog/icons.ts'
 import { COMPONENT_IDS, ICON_IDS, TEMPLATE_IDS } from '../catalog/library.ts'
-import { THEME_IDS } from '../catalog/themes.ts'
-import type { BadgeOptions, Config, FrameworkId, PackageManager, Problem } from '../types.ts'
+import { CUSTOM_COLORS, CUSTOM_IDS, FONTS, RADII, THEME_IDS } from '../catalog/themes.ts'
+import type { BadgeOptions, Config, CustomTheme, FontId, FrameworkId, PackageManager, Page, Problem } from '../types.ts'
 
-export const LIMITS = { name: 64, description: 200, author: 100, version: 40, badge: 30 }
+export const LIMITS = { name: 64, description: 200, author: 100, version: 40, badge: 30, pages: 12, path: 40, pageName: 40, themeName: 30 }
+export const HOME = 'Home'
+// Addresses that the frameworks, the project itself or Windows need.
+const RESERVED = /^(home|index|library|examples|assets|css|js|components|templates|themes|api|public|static|src|error|icon|favicon|con|prn|aux|nul|com\d|lpt\d)$/
 const WINDOWS = /^(con|prn|aux|nul|com\d|lpt\d)$/
 const SEMVER =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-(0|[1-9]\d*|\d*[a-z-][\da-z-]*)(\.(0|[1-9]\d*|\d*[a-z-][\da-z-]*))*)?$/i
@@ -41,10 +44,11 @@ export function defaultConfig(framework: FrameworkId = 'react-vite'): Config {
     description: 'A project generated with KhoaForge Generator.',
     projectVersion: '1.0.0',
     author: '',
-    templateId: 'saas-landing',
+    pages: [{ path: '', name: HOME, templateId: 'saas-landing', blocks: [] }],
     selectedComponents: [],
     themeIds: ['dark'],
     defaultThemeId: 'dark',
+    customThemes: [],
     selectedIcons: [],
     iconSize: 24,
     iconStroke: 1.7,
@@ -111,11 +115,61 @@ export function validate(input: unknown): { config: Config | null; errors: Probl
   if (config.projectVersion.length > LIMITS.version || !SEMVER.test(config.projectVersion))
     fail('projectVersion', 'semver')
 
-  // ----- Template, components, themes and icons -----
-  if (raw.templateId === undefined) fail('templateId', 'required')
-  pick('templateId', TEMPLATE_IDS)
+  // ----- Pages -----
+  const givenPages: Record<string, unknown>[] = Array.isArray(raw.pages) ? raw.pages.filter((p) => p && typeof p === 'object').map((p) => ({ ...p })) : []
+  if (!givenPages.length && raw.templateId === undefined) fail('pages', 'noPage')
+  if (!givenPages.length) givenPages.push({ templateId: raw.templateId ?? config.pages[0].templateId })
+  else if (raw.templateId !== undefined) givenPages[0] = { ...givenPages[0], templateId: raw.templateId, blocks: [] }
+  if (givenPages.length > LIMITS.pages) fail('pages', 'tooManyPages', { max: LIMITS.pages })
+  const paths = new Set<string>()
+  const names = new Set<string>()
+  config.pages = givenPages.slice(0, LIMITS.pages).map((given, index): Page => {
+    const wrong = (code: string, params?: Record<string, unknown>) => fail('pages', code, { index, ...params })
+    const path = index ? String(given.path ?? '').trim().slice(0, 100) : ''
+    if (index) {
+      // Two addresses that only differ in hyphens would get components of the same name.
+      const plain = path.replaceAll('-', '')
+      if (!path) wrong('noPath')
+      else if (path.length > LIMITS.path) wrong('longPath', { max: LIMITS.path })
+      else if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(path)) wrong('path', { slug: slugify(path).replace(/^[0-9-]+/, '').slice(0, LIMITS.path).replace(/-+$/, '') })
+      else if (RESERVED.test(path)) wrong('reservedPath', { path })
+      else if (paths.has(plain)) wrong('samePath', { path })
+      paths.add(plain)
+    }
+    const name = clean(given.name ?? (index ? '' : HOME), LIMITS.pageName)
+    if (!name) wrong('noPageName')
+    else if (names.has(name.toLowerCase())) wrong('samePageName', { name })
+    names.add(name.toLowerCase())
+    const templateId = given.templateId === undefined || given.templateId === '' ? '' : given.templateId
+    const known = typeof templateId === 'string' && TEMPLATE_IDS.includes(templateId)
+    if (templateId !== '' && !known) wrong('choice')
+    const list = Array.isArray(given.blocks) ? [...new Set(given.blocks)] : []
+    const blocks = list.filter((id): id is string => typeof id === 'string' && COMPONENT_IDS.includes(id))
+    if (blocks.length !== list.length) wrong('unknownIds', { ids: list.filter((id) => !blocks.includes(id as string)).slice(0, 5).map((id) => String(id).slice(0, 40)).join(', ') })
+    if (templateId === '' && !blocks.length) wrong('emptyPage')
+    return { path, name, templateId: known ? templateId : '', blocks }
+  })
+
+  // ----- Components, themes and icons -----
   ids('selectedComponents', COMPONENT_IDS)
-  ids('themeIds', THEME_IDS)
+  const givenThemes = Array.isArray(raw.customThemes) ? raw.customThemes.filter((x) => x && typeof x === 'object') : []
+  config.customThemes = []
+  for (const given of givenThemes as Partial<CustomTheme>[]) {
+    const { id, colors, radius = 1, font = 'sans' } = given
+    const fits =
+      CUSTOM_IDS.includes(id!) && !config.customThemes.some((x) => x.id === id) && RADII.includes(radius) && Object.hasOwn(FONTS, font) &&
+      CUSTOM_COLORS.every((c) => typeof colors?.[c] === 'string' && /^#[0-9a-f]{6}$/i.test(colors[c]))
+    if (!fits) {
+      fail('themeIds', 'customTheme')
+      continue
+    }
+    // The name ends up in many kinds of files, so it only has characters that mean nothing in any.
+    const name = clean(String(given.name ?? '').replace(/[^\p{L}\p{M}\p{N} ._-]/gu, ''), LIMITS.themeName)
+    if (!name) fail('themeIds', 'noThemeName')
+    const own: CustomTheme = { id: id!, name: name || id!, radius, font: font as FontId, colors: Object.fromEntries(CUSTOM_COLORS.map((c) => [c, colors![c].toLowerCase()])) as CustomTheme['colors'] }
+    config.customThemes.push(own)
+  }
+  ids('themeIds', [...THEME_IDS, ...config.customThemes.map((x) => x.id)])
   if (!config.themeIds.length) fail('themeIds', 'noTheme')
   config.defaultThemeId = String(raw.defaultThemeId ?? config.themeIds[0])
   if (config.themeIds.length && !config.themeIds.includes(config.defaultThemeId)) {

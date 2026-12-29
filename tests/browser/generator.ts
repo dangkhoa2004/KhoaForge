@@ -124,6 +124,147 @@ test('one of 80 templates, with search and a preview dialog', async (open) => {
   await page.waitForSelector('#g-list-template .g-none')
 })
 
+test('pages: add, name, address, menu, move and delete', async (open) => {
+  const page = await open()
+  const chips = () => page.locator('#g-pages [data-g=page]').allInnerTexts()
+  assert.equal(await page.locator('[name="page.path"]').count(), 0, 'the home page has no path')
+  assert.equal(await shown(page).locator('.site-nav').count(), 0)
+  await page.click('[data-g=add-page]')
+  await page.waitForFunction(() => (document.activeElement as HTMLInputElement).name === 'page.name')
+  await page.keyboard.type('Bảng giá', { delay: 10 })
+  assert.equal(await page.inputValue('[name="page.path"]'), 'bang-gia')
+  await pick(page, 'templateId', 'boarding-pass')
+  await shown(page).locator('.kf-boarding-pass').waitFor()
+  // The menu of the preview works, in both directions.
+  await page.locator('#g-pages').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await page.waitForTimeout(300)
+  // Playwright does not know that the frame is drawn smaller, so the place is worked out here.
+  const link = await shown(page).locator('.site-nav a', { hasText: 'Home' }).evaluate((e) => ({ x: e.getBoundingClientRect().x + 10, y: e.getBoundingClientRect().y + 10, width: innerWidth }))
+  const stage = await page.locator('.g-stage iframe').last().evaluate((e) => ({ x: e.getBoundingClientRect().x, y: e.getBoundingClientRect().y, width: e.getBoundingClientRect().width }))
+  const scale = stage.width / link.width
+  await page.mouse.click(stage.x + link.x * scale, stage.y + link.y * scale)
+  await shown(page).locator('.kf-saas-landing').waitFor()
+  assert.equal(await page.getAttribute('#g-pages [data-id="0"]', 'aria-pressed'), 'true')
+  await page.click('#g-pages [data-id="1"]')
+  await shown(page).locator('.kf-boarding-pass').waitFor()
+  assert.equal(await page.locator('[name=page]:checked').inputValue(), '1')
+
+  await page.fill('[name="page.path"]', 'Thư Viện')
+  await page.click('[data-g=page-slug]')
+  assert.equal(await page.inputValue('[name="page.path"]'), 'thu-vien')
+  await page.fill('[name="page.path"]', 'library')
+  assert.match(await textOf(page, '#g-error-pages'), /library/)
+  // The download leads to the wrong field, also from another page.
+  await page.click('#g-pages [data-id="0"]')
+  await page.click('[data-g=zip]')
+  assert.equal((await active(page)).name, 'page.path')
+  await page.fill('[name="page.path"]', 'gia')
+
+  await page.click('[data-g=add-page]')
+  await page.fill('[name="page.name"]', 'Blog')
+  await page.click('[data-g=page-earlier]')
+  assert.match((await chips()).join(), /Home.*Blog.*Bảng giá/s)
+  await settle(page)
+  const file = await archive(page, '[data-g=zip]')
+  const files = unzip(file.path)
+  if (files) {
+    const routes = files['my-awesome-app/src/App.tsx']
+    assert(/path="blog"/.test(routes) && /path="gia"/.test(routes))
+    assert('react-router' in JSON.parse(files['my-awesome-app/package.json']).dependencies)
+  }
+  await page.click('[data-g=remove-page]')
+  await page.click('#ask [value=yes]')
+  await page.waitForSelector('#ask', { state: 'hidden' })
+  assert.doesNotMatch((await chips()).join(), /Blog/)
+})
+
+test('a page made of components: pick, drag, buttons, dialog and ZIP', async (open) => {
+  const page = await open()
+  const order = () => page.locator('.g-blocks li').evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.block))
+  await pick(page, 'design', 'blocks')
+  await page.waitForSelector('#g-builder .g-empty')
+  assert.equal(await page.locator('[name=blocks]').count(), 150)
+  assert.equal(await page.locator('#g-bar .g-bad').count(), 1)
+  for (const id of ['mega-navbar', 'pro-pricing', 'faq-stack', 'studio-footer']) await pick(page, 'blocks', id)
+  await shown(page).locator('.page-blocks .kf-studio-footer').waitFor({ state: 'attached' })
+  assert.equal(await page.locator('[name=selectedComponents]:checked').count(), 0)
+
+  // The first row goes below the third one.
+  await page.locator('.g-blocks').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  const box = async (n: number) => (await page.locator('.g-blocks li').nth(n).boundingBox())!
+  const [first, third] = [await box(0), await box(2)]
+  await page.mouse.move(first.x + 20, first.y + 20)
+  await page.mouse.down()
+  await page.mouse.move(first.x + 20, third.y + 30, { steps: 8 })
+  await page.mouse.up()
+  assert.deepEqual(await order(), ['pro-pricing', 'faq-stack', 'mega-navbar', 'studio-footer'])
+  await page.click('[data-block=mega-navbar] [data-g=block-up]')
+  await page.keyboard.press('Enter')
+  assert.deepEqual(await order(), ['mega-navbar', 'pro-pricing', 'faq-stack', 'studio-footer'])
+  await page.click('[data-block=faq-stack] [data-g=block-remove]')
+  await page.waitForFunction(() => document.querySelectorAll('.g-stage iframe').length === 1)
+
+  // The dialog adds to the page, not to the library.
+  await page.fill('[name="find.blocks"]', 'holo')
+  await page.click('#g-list-blocks [data-g=look][data-id=holo-card]')
+  await page.click('[data-g=use]')
+  assert.deepEqual(await order(), ['mega-navbar', 'pro-pricing', 'studio-footer', 'holo-card'])
+  await settle(page)
+  const file = await archive(page, '[data-g=zip]')
+  const files = unzip(file.path)
+  if (files) assert.match(files['my-awesome-app/src/views/HomeView.tsx'], /<MegaNavbar \/>\s+<ProPricing \/>\s+<StudioFooter \/>\s+<HoloCard \/>/)
+  // The other design is one click away, and nothing gets lost.
+  await pick(page, 'design', 'template')
+  assert.equal(await page.locator('[name=templateId]:checked').inputValue(), 'saas-landing')
+  await pick(page, 'design', 'blocks')
+  assert.equal((await order()).length, 4)
+})
+
+test('own theme: colours, corners, font, contrast, ZIP, link and delete', async (open) => {
+  const page = await open()
+  await shown(page).locator('.kf-saas-landing').waitFor()
+  await page.click('[data-g=new-theme]')
+  await page.fill('[name="theme.name"]', 'Biển Đêm')
+  await shown(page).locator('html[data-theme=custom-1] .theme-switcher').waitFor()
+  await page.waitForTimeout(500)
+  await page.evaluate(() => (document.querySelector<HTMLElement>('.g-stage iframe')!.dataset.mark = '1'))
+  const color = async (name: string, value: string) => {
+    await page.click(`[name="theme.${name}"]`)
+    await page.fill('#colors input >> nth=1', value)
+    await page.keyboard.press('Enter')
+    await page.waitForSelector('#colors', { state: 'hidden' })
+  }
+  assert.match(await textOf(page, '.g-contrast'), /dễ đọc/)
+  await color('canvas', '#102030')
+  await color('text', '#203040')
+  assert.match(await textOf(page, '.g-contrast'), /Chữ chính trên Nền trang/)
+  await pick(page, 'theme.radius', '0')
+  await page.selectOption('[name="theme.font"]', 'mono')
+  const seen = () => shown(page).locator('.kf-saas-landing').evaluate((e) => [getComputedStyle(document.documentElement).getPropertyValue('--canvas'), getComputedStyle(document.documentElement).getPropertyValue('--roundness'), getComputedStyle(e).fontFamily])
+  await page.waitForTimeout(200)
+  const [canvas, roundness, font] = await seen()
+  assert(canvas.trim() === '#102030' && roundness.trim() === '0' && font.includes('Cascadia'), [canvas, roundness, font].join())
+  assert.equal(await page.locator('.g-stage iframe[data-mark]').count(), 1, 'the frame was not reloaded')
+  await page.click('[data-g=fix-colors]')
+  assert.match(await textOf(page, '.g-contrast'), /dễ đọc/)
+  await page.click('[data-g=default-theme][data-id=custom-1]')
+  await settle(page)
+  const files = unzip((await archive(page, '[data-g=zip]')).path)
+  if (files) {
+    assert.match(files['my-awesome-app/src/themes/themes.css'], /^:root,\r?\n\[data-theme='custom-1'\][^}]*--canvas: #102030[^}]*--roundness: 0;/)
+    assert(files['my-awesome-app/src/themes/theme-config.ts'].includes('Biển Đêm'))
+  }
+  await page.click('[data-g=share]')
+  const link = await page.evaluate(() => navigator.clipboard.readText())
+  const other = await open({}, link.slice(ADDRESS.length))
+  assert(await other.isChecked('[name=themeIds][value=custom-1]'))
+  await page.click('[data-g=remove-theme][data-id=custom-1]')
+  await page.click('#ask [value=yes]')
+  await page.waitForSelector('#ask', { state: 'hidden' })
+  assert.equal(await page.locator('[value=custom-1]').count(), 0)
+  assert.equal(await page.locator('#g-bar .g-bad').count(), 0)
+})
+
 test('components: search, select all, clear, library page and ZIP', async (open) => {
   const page = await open()
   const count = () => textOf(page, '#g-bulk-component [role=status]')
@@ -341,7 +482,7 @@ test('share, reload, reset and broken links', async (open) => {
   // It is stored a moment after the last change.
   await other.waitForFunction(() => localStorage.getItem('khoaforge:generator'))
   const theirs = await other.evaluate(stored)
-  for (const key of ['framework', 'templateId', 'themeIds', 'defaultThemeId', 'selectedComponents', 'selectedIcons', 'selectedBadges', 'deps'])
+  for (const key of ['framework', 'pages', 'themeIds', 'defaultThemeId', 'selectedComponents', 'selectedIcons', 'selectedBadges', 'deps'])
     assert(isDeepStrictEqual(theirs[key], mine[key]), key)
   // An edit leaves the link behind, so a reload keeps the edit.
   await other.fill('[name=name]', 'edited-app')
@@ -361,7 +502,7 @@ test('share, reload, reset and broken links', async (open) => {
 
 test('every preset downloads', async (open) => {
   const page = await open()
-  for (const id of ['saas', 'dashboard', 'shop', 'blog', 'portfolio']) {
+  for (const id of ['site', 'saas', 'dashboard', 'shop', 'blog', 'portfolio']) {
     await page.click(`[data-g=preset][data-id=${id}]`)
     await page.waitForTimeout(500)
     await ready(page)
@@ -423,7 +564,7 @@ for (const part of [0, 1, 2, 3])
     // Some pages slide in from the side, which is wider than the page for a moment.
     const page = await open({ reducedMotion: 'reduce' })
     const extra = { themeIds: ['light', 'dark'], selectedComponents: COMPONENT_IDS.filter((_, i) => i % 4 === part), selectedIcons: ICON_IDS.slice(0, 40), selectedBadges: ['success', 'count', 'custom'] }
-    const draw = (templateId?: string) => renderPreview({ ...defaultConfig('html'), ...extra, ...(templateId && { templateId }) }, { page: templateId ? 'home' : 'library' })
+    const draw = (templateId?: string) => renderPreview({ ...defaultConfig('html'), ...extra, ...(templateId && { templateId }) }, { page: templateId ? 0 : 'library' })
     const documents = [['library', await draw()], ...(await Promise.all(TEMPLATE_IDS.filter((_, i) => i % 4 === part).map(async (id) => [id, await draw(id)])))]
     const wide: string[] = []
     for (const [id, html] of documents) {

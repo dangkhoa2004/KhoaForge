@@ -1,16 +1,18 @@
 'use client'
 import { useCallback, useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { TEMPLATES } from '../../generator/catalog/library'
 import { PRESETS } from '../../generator/catalog/presets'
+import { themeOf } from '../../generator/catalog/themes'
 import { check, generateBadges, generateIcons, generateProject } from '../../generator/core/generate'
 import { fromParams, toParams } from '../../generator/core/share'
 import * as storage from '../../generator/core/storage'
-import { defaultConfig } from '../../generator/core/validate'
+import { defaultConfig, validate } from '../../generator/core/validate'
 import { buildZip } from '../../generator/core/zip'
 import { totalSize } from '../../generator/file-tree'
 import { LANGUAGES, translator, type Lang } from '../../generator/i18n'
 import { toggle } from '../../generator/search'
-import type { Config, Project, ProjectFile } from '../../generator/types'
+import type { Config, Page, Project, ProjectFile } from '../../generator/types'
 import { saveFile } from '../../lib/backup'
 import { ask, copy, toast } from '../../lib/feedback'
 import { Button, IconButton } from '../button'
@@ -20,9 +22,10 @@ import { GeneratorContext, type Change } from './context'
 import { DependencySection } from './dependency-section'
 import './generator.css'
 import { IconSection } from './icon-section'
-import { ComponentSection, TemplateSection } from './library-section'
+import { ComponentSection } from './library-section'
 import { previewConfig, type PreviewPage } from './live-preview'
 import { LookDialog } from './look-dialog'
+import { PagesSection } from './pages-section'
 import { Panel } from './panel'
 import { ProjectSection } from './project-section'
 import { ThemeSection } from './theme-section'
@@ -75,7 +78,7 @@ function Section({ n, title, lead, children }: { n: number; title: string; lead?
     </section>
   )
 }
-const SECTION_OF: Record<string, string> = { selectedComponents: 'g-s3', selectedIcons: 'g-s5', iconColor: 'g-s5', selectedBadges: 'g-s6', themeIds: 'g-s4', defaultThemeId: 'g-s4' }
+const SECTION_OF: Record<string, string> = { pages: 'g-s2', selectedComponents: 'g-s3', selectedIcons: 'g-s5', iconColor: 'g-s5', selectedBadges: 'g-s6', themeIds: 'g-s4', defaultThemeId: 'g-s4' }
 
 function Workspace() {
   const [lang, setLang] = useState(readLang)
@@ -83,8 +86,10 @@ function Workspace() {
   const [{ config: initial, notice }] = useState(() => start(lang))
   const [config, setConfig] = useState(initial)
   const [lookTheme, showTheme] = useState<string | null>(null)
-  const [wantedPage, setPage] = useState<PreviewPage>('home')
-  const [looking, setLooking] = useState<string | null>(null)
+  const [wantedPage, setPage] = useState<PreviewPage>(0)
+  // The page in the form. The library page has none, so the last one stays open there.
+  const [edited, setEdited] = useState(0)
+  const [looking, setLooking] = useState<{ id: string; block?: boolean } | null>(null)
   const [busy, setBusy] = useState(false)
   const result = useMemo(() => check(config), [config])
   const { errors } = result
@@ -92,34 +97,42 @@ function Workspace() {
   const badgeOptions = result.config?.badgeOptions ?? {}
   const shownTheme = lookTheme ?? config.defaultThemeId
   const showcase = config.selectedComponents.length + config.selectedIcons.length + config.selectedBadges.length > 0
-  const page = showcase ? wantedPage : 'home'
+  const index = Math.min(edited, config.pages.length - 1)
+  const page = showcase && wantedPage === 'library' ? 'library' : index
+  const theme = useMemo(() => themeOf(shownTheme, config.customThemes), [shownTheme, config.customThemes])
 
   const change = useCallback<Change>((patch) => {
     // An edited configuration no longer matches the link, and a reload must not undo the edit.
     if (location.hash) history.replaceState(null, '', location.pathname)
     setConfig((c) => ({ ...c, ...(typeof patch === 'function' ? patch(c) : patch) }))
   }, [])
-  // The home page of the preview is the only one that shows the template.
-  const pickTemplate = useCallback(
-    (templateId: string) => {
-      setPage('home')
-      change({ templateId })
-    },
-    [change],
-  )
+  const look = useCallback((id: string, block?: boolean) => setLooking({ id, block }), [])
+  const goTo = useCallback((next: PreviewPage) => {
+    setPage(next)
+    if (next !== 'library') setEdited(next)
+  }, [])
   function replace(next: Config) {
     showTheme(null)
+    goTo(0)
     change(next)
   }
   function use(id: string) {
-    setLooking(null)
-    if (id in TEMPLATES) pickTemplate(id)
+    const design = (patch: (page: Page) => Partial<Page>) => {
+      goTo(index)
+      change((c) => ({ pages: c.pages.map((p, i) => (i === index ? { ...p, ...patch(p) } : p)) }))
+    }
+    if (id in TEMPLATES) design(() => ({ templateId: id }))
+    else if (looking?.block) design((p) => ({ blocks: toggle(p.blocks, id, true) }))
     else change((c) => ({ selectedComponents: toggle(c.selectedComponents, id, true) }))
+    setLooking(null)
     requestAnimationFrame(() => document.querySelector<HTMLElement>(`.g-form [value="${id}"]`)?.focus({ preventScroll: true }))
   }
   function firstProblem() {
-    const { field = '' } = errors[0]
-    const target = document.querySelector<HTMLElement>(`.g-form [name="${field}"]`) ?? document.getElementById(SECTION_OF[field] ?? 'g-s7')!
+    const { field = '', params } = errors[0]
+    // The fields of another page first have to appear.
+    if (typeof params?.index === 'number') flushSync(() => goTo(params.index as number))
+    const invalid = field === 'pages' ? '#g-pages [aria-invalid=true]' : `.g-form [name="${field}"]`
+    const target = document.querySelector<HTMLElement>(invalid) ?? document.getElementById(SECTION_OF[field] ?? 'g-s7')!
     target.scrollIntoView({ block: 'center' })
     target.focus({ preventScroll: true })
   }
@@ -154,7 +167,7 @@ function Workspace() {
   const status = n ? t('problems', { n }) : failed ? t('failed') : files ? t('summary', { n: files.length, size: totalSize(files) }) : t('generating')
   return (
     <GeneratorContext
-      value={{ lang, t, config, errors, warnings: result.warnings, resolution: result.resolution, badgeOptions, change, shownTheme, showTheme, look: setLooking }}
+      value={{ lang, t, config, errors, warnings: result.warnings, resolution: result.resolution, badgeOptions, change, shownTheme, theme, showTheme, look }}
     >
       <div className="g-main" lang={lang}>
         <div className="intro g-intro">
@@ -188,7 +201,7 @@ function Workspace() {
         <div className="g-presets" id="g-presets">
           <span>{t('presets')}</span>
           {PRESETS.map(({ id, name, config }) => (
-            <button type="button" className="chip" data-g="preset" data-id={id} key={id} onClick={() => replace({ ...defaultConfig(config.framework), ...config } as Config)}>
+            <button type="button" className="chip" data-g="preset" data-id={id} key={id} onClick={() => replace(validate({ ...defaultConfig(config.framework), ...config }).config!)}>
               {name}
             </button>
           ))}
@@ -201,7 +214,7 @@ function Workspace() {
               </div>
             </Section>
             <Section n={2} title={t('s2')} lead={t('s2d')}>
-              <TemplateSection onPick={pickTemplate} />
+              <PagesSection index={index} onIndex={goTo} />
             </Section>
             <Section n={3} title={t('s3')} lead={t('s3d')}>
               <ComponentSection />
@@ -219,7 +232,7 @@ function Workspace() {
               <DependencySection />
             </Section>
           </form>
-          <Panel files={files} page={page} showcase={showcase} onPage={setPage} />
+          <Panel files={files} page={page} showcase={showcase} onPage={goTo} />
         </div>
         <div className="g-bar" id="g-bar">
           <div>
@@ -248,7 +261,7 @@ function Workspace() {
           </Button>
         </div>
       </div>
-      {looking !== null && <LookDialog id={looking} page={page} onUse={use} onClose={() => setLooking(null)} />}
+      {looking !== null && <LookDialog {...looking} index={index} page={page} onUse={use} onClose={() => setLooking(null)} />}
       <Entered />
     </GeneratorContext>
   )

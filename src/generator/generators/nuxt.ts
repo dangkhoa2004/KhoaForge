@@ -1,6 +1,6 @@
 import type { Plan } from '../types.ts'
 import { t } from '../core/text.ts'
-import { itemPath, structureOf } from './library.ts'
+import { pagePath, structureOf } from './library.ts'
 import { commonFiles, describe, dockerBuild, dockerIgnore, FAVICON, hasExamples, packageJson, playwright, themeScript } from './node.ts'
 import { CATALOG } from '../catalog/versions.ts'
 import { jsString } from '../core/text.ts'
@@ -8,7 +8,7 @@ import { writeStyles } from './styles.ts'
 import { vueFiles } from './vue.ts'
 
 export default function generate(plan: Plan) {
-  const { add, has, ts, multi, config, template } = plan
+  const { add, has, ts, multi, menu, config } = plan
   const lang = ts ? ' lang="ts"' : ''
   plan.examples = hasExamples(plan)
   packageJson(plan, {
@@ -56,11 +56,23 @@ export default defineNuxtConfig({
   add('public/favicon.svg', FAVICON)
   writeStyles(plan, 'src/style.css')
   vueFiles(plan)
-  add('src/app.vue', multi
-    ? `<script setup${lang}>\nimport ThemeSwitcher from './components/ui/ThemeSwitcher.vue';\n</script>\n\n<template>\n  <NuxtPage />\n  <ThemeSwitcher />\n</template>\n`
-    : '<template>\n  <NuxtPage />\n</template>\n')
+  add('src/app.vue', t`
+${(multi || menu) && t`
+<script setup${lang}>
+${menu && "import SiteNav from './components/ui/SiteNav.vue';"}
+${multi && "import ThemeSwitcher from './components/ui/ThemeSwitcher.vue';"}
+${menu && "import { pageTitle } from './config/navigation';\n\nconst route = useRoute();\nuseHead({ title: () => pageTitle(route.path) });"}
+</script>
+`}
+
+<template>
+  <NuxtPage />
+  ${menu && '<SiteNav />'}
+  ${multi && '<ThemeSwitcher />'}
+</template>
+`)
   const page = (path: string, name: string, from: string) => add(`src/pages/${path}.vue`, `<script setup${lang}>\nimport ${name} from '${from}';\n</script>\n\n<template>\n  <${name} />\n</template>\n`)
-  page('index', template.component, itemPath(template, '../', '.vue'))
+  for (const p of plan.pages) page(p.path || 'index', p.view, pagePath(p, '../', '.vue'))
   if (plan.showcase) page('library', 'Library', '../views/Library.vue')
   if (plan.examples) page('examples', 'Examples', '../examples/Examples.vue')
   if (has('eslint'))

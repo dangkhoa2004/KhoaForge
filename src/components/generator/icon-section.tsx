@@ -46,7 +46,7 @@ export function IconSection({ onDownload }: IconSectionProps) {
   const on = new Set(selectedIcons)
   const custom = !ICON_COLORS.includes(iconColor)
   const n = selectedIcons.length
-  const { colors } = themeOf(config.defaultThemeId)
+  const { colors } = themeOf(config.defaultThemeId, config.customThemes)
   const color = iconColor === 'accent' || iconColor === 'muted' ? colors[iconColor] : iconColor === 'currentColor' ? colors.text : iconColor
   return (
     <div id="g-icon">

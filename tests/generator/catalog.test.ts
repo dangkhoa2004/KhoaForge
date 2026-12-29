@@ -2,21 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { BADGES, TONES } from '../../src/generator/catalog/badges.ts'
 import { ICONS } from '../../src/generator/catalog/library.ts'
-import { THEMES, TOKENS } from '../../src/generator/catalog/themes.ts'
+import { customTheme, fixColors, newTheme, THEMES, TOKENS, weakPairs } from '../../src/generator/catalog/themes.ts'
 import { NPM } from '../../src/generator/catalog/versions.ts'
+import { contrast, mix, type Rgb } from '../../src/generator/core/contrast.ts'
 
-type Color = string | number[]
-const rgb = (hex: string) => hex.match(/[a-f\d]{2}/gi)!.map((x) => parseInt(x, 16))
-const mix = (a: string, b: string, share: number) => rgb(a).map((v, i) => v * share + rgb(b)[i] * (1 - share))
-const light = (c: Color) =>
-  (typeof c === 'string' ? rgb(c) : c).reduce((sum, v, i) => {
-    const x = v / 255
-    return sum + (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4) * [0.2126, 0.7152, 0.0722][i]
-  }, 0)
-const contrast = (a: Color, b: Color) => {
-  const [x, y] = [light(a) + 0.05, light(b) + 0.05]
-  return Math.max(x / y, y / x)
-}
+type Color = string | Rgb
 
 test('every theme defines every token with readable contrast', () => {
   for (const { id, colors: c } of THEMES) {
@@ -33,6 +23,20 @@ test('every theme defines every token with readable contrast', () => {
       atLeast(4.5, c[tone], mix(c[tone], c.canvas, 0.1), tone + ' soft badge')
       atLeast(4.5, c.canvas, c[tone], tone + ' solid badge')
     }
+  }
+})
+
+test('unreadable colours of an own theme are found and repaired', () => {
+  for (const base of THEMES) assert.deepEqual(weakPairs(newTheme(base, [], 'x')!.colors), [], base.id)
+  const own = newTheme(THEMES[0], [], 'x')!
+  for (const canvas of ['#ffffff', '#000000', '#ffe600', '#101820', '#3a0ca3']) {
+    const colors = { ...own.colors, canvas, card: canvas, soft: canvas, text: canvas, muted: canvas, accent: canvas }
+    assert.deepEqual(new Set(weakPairs(colors).map((x) => x.color)), new Set(['text', 'muted', 'accent']))
+    const fixed = fixColors(colors)
+    assert.deepEqual(weakPairs(fixed), [], canvas)
+    const { colors: all } = customTheme({ ...own, colors: fixed })
+    assert(contrast(all['on-accent'], all.accent) >= 4.5, canvas)
+    for (const tone of ['success', 'warning', 'error', 'info'] as const) assert(contrast(all[tone], canvas) >= 4.5, canvas + tone)
   }
 })
 

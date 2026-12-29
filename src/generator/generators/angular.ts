@@ -1,17 +1,17 @@
 import type { LibraryItem, Plan, PlanBadge } from '../types.ts'
 import type { IconRecord } from '../../lib/types.ts'
 import { templateHtml, entities } from '../core/markup.ts'
-import { json, t, xml } from '../core/text.ts'
+import { json, jsString, t, xml } from '../core/text.ts'
 import { badgeFile } from './badge.ts'
 import { iconFiles } from './icons.ts'
-import { itemFiles, itemPath, LEAD, showcase, structureOf, themeFiles } from './library.ts'
+import { blockImports, composed, itemFiles, itemPath, LEAD, markOf, navigationFile, pagePath, showcase, structureOf, themeFiles, titleOf, viewFiles } from './library.ts'
 import { commonFiles, describe, dockerStatic, FAVICON, packageJson, playwright, themeScript } from './node.ts'
 import { itemDir, writeStyles } from './styles.ts'
 
 const selector = (item: LibraryItem) => 'app-' + item.id
 
 export default function generate(plan: Plan) {
-  const { add, has, multi, config, template, components, icons, badges } = plan
+  const { add, has, multi, menu, home, config, components, icons, badges } = plan
   plan.testCommand = 'ng test --no-watch'
   packageJson(plan, { dev: 'ng serve', build: 'ng build', preview: 'ng serve --configuration production', typecheck: 'ngc -p tsconfig.app.json --noEmit' })
   add('angular.json', json({
@@ -144,6 +144,45 @@ export class ThemeSwitcher {
   }
 }
 `)
+  navigationFile(plan, { titles: false })
+  if (menu)
+    add('src/components/ui/site-nav.ts', t`
+import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { pages } from '../../config/navigation';
+
+@Component({
+  selector: 'app-site-nav',
+  imports: [RouterLink, RouterLinkActive],
+  template: \`
+    <nav class="app site-nav" aria-label="Pages">
+      <ul>
+        @for (page of pages; track page.path) {
+          <li>
+            <a [routerLink]="page.path" routerLinkActive ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">{{ page.name }}</a>
+          </li>
+        }
+      </ul>
+    </nav>
+  \`,
+})
+export class SiteNav {
+  protected readonly pages = pages;
+}
+`)
+  viewFiles(plan, '.html', (_, tags) => `<main class="page-blocks">\n  ${tags.replaceAll('\n', '\n  ')}\n</main>\n`, (c) => `<${selector(c)} />`)
+  for (const page of composed(plan))
+    add(`src/views/${page.view}.ts`, t`
+import { Component } from '@angular/core';
+${blockImports(page, (c) => `import { ${c.component} } from '${itemPath(c, '../', '')}';`)}
+
+@Component({
+  selector: 'app-${page.path || 'home'}-view',
+  imports: [${page.blocks.map((c) => c.component).join(', ')}],
+  templateUrl: './${page.view}.html',
+})
+export class ${page.view} {}
+`)
   if (plan.showcase) {
     const used = [badges.length && 'Badge', icons.length && 'Icon', 'RouterLink', ...components.map((c) => c.component)].filter(Boolean)
     add('src/views/Library.html', showcase(plan, {
@@ -169,10 +208,11 @@ export class Library {}
   }
   add('src/app/routes.ts', t`
 import { Routes } from '@angular/router';
-import { ${template.component} } from '${itemPath(template, '../', '')}';
+import { ${home.view} } from '${pagePath(home, '../', '')}';
 
 export const routes: Routes = [
-  { path: '', component: ${template.component} },
+  { path: '', ${menu && `title: ${jsString(titleOf(plan, home))}, `}component: ${home.view} },
+  ${plan.pages.filter((page) => page.path).map((page) => `{ path: '${page.path}', title: ${jsString(titleOf(plan, page))}, loadComponent: () => import('${pagePath(page, '../', '')}').then((m) => m.${page.view}) },`).join('\n')}
   ${plan.showcase && "{ path: 'library', loadComponent: () => import('../views/Library').then((m) => m.Library) },"}
   { path: '**', redirectTo: '' },
 ];
@@ -180,12 +220,13 @@ export const routes: Routes = [
   add('src/app/app.ts', t`
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+${menu && "import { SiteNav } from '../components/ui/site-nav';"}
 ${multi && "import { ThemeSwitcher } from '../components/ui/theme-switcher';"}
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet${multi && ', ThemeSwitcher'}],
-  template: \`<router-outlet />${multi && '<app-theme-switcher />'}\`,
+  imports: [RouterOutlet${menu && ', SiteNav'}${multi && ', ThemeSwitcher'}],
+  template: \`<router-outlet />${menu && '<app-site-nav />'}${multi && '<app-theme-switcher />'}\`,
 })
 export class App {}
 `)
@@ -213,9 +254,9 @@ import { routes } from './routes';
 describe('App', () => {
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter(routes)] }));
 
-  it('renders the template', async () => {
+  it('renders the home page', async () => {
     const harness = await RouterTestingHarness.create('/');
-    expect(harness.routeNativeElement?.querySelector('.kf-${template.id}')?.children.length).toBeGreaterThan(0);
+    expect(harness.routeNativeElement?.querySelector('.${markOf(home)}')?.children.length).toBeGreaterThan(0);
   });
   ${plan.showcase && `
   it('renders the library page', async () => {
@@ -245,6 +286,6 @@ export default defineConfig([
 `)
   playwright(plan, 4200)
   dockerStatic(plan, 'dist/browser', { fallback: '/index.html' })
-  plan.paths = { icon: '<app-icon name="ID" />', badge: '<app-badge variant="ID">TEXT</app-badge>', item: itemDir(template) }
+  plan.paths = { icon: '<app-icon name="ID" />', badge: '<app-badge variant="ID">TEXT</app-badge>', item: itemDir(plan.items[0]) }
   commonFiles(plan, { port: 4200, ignore: ['/.angular/'], structure: structureOf(plan, [['src/app', 'the root component, its routes and tests']]) })
 }

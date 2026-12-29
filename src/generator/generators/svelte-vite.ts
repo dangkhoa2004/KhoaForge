@@ -1,12 +1,12 @@
 import type { Plan } from '../types.ts'
 import { present, t } from '../core/text.ts'
-import { itemPath, structureOf } from './library.ts'
+import { markOf, pagePath, pageViews, structureOf } from './library.ts'
 import { commonFiles, hasExamples, packageJson, viteFiles, viteHtml } from './node.ts'
 import { writeStyles } from './styles.ts'
 import { svelteFiles, WARNINGS } from './svelte.ts'
 
 export default function generate(plan: Plan) {
-  const { add, has, ts, x, T, multi, themes, defaultTheme, template, showcase } = plan
+  const { add, has, ts, x, T, multi, menu, home, themes, defaultTheme, showcase } = plan
   const lang = ts ? ' lang="ts"' : ''
   plan.examples = hasExamples(plan)
   plan.prettier = { plugins: ['prettier-plugin-svelte'] }
@@ -59,17 +59,21 @@ import App from './App.svelte';
 
 export default mount(App, { target: document.getElementById('app')${ts && '!'} });
 `)
-  const pages = present([showcase && ['library', 'Library'], plan.examples && ['examples', 'Examples']])
+  const pages = present([...plan.pages.filter((page) => page.path).map((page) => [page.path, page.view]), showcase && ['library', 'Library'], plan.examples && ['examples', 'Examples']])
   add('src/App.svelte', t`
 <script${lang}>
+  ${menu && "import SiteNav from './components/ui/SiteNav.svelte';"}
   ${multi && "import ThemeSwitcher from './components/ui/ThemeSwitcher.svelte';"}
   ${plan.examples && "import Examples from './examples/Examples.svelte';"}
-  import ${template.component} from '${itemPath(template, './', '.svelte')}';
+  ${menu && "import { pageTitle } from './config/navigation';"}
+  ${pageViews(plan).map((page) => `import ${page.view} from '${pagePath(page, './', '.svelte')}';`).join('\n')}
   ${showcase && "import Library from './views/Library.svelte';"}
   ${pages.length > 0 && '\nconst path = window.location.pathname.slice(import.meta.env.BASE_URL.length);'}
+  ${menu && "document.title = pageTitle('/' + path);"}
 </script>
 
-${pages.length ? pages.map(([path, name], i) => `{${i ? ':else ' : '#'}if path === '${path}'}\n  <${name} />`).join('\n') + `\n{:else}\n  <${template.component} />\n{/if}` : `<${template.component} />`}
+${pages.length ? pages.map(([path, name], i) => `{${i ? ':else ' : '#'}if path === '${path}'}\n  <${name} />`).join('\n') + `\n{:else}\n  <${home.view} />\n{/if}` : `<${home.view} />`}
+${menu && '<SiteNav />'}
 ${multi && '<ThemeSwitcher />'}
 `)
   if (has('vitest')) {
@@ -78,11 +82,11 @@ ${multi && '<ThemeSwitcher />'}
 import { ${multi && 'fireEvent, '}render${multi && ', screen'} } from '@testing-library/svelte';
 import { expect, test } from 'vitest';
 ${multi && "import ThemeSwitcher from './components/ui/ThemeSwitcher.svelte';"}
-import ${template.component} from '${itemPath(template, './', '.svelte')}';
+import ${home.view} from '${pagePath(home, './', '.svelte')}';
 
-test('renders the template', () => {
-  const { container } = render(${template.component});
-  expect(container.querySelector('.kf-${template.id}')?.children.length).toBeGreaterThan(0);
+test('renders the home page', () => {
+  const { container } = render(${home.view});
+  expect(container.querySelector('.${markOf(home)}')?.children.length).toBeGreaterThan(0);
 });
 
 ${multi && `test('switches the theme', async () => {

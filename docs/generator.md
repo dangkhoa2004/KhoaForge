@@ -28,6 +28,22 @@ Trang `/generator/` tạo dự án frontend hoàn chỉnh trong trình duyệt, 
 
 Bản Flutter Web hiển thị component và template trong iframe. Icon, badge và theme là widget Dart thật.
 
+## Trang
+
+`config.pages` là danh sách trang, trang đầu tiên là trang chủ. Mỗi trang dùng một template (`templateId`) hoặc các component xếp từ trên xuống (`blocks`). Một dự án có tối đa 12 trang.
+
+- Trang ghép thành view riêng, ví dụ `src/views/HomeView`. Template dùng thẳng component của nó.
+- Từ hai trang, dự án có menu và route của chính framework. React + Vite và Vue + Vite tự thêm React Router hoặc Vue Router. Svelte + Vite đọc `location.pathname`, bản HTML có một tệp `.html` cho mỗi trang.
+- Tên và đường dẫn được kiểm tra trong `core/validate.ts`. Đường dẫn chỉ có một đoạn, và một số tên như `library`, `api` hay `con` đã có người dùng.
+- Trong trang ghép, component cao bằng nội dung của nó (`--item-height` trong `library/base.css`).
+- Nút và liên kết bên trong component là mẫu, chưa trỏ tới các trang của dự án.
+
+## Theme riêng
+
+`config.customThemes` có tối đa 5 theme: bảy màu, độ bo góc và một font có sẵn trên máy người xem. Màu chữ trên nền nhấn và màu trạng thái được tính từ các màu đó (`catalog/themes.ts`).
+
+`core/contrast.ts` tính độ tương phản theo WCAG. Giao diện cảnh báo các cặp màu khó đọc và có thể tự sửa, nhưng không chặn việc tải. Mẫu có bảng màu riêng cũng giữ nguyên góc và font. CSS chỉ chứa `--roundness` và `--theme-font` khi có theme đổi góc hoặc font.
+
 ## Dự án được hỗ trợ
 
 | Framework | Ngôn ngữ | Cách cài |

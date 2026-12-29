@@ -27,6 +27,9 @@ export function resolve(config: Config): Resolution {
       })
     } else active.add(id)
   }
+  // Several pages need a router, which only these two do not bring along.
+  const router = { 'react-vite': 'react-router', 'vue-vite': 'vue-router' }[framework as string]
+  if (router && config.pages.length > 1) active.add(router)
   const selected = ORDER.filter((id) => active.has(id))
   const groups = new Map<string, string[]>()
   for (const id of selected) {

@@ -1,9 +1,9 @@
 // The projects that test-generated.ts builds and check-built.ts opens.
 import { BADGES } from '../src/generator/catalog/badges.ts'
 import { COMPONENT_IDS, ICON_IDS } from '../src/generator/catalog/library.ts'
-import { THEME_IDS } from '../src/generator/catalog/themes.ts'
-import { defaultConfig } from '../src/generator/core/validate.ts'
-import type { Config, ConfigInput } from '../src/generator/types.ts'
+import { newTheme, THEME_IDS, themeOf } from '../src/generator/catalog/themes.ts'
+import { defaultConfig, validate } from '../src/generator/core/validate.ts'
+import type { ConfigInput } from '../src/generator/types.ts'
 
 const TOOLS = ['tailwind', 'vitest', 'playwright', 'eslint', 'prettier', 'docker', 'github-actions']
 const js: ConfigInput = { language: 'javascript' }
@@ -12,6 +12,16 @@ const full: ConfigInput = {
   badgeOptions: { custom: { text: `<b> {x} & @"it's" $y`, tone: 'error', size: 'lg', shape: 'square' }, success: { icon: 'home' } },
 }
 const some: ConfigInput = { selectedComponents: ['holo-card', 'invoice-table', 'markdown-pad'], themeIds: ['light', 'dark'], selectedIcons: ['home', 'search'], selectedBadges: ['success', 'count'] }
+// Several pages, two of them made of components, and a theme of its own.
+const site: ConfigInput = {
+  pages: [
+    { path: '', name: 'Trang chủ', templateId: '', blocks: ['mega-navbar', 'aurora-mesh', 'pro-pricing', 'studio-footer'] },
+    { path: 'bang-gia', name: `Giá "A" & <b>'s {x} @y $z`, templateId: '', blocks: ['plan-comparison', 'faq-stack'] },
+    { path: 'blog', name: 'Blog', templateId: 'field-notes', blocks: [] },
+    { path: 'dang-nhap', name: 'Đăng nhập', templateId: 'curtain-auth', blocks: [] },
+  ],
+  customThemes: [{ ...newTheme(themeOf('light'), [], 'Biển Đêm')!, radius: 0.5, font: 'serif' }], themeIds: ['dark', 'custom-1'],
+}
 
 export const MATRIX: Record<string, ConfigInput> = {
   'react-full': { framework: 'react-vite', ...full, templateId: 'saas-landing', deps: [...TOOLS, 'motion', 'radix', 'react-router', 'zustand', 'tanstack-query', 'axios', 'react-hook-form', 'zod'] },
@@ -40,11 +50,23 @@ export const MATRIX: Record<string, ConfigInput> = {
   'vaadin-minimal': { framework: 'vaadin', templateId: 'saas-landing' },
   'flutter-full': { framework: 'flutter-web', ...full, templateId: 'bento-app', deps: ['github-actions'] },
   'flutter-minimal': { framework: 'flutter-web', templateId: 'deep-ocean' },
+  'react-site': { framework: 'react-vite', ...site, deps: ['eslint', 'vitest'] },
+  'vue-site': { framework: 'vue-vite', ...site, deps: ['eslint', 'vitest'] },
+  'svelte-site': { framework: 'svelte-vite', ...site, deps: ['eslint', 'vitest'] },
+  'next-site': { framework: 'nextjs', ...site, deps: ['eslint', 'vitest'] },
+  'angular-site': { framework: 'angular', ...site, deps: ['eslint', 'vitest'] },
+  'nuxt-site': { framework: 'nuxt', ...site, deps: ['eslint'] },
+  'sveltekit-site': { framework: 'sveltekit', ...site, deps: ['eslint'] },
+  'astro-site': { framework: 'astro', ...site, deps: ['eslint'] },
+  'html-site': { framework: 'html', ...site },
+  'blazor-site': { framework: 'blazor', ...site },
+  'vaadin-site': { framework: 'vaadin', ...site },
+  'flutter-site': { framework: 'flutter-web', ...site },
 }
 
 export function configOf(id: string, templateId?: string) {
-  const config = { ...defaultConfig(MATRIX[id].framework), ...MATRIX[id], name: 'kf-' + id, author: `Ada "Quote" O'Neil`, description: `Checks <b>, {braces}, "quotes", it's & @at \`ticks\` \${x} $y </script>` } as Config
-  if (templateId) config.templateId = templateId
+  const { config, errors } = validate({ ...defaultConfig(MATRIX[id].framework), ...MATRIX[id], ...(templateId && { templateId }), name: 'kf-' + id, author: `Ada "Quote" O'Neil`, description: `Checks <b>, {braces}, "quotes", it's & @at \`ticks\` \${x} $y </script>` })
+  if (!config) throw Error(`${id}: ${JSON.stringify(errors)}`)
   config.defaultThemeId = config.themeIds.at(-1)!
   return config
 }

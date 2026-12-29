@@ -1,9 +1,11 @@
 // Files shared by every npm-based project: manifest, README, tooling, CI and Docker.
-import type { Falsy, FrameworkId, Package, Paths, Plan, StructureEntry } from '../types.ts'
+import type { Falsy, FrameworkId, Package, Paths, Plan, PlanPage, StructureEntry } from '../types.ts'
 import { ACTIONS, CATALOG, NGINX_IMAGE, PACKAGE_MANAGERS, SITE } from '../catalog/versions.ts'
 import { DEPENDENCIES, EXAMPLES } from '../catalog/dependencies.ts'
 import { FRAMEWORKS } from '../catalog/frameworks.ts'
 import { json, jsString, markdown, t, xml } from '../core/text.ts'
+import { markOf } from './library.ts'
+import { itemDir } from './styles.ts'
 
 export const manager = (plan: Plan) => {
   const pm = plan.config.packageManager ?? 'npm'
@@ -156,13 +158,14 @@ const DESCRIBE: Record<string, string> = {
 const code = (...lines: (string | Falsy)[]) => '```sh\n' + lines.filter(Boolean).join('\n') + '\n```'
 
 export function contents(plan: Plan) {
-  const { config, badges, multi, themes, defaultTheme, template, components, icons } = plan
+  const { config, badges, multi, menu, pages, themes, defaultTheme, components, icons } = plan
+  const design = (page: PlanPage) => page.template?.name ?? page.blocks.map((b) => b.name).join(', ')
   return t`
 ## What is inside
 
 - Framework: ${FRAMEWORKS[config.framework].name} ${config.version}
-- Template: ${template.name}
-${components.length > 0 && `- Components: ${components.length > 20 ? components.length : components.map((c) => c.name).join(', ')}`}
+${menu ? `- Pages:\n${pages.map((page) => `  - \`/${page.path}\` ${markdown(page.name)}: ${design(page)}`).join('\n')}` : pages[0].template ? `- Template: ${design(pages[0])}` : `- Page made of: ${design(pages[0])}`}
+${components.length > 0 && `- Components on the library page: ${components.length > 20 ? components.length : components.map((c) => c.name).join(', ')}`}
 - ${multi ? `Themes: ${themes.map((x) => x.name).join(', ')} (default: ${defaultTheme.name})` : `Theme: ${defaultTheme.name}`}
 ${icons.length > 0 && `- Icons: ${icons.length}`}
 ${badges.length > 0 && `- Badges: ${badges.map((b) => b.id).join(', ')}`}
@@ -173,8 +176,8 @@ Template, components, themes and icons come from the [KhoaForge library](${SITE}
 }
 // `paths` says where a framework keeps the files that the text mentions.
 export const customise = (plan: Plan, paths: Paths = {}) => {
-  const { multi, badges, icons, showcase, template } = plan
-  const { page = '`/library`', themes = 'src/themes/themes.css', item = 'src/templates/' + template.id, register = `its entry to \`src/themes/theme-config.${plan.x}\``, badge = '<Badge variant="ID">TEXT</Badge>', icon = '<Icon name="ID" />' } = paths
+  const { multi, menu, badges, icons, showcase, templates, items } = plan
+  const { navigation = `\`src/config/navigation.${plan.x}\` lists them, and each one has a route of its own.`, page = '`/library`', themes = 'src/themes/themes.css', item = itemDir(items[0]), register = `its entry to \`src/themes/theme-config.${plan.x}\``, badge = '<Badge variant="ID">TEXT</Badge>', icon = '<Icon name="ID" />' } = paths
   return t`
 ## Working with the library
 
@@ -182,9 +185,11 @@ ${showcase && `Open ${page} to see the selected components, icons and badges.`}
 
 Every item has its markup, its styles and its script side by side, for example in \`${item}\`. The styles use \`@scope\`, so they only apply inside the item. The script sees its own element as if it were a whole page and stops when the item leaves the page. \`@scope\` needs Chrome 118, Safari 17.4, Firefox 146 or newer.
 
+${menu && `## Pages\n\nThe menu in the corner links the pages. ${navigation} Buttons and links inside the library items are samples, so point them to your pages where you need them.`}
+
 ## Themes
 
-\`${themes}\` holds the colours. ${template.themed ? '' : 'This template has a palette of its own, so a theme only changes the parts around it. '}Items follow a theme where they use \`--canvas\`, \`--card\`, \`--soft\`, \`--text\`, \`--muted\` or \`--accent\`.
+\`${themes}\` holds the colours. ${templates.some((x) => !x.themed) ? `${templates.filter((x) => !x.themed).map((x) => x.name).join(', ')} ${templates.filter((x) => !x.themed).length > 1 ? 'have palettes of their own' : 'has a palette of its own'}, so a theme only changes the parts around it. ` : ''}Items follow a theme where they use \`--canvas\`, \`--card\`, \`--soft\`, \`--text\`, \`--muted\` or \`--accent\`.
 
 ${multi && `Visitors pick a theme with the switcher. The choice is stored in \`localStorage\` as \`${storageKey(plan)}\` and applied before the first paint. To add a theme, copy a block in \`themes.css\` and add ${register}.`}
 
@@ -427,7 +432,7 @@ test: {
 
 export function playwright(plan: Plan, port: number) {
   if (!plan.has('playwright')) return
-  const { x, multi, themes, defaultTheme } = plan
+  const { x, multi, menu, pages, themes, defaultTheme } = plan
   const other = themes.find((theme) => theme !== defaultTheme)
   plan.add(`playwright.config.${x}`, t`
 import { defineConfig, devices } from '@playwright/test';
@@ -448,10 +453,22 @@ export default defineConfig({
   plan.add(`e2e/home.spec.${x}`, t`
 import { expect, test } from '@playwright/test';
 
-test('the page shows the template', async ({ page }) => {
+test('the home page shows its design', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.kf-${plan.template.id}')).toBeVisible();
+  await expect(page.locator('.${markOf(plan.home)}')).toBeVisible();
 });
+
+${menu && `test('the menu leads to every page', async ({ page }) => {
+  await page.goto('/');
+  for (const [name, mark] of [
+${pages.map((p) => `    [${jsString(p.name)}, '${markOf(p)}'],`).join('\n')}
+  ]) {
+    const link = page.locator('.site-nav').getByRole('link', { name, exact: true });
+    await link.click();
+    await expect(link).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('.' + mark)).toBeAttached();
+  }
+});`}
 
 ${multi && `test('the chosen theme survives a reload', async ({ page }) => {
   await page.goto('/');

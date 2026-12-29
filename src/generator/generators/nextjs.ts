@@ -3,7 +3,7 @@ import { t } from '../core/text.ts'
 import { CATALOG } from '../catalog/versions.ts'
 import { commonFiles, dockerBuild, dockerIgnore, FAVICON, hasExamples, hasTasks, packageJson, playwright, themeScript } from './node.ts'
 import { reactFiles, reactTests } from './react.ts'
-import { itemPath, structureOf } from './library.ts'
+import { pagePath, structureOf } from './library.ts'
 import { writeStyles } from './styles.ts'
 
 export default function generate(plan: Plan) {
@@ -75,6 +75,7 @@ export default nextConfig;
 ${ts && "import type { Metadata } from 'next';\nimport type { ReactNode } from 'react';"}
 import { project } from '../config/project';
 import './globals.css';
+${plan.menu && "import { SiteNav } from '../components/ui/SiteNav';"}
 ${multi && "import { ThemeSwitcher } from '../components/ui/ThemeSwitcher';\nimport { ThemeProvider } from '../themes/ThemeProvider';"}
 
 export const metadata${plan.T(': Metadata')} = {
@@ -89,20 +90,26 @@ export default function RootLayout({ children }${plan.T(': { children: ReactNode
     <html lang="en" data-scroll-behavior="smooth"${multi && ' suppressHydrationWarning'}>
       ${multi && '<head>\n  <script dangerouslySetInnerHTML={{ __html: themeScript }} />\n</head>'}
       <body>
-        ${multi ? '<ThemeProvider>\n  {children}\n  <ThemeSwitcher />\n</ThemeProvider>' : '{children}'}
+        ${multi ? `<ThemeProvider>\n  {children}${plan.menu ? '\n  <SiteNav />' : ''}\n  <ThemeSwitcher />\n</ThemeProvider>` : plan.menu ? '{children}\n<SiteNav />' : '{children}'}
       </body>
     </html>
   );
 }
 `)
-  const { template } = plan
-  add(`src/app/page.${x}x`, t`
-import { ${template.component} } from '${itemPath(template, '../', '')}';
+  for (const page of plan.pages) {
+    const up = page.path ? '../../' : '../'
+    add(`src/app/${page.path && page.path + '/'}page.${x}x`, t`
+${page.path && ts && "import type { Metadata } from 'next';"}
+${page.path && `import { pageTitle } from '${up}config/navigation';`}
+import { ${page.view} } from '${pagePath(page, up, '')}';
+
+${page.path && `export const metadata${plan.T(': Metadata')} = { title: pageTitle('/${page.path}') };`}
 
 export default function Page() {
-  return <${template.component} />;
+  return <${page.view} />;
 }
 `)
+  }
   if (plan.showcase)
     add(`src/app/library/page.${x}x`, t`
 import { Library } from '../../views/Library';

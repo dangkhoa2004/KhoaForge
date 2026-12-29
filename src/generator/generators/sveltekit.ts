@@ -1,12 +1,12 @@
 import type { Plan } from '../types.ts'
 import { t, xml } from '../core/text.ts'
-import { itemPath, structureOf } from './library.ts'
+import { pagePath, structureOf } from './library.ts'
 import { commonFiles, dockerStatic, describe, FAVICON, hasExamples, packageJson, playwright, themeScript } from './node.ts'
 import { writeStyles } from './styles.ts'
 import { svelteFiles, WARNINGS } from './svelte.ts'
 
 export default function generate(plan: Plan) {
-  const { add, has, ts, x, multi, template } = plan
+  const { add, has, ts, x, multi, menu } = plan
   const lang = ts ? ' lang="ts"' : ''
   plan.examples = hasExamples(plan)
   plan.prettier = { plugins: ['prettier-plugin-svelte'] }
@@ -71,23 +71,26 @@ export default defineConfig({
   add(`src/routes/+layout.${x}`, 'export const prerender = true;\n')
   add('src/routes/+layout.svelte', t`
 <script${lang}>
+  ${menu && "import { page } from '$app/state';"}
   import '../app.css';
   ${ts && "import type { Snippet } from 'svelte';"}
+  ${menu && "import SiteNav from '../components/ui/SiteNav.svelte';"}
   ${multi && "import ThemeSwitcher from '../components/ui/ThemeSwitcher.svelte';"}
-  import { project } from '../config/project';
+  ${menu ? "import { pageTitle } from '../config/navigation';" : "import { project } from '../config/project';"}
 
   let { children }${ts && ': { children: Snippet }'} = $props();
 </script>
 
 <svelte:head>
-  <title>{project.name}</title>
+  <title>{${menu ? 'pageTitle(page.url.pathname)' : 'project.name'}}</title>
 </svelte:head>
 
 {@render children()}
+${menu && '<SiteNav />'}
 ${multi && '<ThemeSwitcher />'}
 `)
   const page = (path: string, name: string, from: string) => add(`src/routes/${path}+page.svelte`, `<script${lang}>\n  import ${name} from '${from}';\n</script>\n\n<${name} />\n`)
-  page('', template.component, itemPath(template, '../', '.svelte'))
+  for (const p of plan.pages) page(p.path && p.path + '/', p.view, pagePath(p, p.path ? '../../' : '../', '.svelte'))
   if (plan.showcase) page('library/', 'Library', '../../views/Library.svelte')
   if (plan.examples) page('examples/', 'Examples', '../../examples/Examples.svelte')
   if (has('eslint'))

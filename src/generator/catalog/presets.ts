@@ -8,6 +8,15 @@ interface Preset {
 }
 const preset = (id: string, name: string, framework: FrameworkId, config: ConfigInput): Preset => ({ id, name, config: { framework, name: id + '-app', ...config } })
 export const PRESETS = [
+  preset('site', 'React Website', 'react-vite', {
+    pages: [
+      { path: '', name: 'Home', templateId: '', blocks: ['mega-navbar', 'aurora-mesh', 'feature-grid', 'quote-carousel', 'newsletter-cta', 'studio-footer'] },
+      { path: 'pricing', name: 'Pricing', templateId: '', blocks: ['pro-pricing', 'plan-comparison', 'faq-stack'] },
+      { path: 'blog', name: 'Blog', templateId: 'field-notes', blocks: [] },
+      { path: 'login', name: 'Log in', templateId: 'curtain-auth', blocks: [] },
+    ],
+    themeIds: ['light', 'dark'], defaultThemeId: 'light', deps: ['eslint', 'vitest'],
+  }),
   preset('saas', 'React SaaS', 'react-vite', {
     templateId: 'saas-landing', themeIds: ['dark', 'light', 'ocean'], defaultThemeId: 'dark',
     selectedComponents: ['pro-pricing', 'feature-grid', 'newsletter-cta'], selectedIcons: ['home', 'user', 'chart'],

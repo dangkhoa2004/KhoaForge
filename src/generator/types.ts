@@ -60,6 +60,27 @@ export interface Theme {
   description: string
   scheme: 'light' | 'dark'
   colors: Record<Token, string>
+  // Only themes that people make themselves have these. 1 keeps the corners as designed.
+  radius?: number
+  font?: FontId
+}
+export type FontId = 'sans' | 'humanist' | 'geometric' | 'serif' | 'mono'
+export type CustomColor = 'canvas' | 'card' | 'soft' | 'text' | 'muted' | 'accent' | 'line'
+export interface CustomTheme {
+  id: string
+  name: string
+  colors: Record<CustomColor, string>
+  radius: number
+  font: FontId
+}
+
+// One address of the project. It shows a template, or components from top to bottom.
+export interface Page {
+  // The part after the slash. The first page is the home page, whose path is empty.
+  path: string
+  name: string
+  templateId: string
+  blocks: string[]
 }
 
 export type Tone = 'success' | 'warning' | 'error' | 'info' | 'accent' | 'text' | 'muted'
@@ -96,10 +117,11 @@ export interface Config {
   description: string
   projectVersion: string
   author: string
-  templateId: string
+  pages: Page[]
   selectedComponents: string[]
   themeIds: string[]
   defaultThemeId: string
+  customThemes: CustomTheme[]
   selectedIcons: string[]
   iconSize: number
   iconStroke: number
@@ -109,7 +131,8 @@ export interface Config {
   deps: string[]
 }
 // What callers pass in. Validation accepts anything and reports what it cannot use.
-export type ConfigInput = Partial<Omit<Config, 'badgeOptions'>> & { badgeOptions?: Record<string, Partial<BadgeOptions>> }
+// `templateId` is short for a home page with that template. Older links and stored data use it.
+export type ConfigInput = Partial<Omit<Config, 'badgeOptions'>> & { templateId?: string; badgeOptions?: Record<string, Partial<BadgeOptions>> }
 
 export interface FixStep {
   add?: string
@@ -146,6 +169,14 @@ export interface ProjectFile {
 }
 export type Add = (path: string, content: string, options?: { executable?: boolean }) => void
 
+export interface PlanPage {
+  path: string
+  name: string
+  // The component that shows the page: the template itself, or a view that holds the blocks.
+  view: string
+  template?: LibraryItem
+  blocks: LibraryItem[]
+}
 // Everything the generators read.
 export interface Plan {
   config: Config
@@ -161,8 +192,16 @@ export interface Plan {
   multi: boolean
   icons: IconRecord[]
   badges: PlanBadge[]
-  template: LibraryItem
+  pages: PlanPage[]
+  home: PlanPage
+  // Whether the project has several pages, and with them a menu.
+  menu: boolean
+  // Whether a theme changes corners or fonts, so that the styles have to leave them open.
+  shaped: boolean
+  templates: LibraryItem[]
+  // The selected components, which the library page shows.
   components: LibraryItem[]
+  // Every library item in the project, whichever page uses it.
   items: LibraryItem[]
   showcase: boolean
   add: Add
@@ -176,6 +215,8 @@ export interface Plan {
 }
 // How the README of a framework names the parts of the project.
 export interface Paths {
+  // A sentence about where the pages of the menu are listed.
+  navigation?: string
   page?: string
   themes?: string
   item?: string

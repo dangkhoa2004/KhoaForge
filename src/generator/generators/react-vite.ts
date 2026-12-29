@@ -2,7 +2,7 @@ import type { Plan } from '../types.ts'
 import { present, t } from '../core/text.ts'
 import { commonFiles, hasExamples, packageJson, viteFiles, viteHtml, VITE_URL } from './node.ts'
 import { reactFiles, reactTests } from './react.ts'
-import { itemPath, structureOf } from './library.ts'
+import { pagePath, pageViews, structureOf } from './library.ts'
 import { writeStyles } from './styles.ts'
 
 export default function generate(plan: Plan) {
@@ -62,28 +62,43 @@ createRoot(document.getElementById('root')${ts && '!'}).render(
   ${tree},
 );
 `)
-  const { template, showcase } = plan
-  const pages = present([showcase && ['library', 'Library'], plan.examples && ['examples', 'Examples']])
+  const { home, menu, showcase } = plan
+  const extra = present([showcase && ['library', 'Library'], plan.examples && ['examples', 'Examples']])
+  const routes = [...plan.pages.filter((page) => page.path).map((page) => [page.path, page.view]), ...extra]
   const imports = t`
-${router && "import { Link, Route, Routes } from 'react-router';"}
+${menu && "import { useEffect } from 'react';"}
+${router && `import { Link, Route, Routes${menu ? ', useLocation, useNavigationType' : ''} } from 'react-router';`}
+${menu && "import { SiteNav } from './components/ui/SiteNav';"}
 ${multi && "import { ThemeSwitcher } from './components/ui/ThemeSwitcher';"}
+${menu && "import { pageTitle } from './config/navigation';"}
 ${plan.examples && "import { Examples } from './examples/Examples';"}
-import { ${template.component} } from '${itemPath(template, './', '')}';
+${pageViews(plan).map((page) => `import { ${page.view} } from '${pagePath(page, './', '')}';`).join('\n')}
 ${showcase && "import { Library } from './views/Library';"}
 `
-  const withSwitcher = (content: string) => (multi ? `<>\n  ${content.replaceAll('\n', '\n  ')}\n  <ThemeSwitcher />\n</>` : content)
+  const around = (content: string) => (multi || menu ? `<>\n  ${content.replaceAll('\n', '\n  ')}${menu ? '\n  <SiteNav />' : ''}${multi ? '\n  <ThemeSwitcher />' : ''}\n</>` : content)
   add(`src/App.${x}x`, router
     ? t`
 ${imports}
 
 export function App() {
+  ${menu && 'usePageChange();'}
   return (
-    ${withSwitcher(`<Routes>
-  <Route index element={<${template.component} />} />
-${pages.map(([path, name]) => `  <Route path="${path}" element={<${name} />} />\n`).join('')}  <Route path="*" element={<NotFound />} />
+    ${around(`<Routes>
+  <Route index element={<${home.view} />} />
+${routes.map(([path, name]) => `  <Route path="${path}" element={<${name} />} />\n`).join('')}  <Route path="*" element={<NotFound />} />
 </Routes>`)}
   );
 }
+
+${menu && `// A new page has its own title and starts at the top. The back button keeps the position.
+function usePageChange() {
+  const { pathname } = useLocation();
+  const type = useNavigationType();
+  useEffect(() => {
+    document.title = pageTitle(pathname);
+    if (type !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pathname, type]);
+}`}
 
 function NotFound() {
   return (
@@ -97,15 +112,15 @@ function NotFound() {
     : t`
 ${imports}
 
-${pages.length > 0 && `function Page() {
+${extra.length > 0 && `function Page() {
   const path = window.location.pathname.slice(import.meta.env.BASE_URL.length);
-  ${pages.map(([path, name]) => `if (path === '${path}') return <${name} />;`).join('\n  ')}
-  return <${template.component} />;
+  ${extra.map(([path, name]) => `if (path === '${path}') return <${name} />;`).join('\n  ')}
+  return <${home.view} />;
 }`}
 
 export function App() {
   return (
-    ${withSwitcher(pages.length ? '<Page />' : `<${template.component} />`)}
+    ${around(extra.length ? '<Page />' : `<${home.view} />`)}
   );
 }
 `)

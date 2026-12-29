@@ -1,6 +1,6 @@
 // Turns a library item, which was designed as a page of its own, into something that can live next
 // to other code: its styles apply only inside its element, and its script sees only that element.
-import type { LibraryItem } from '../types.ts'
+import type { LibraryItem, Plan } from '../types.ts'
 import { PREVIEW_BASE } from '../catalog/library.ts'
 
 // ----- Styles -----
@@ -49,9 +49,9 @@ export const accentText = (css: string) =>
     if (/background: (#([0-9a-f]{3}|[0-9a-f]{6})\b|(rgb|hsl|oklch)\([^/;]*;)/.test(rule) && !/[\s{]color:/.test(rule)) return rule.replace(/\{/, '{\n  --on-accent: #120d21;\n')
     return rule
   })
-export function itemCss(item: LibraryItem) {
+export function itemCss(item: LibraryItem, shaped = false) {
   const [scoped, background] = wideBackground(keyframes(selectors(item.css), item.id), item)
-  const css = (ownPalette(item) ? `:scope {\n  ${PINNED}\n}\n` : '') + accentText(scoped)
+  const css = (ownPalette(item) ? `:scope {\n  ${PINNED}${shaped ? '\n  --roundness: initial;\n  --theme-font: initial;' : ''}\n}\n` : '') + accentText(shaped && !ownPalette(item) ? shapeable(scoped) : scoped)
   return `/* ${item.name.replaceAll('*/', '')}, from the KhoaForge library */\n@scope (.kf-${item.id}) {\n${indent(item.kind === 'component' ? units(css) : css)}\n}\n${background}`
 }
 
@@ -64,19 +64,26 @@ export const UTILITIES = {
   transition: 'transition-property: color, background-color, border-color, box-shadow, transform, translate, scale, rotate, opacity, filter;\n  transition-duration: 0.15s;',
 }
 export const classesOf = (item: LibraryItem) => new Set([...item.html.matchAll(/\sclass="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)))
+const FONT = /'Be Vietnam Pro',\s*-apple-system,[^;]*(?=;)/g
+// Leaves corners and the default font to the theme. Circles and pills stay what they are.
+export const shapeable = (css: string) =>
+  css
+    .replace(/(border(?:-\w+-\w+)?-radius:)([^;}]*)/g, (_, property: string, value: string) => property + value.replace(/(?<![\w.-])(\d*\.?\d+)px/g, (all: string, n: string) => (+n && +n < 99 ? `calc(${n}px * var(--roundness, 1))` : all)))
+    .replace(FONT, (font) => `var(--theme-font, ${font.replace(/\s+/g, ' ')})`)
 const BASE = units(selectors(
   PREVIEW_BASE
     // Colours come from themes.css, and page scrolling belongs to the project.
     .replace(/:root\[data-lock-gutter\][^}]*\}\s*/, '')
     .replace(/:root(\[data-theme='light'\])? \{[^}]*\}\s*/g, '')
     .replaceAll('#120d21', 'var(--on-accent)'),
-))
-export function baseCss(items: LibraryItem[]) {
+)).replace('min-height: var(--view-height, 100vh)', 'min-height: var(--item-height, var(--view-height, 100vh))')
+// `blocks` are the items that share a page with others.
+export function baseCss(items: LibraryItem[], { shaped = false, blocks = [] }: { shaped?: boolean; blocks?: LibraryItem[] } = {}) {
   const used = new Set(items.flatMap((item: LibraryItem) => [...classesOf(item)]))
   const utilities = Object.entries(UTILITIES).filter(([name]) => used.has(name)).map(([name, css]) => `.${name} {\n  ${css}\n}`)
   return `/* Defaults that every library item is designed on. They stop at the edge of the item. */
 @scope (.kf) {
-${indent([':scope {\n  isolation: isolate;\n}', ...utilities, BASE].join('\n'))}
+${indent([':scope {\n  isolation: isolate;\n}', ...utilities, shaped ? shapeable(BASE) : BASE].join('\n'))}
 }
 ${items.some((i: LibraryItem) => i.kind === 'component') ? `
 /* Fixed parts and full-width units of a component stay inside its own box. */
@@ -86,8 +93,21 @@ ${items.some((i: LibraryItem) => i.kind === 'component') ? `
   container-type: inline-size;
   width: 100%;
 }
-` : ''}`
+` : ''}${blocks.length ? `
+/* A page made of components. Each one is as high as its content. */
+.page-blocks {
+  --view-height: 36rem;
+  --item-height: 0px;
+
+  overflow-x: clip;
 }
+/* What opens in a component covers the next one. */
+.page-blocks .kf-component:is(:hover, :focus-within) {
+  z-index: 1;
+}
+${blocks.filter((i) => i.category === 'Background').map((i) => `/* Drawn behind its content, so it needs a height of its own. */\n.page-blocks .kf-${i.id} {\n  --item-height: var(--view-height);\n}\n`).join('')}` : ''}`
+}
+export const planBase = ({ items, shaped, pages }: Pick<Plan, 'items' | 'shaped' | 'pages'>) => baseCss(items, { shaped, blocks: [...new Set(pages.flatMap((page) => page.blocks))] })
 
 // ----- Behaviour -----
 const PROVIDED = ['document', 'view', 'addEventListener', 'removeEventListener', 'setTimeout', 'setInterval', 'requestAnimationFrame']

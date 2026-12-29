@@ -1,9 +1,11 @@
 // CSS shared by every framework and by the live preview.
-import type { LibraryItem, Plan, Theme } from '../types.ts'
-import { TOKENS } from '../catalog/themes.ts'
+import type { CustomTheme, LibraryItem, Plan, Theme } from '../types.ts'
+import { customTheme, FONTS, TOKENS } from '../catalog/themes.ts'
 import { t } from '../core/text.ts'
 
-export const tokensCss = ({ config, icons }: Pick<Plan, 'config' | 'icons'>) => t`
+const rounded = (size: string, shaped: boolean) => (shaped ? `calc(${size} * var(--roundness, 1))` : size)
+const SANS = "'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+export const tokensCss = ({ config, icons, shaped }: Pick<Plan, 'config' | 'icons' | 'shaped'>) => t`
 /* Sizes and type. Colours live in themes.css. */
 :root {
   --space-1: 0.25rem;
@@ -12,17 +14,21 @@ export const tokensCss = ({ config, icons }: Pick<Plan, 'config' | 'icons'>) => 
   --space-4: 1rem;
   --space-6: 1.5rem;
   --space-8: 2.5rem;
-  --radius-sm: 0.5rem;
-  --radius: 0.875rem;
-  --font-body: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius-sm: ${rounded('0.5rem', shaped)};
+  --radius: ${rounded('0.875rem', shaped)};
+  --font-body: ${shaped ? `var(--theme-font, ${SANS})` : SANS};
   ${icons.length > 0 && `--icon-size: ${config.iconSize}px;
 --icon-stroke: ${config.iconStroke};
 --icon-color: ${/^(#|currentColor)/.test(config.iconColor) ? config.iconColor : `var(--${config.iconColor})`};`}
 }
 `
 
-const block = (theme: Theme, selector: string) =>
-  `${selector} {\n  color-scheme: ${theme.scheme};\n${TOKENS.map((k) => `  --${k}: ${theme.colors[k]};`).join('\n')}\n}\n`
+// The parts of an own theme that are no colours. The others leave them as designed.
+const shape = ({ radius = 1, font = 'sans' }: Theme) => (radius === 1 ? '' : `  --roundness: ${radius};\n`) + (FONTS[font] && `  --theme-font: ${FONTS[font]};\n`)
+export const block = (theme: Theme, selector: string) =>
+  `${selector} {\n  color-scheme: ${theme.scheme};\n${TOKENS.map((k) => `  --${k}: ${theme.colors[k]};`).join('\n')}\n${shape(theme)}}\n`
+// For previews, where a message can replace them.
+export const ownThemesCss = (own: CustomTheme[]) => own.map((theme) => block(customTheme(theme), `[data-theme='${theme.id}']`)).join('\n')
 export const themesCss = ({ themes = [], defaultTheme, multi }: { themes?: Theme[]; defaultTheme: Theme; multi?: boolean }) =>
   multi
     ? [defaultTheme, ...themes.filter((x) => x !== defaultTheme)]
@@ -111,7 +117,7 @@ export const badgesCss = () => t`
 `
 
 // The project's own pages. Scoped, so that nothing leaks into the library items and back.
-const appRules = ({ badges, multi, showcase, examples }: Plan) => t`
+const appRules = ({ badges, multi, menu, showcase, examples }: Plan) => t`
 * {
   box-sizing: border-box;
 }
@@ -196,6 +202,7 @@ ${badges.length > 0 && `.badge-row {
   gap: var(--space-3);
 }`}
 ${examples && EXAMPLES_CSS}
+${menu && MENU_CSS(multi)}
 ${multi && `:scope.theme-switcher {
   position: fixed;
   z-index: 50;
@@ -316,6 +323,55 @@ const EXAMPLES_CSS = `${CONTROLS}.examples {
   transform: translate(-50%, -50%);
 }
 `
+
+// A floating bar, because many templates have a header or a full-screen background of their own.
+const MENU_CSS = (multi: boolean) => `:scope.site-nav {
+  position: fixed;
+  z-index: 49;
+  bottom: var(--space-4);
+  left: var(--space-4);
+  max-width: calc(100vw - 2 * var(--space-4));
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 0.875rem;
+  scrollbar-width: none;
+}
+:scope.site-nav ul {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+}
+:scope.site-nav a {
+  display: grid;
+  place-items: center;
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+  border-radius: 999px;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+:scope.site-nav a:hover {
+  color: var(--text);
+}
+:scope.site-nav a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+:scope.site-nav a[aria-current='page'] {
+  background: var(--soft);
+  color: var(--text);
+}${multi ? `
+/* Above the theme switcher, where both do not fit next to each other. */
+@media (width < 48rem) {
+  :scope.site-nav {
+    bottom: calc(var(--space-4) + 3.5rem);
+  }
+}` : ''}`
 
 // The entry style sheet of the npm projects.
 export function writeStyles(plan: Plan, entry: string, up = './') {

@@ -4,7 +4,7 @@ import { jsx } from '../core/markup.ts'
 import { t } from '../core/text.ts'
 import { badgeFile } from './badge.ts'
 import { iconFiles } from './icons.ts'
-import { itemFiles, itemPath, showcase, TAGS, themeFiles } from './library.ts'
+import { blockImports, itemFiles, itemPath, markOf, navigationFile, pagePath, showcase, TAGS, themeFiles, viewFiles } from './library.ts'
 import { hasTasks, projectModule, tasks } from './node.ts'
 
 export function reactFiles(plan: Plan, { tasksUrl }: { tasksUrl: string }) {
@@ -15,6 +15,63 @@ export function reactFiles(plan: Plan, { tasksUrl }: { tasksUrl: string }) {
   iconFiles(plan)
   badgeFile(plan)
   themeFiles(plan)
+  navigationFile(plan)
+  if (plan.menu)
+    add(`src/components/ui/SiteNav.${x}x`, next
+      ? t`
+'use client';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { pages } from '../../config/navigation';
+
+export function SiteNav() {
+  const current = usePathname();
+  return (
+    <nav className="app site-nav" aria-label="Pages">
+      <ul>
+        {pages.map(({ path, name }) => (
+          <li key={path}>
+            <Link href={path} aria-current={path === current ? 'page' : undefined}>
+              {name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+`
+      : t`
+import { NavLink } from 'react-router';
+import { pages } from '../../config/navigation';
+
+export function SiteNav() {
+  return (
+    <nav className="app site-nav" aria-label="Pages">
+      <ul>
+        {pages.map(({ path, name }) => (
+          <li key={path}>
+            <NavLink to={path} end>
+              {name}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+`)
+  viewFiles(plan, `.${x}x`, (page, tags) => t`
+${blockImports(page, (c) => `import { ${c.component} } from '${itemPath(c, '../', '')}';`)}
+
+export function ${page.view}() {
+  return (
+    <main className="page-blocks">
+      ${tags}
+    </main>
+  );
+}
+`)
   if (multi) {
     add(`src/themes/use-theme.${x}`, t`
 import { createContext, useContext } from 'react';
@@ -383,7 +440,7 @@ export function Examples() {
 // ----- Tests -----
 export function reactTests(plan: Plan) {
   if (!plan.has('vitest')) return
-  const { add, x, multi, themes, defaultTheme, template } = plan
+  const { add, x, multi, themes, defaultTheme, home } = plan
   const other = themes.find((theme) => theme !== defaultTheme)
   add(`src/setup-tests.${x}`, t`
 import '@testing-library/jest-dom/vitest';
@@ -396,13 +453,13 @@ afterEach(cleanup);
 import { ${multi && 'fireEvent, '}render${multi && ', screen'} } from '@testing-library/react';
 import { expect, test } from 'vitest';
 ${multi && "import { ThemeSwitcher } from './components/ui/ThemeSwitcher';"}
-import { ${template.component} } from '${itemPath(template, './', '')}';
+import { ${home.view} } from '${pagePath(home, './', '')}';
 ${multi && "import { ThemeProvider } from './themes/ThemeProvider';"}
 ${plan.showcase && !plan.has('react-router') && "import { Library } from './views/Library';"}
 
-test('renders the template', () => {
-  const { container } = render(<${template.component} />);
-  expect(container.querySelector('.kf-${template.id}')).not.toBeEmptyDOMElement();
+test('renders the home page', () => {
+  const { container } = render(<${home.view} />);
+  expect(container.querySelector('.${markOf(home)}')).not.toBeEmptyDOMElement();
 });
 
 ${plan.showcase && !plan.has('react-router') && `test('renders the library page', () => {

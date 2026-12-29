@@ -1,15 +1,20 @@
+import { useState } from 'react'
 import { TEMPLATES } from '../../generator/catalog/library'
-import { THEME_IDS, THEMES } from '../../generator/catalog/themes'
+import { CUSTOM_IDS, customTheme, newTheme, THEME_IDS, THEMES } from '../../generator/catalog/themes'
 import { toggle } from '../../generator/search'
-import { toast } from '../../lib/feedback'
+import { ask, toast } from '../../lib/feedback'
+import { Icon } from '../icon'
 import { useGenerator } from './context'
 import { Bulk, FieldErrors, keepFocus } from './controls'
+import { ThemeEditor } from './theme-editor'
 
 export function ThemeSection() {
-  const { config, t, change, shownTheme, showTheme } = useGenerator()
-  const { themeIds, defaultThemeId } = config
+  const { config, t, change, shownTheme, theme: shown, showTheme } = useGenerator()
+  const { themeIds, defaultThemeId, customThemes, pages } = config
+  const [editing, setEditing] = useState<string | null>(null)
+  const edited = customThemes.find((x) => x.id === editing)
   const n = themeIds.length
-  const template = TEMPLATES[config.templateId]
+  const fixed = [...new Set(pages.map((p) => TEMPLATES[p.templateId]).filter((x) => x && !x.themed).map((x) => x.name))]
   function pick(id: string, on: boolean) {
     const next = toggle(themeIds, id, on)
     if (!next.length) return toast(t('lastTheme'))
@@ -17,24 +22,57 @@ export function ThemeSection() {
     else if (shownTheme === id) showTheme(null)
     change({ themeIds: next, defaultThemeId: next.includes(defaultThemeId) ? defaultThemeId : next[0] })
   }
+  function create() {
+    // Two themes with one name could not be told apart in the switcher.
+    let number = customThemes.length + 1
+    while (customThemes.some((x) => x.name === t('themeN', { n: number }))) number++
+    const own = newTheme(shown, customThemes, t('themeN', { n: number }))
+    if (!own) return
+    change((c) => ({ customThemes: [...c.customThemes, own], themeIds: [...c.themeIds, own.id] }))
+    open(own.id)
+  }
+  function open(id: string) {
+    showTheme(id)
+    setEditing(id)
+    requestAnimationFrame(() => document.querySelector<HTMLInputElement>('[name="theme.name"]')?.focus())
+  }
+  async function remove(id: string, name: string) {
+    if (!(await ask(t('removeThemeAsk', { name }), { detail: t('removePageDetail'), yes: t('removeTheme'), no: t('cancel'), danger: true }))) return
+    if (editing === id) setEditing(null)
+    showTheme(null)
+    change((c) => {
+      const left = c.themeIds.filter((x) => x !== id)
+      const themeIds = left.length ? left : [THEME_IDS[0]]
+      return { customThemes: c.customThemes.filter((x) => x.id !== id), themeIds, defaultThemeId: themeIds.includes(c.defaultThemeId) ? c.defaultThemeId : themeIds[0] }
+    })
+  }
   return (
     <div id="g-theme">
       {/* A project always has one theme, so the default one stays. */}
       <Bulk
         kind="theme"
-        found={THEMES.length}
-        all={THEMES.length}
+        found={THEMES.length + customThemes.length}
+        all={THEMES.length + customThemes.length}
         chosen={n}
         least={1}
-        onAll={() => change({ themeIds: [...THEME_IDS] })}
+        onAll={() => change({ themeIds: [...THEME_IDS, ...customThemes.map((x) => x.id)] })}
         onNone={() => change({ themeIds: [defaultThemeId] })}
       />
       <p className="g-status" role="status">
         {n > 1 ? t('manyThemes', { n }) : t('oneTheme')}
-        {template && !template.themed && ' ' + t('ownPalette', template)}
+        {fixed.length > 0 && ' ' + t('ownPalette', { name: fixed.join(', ') })}
       </p>
+      <div className="g-get g-new-theme">
+        <button type="button" className="chip" data-g="new-theme" disabled={customThemes.length >= CUSTOM_IDS.length} onClick={create}>
+          <Icon name="plus" size={16} />
+          {t('newTheme')}
+        </button>
+        <span className="g-hint">{customThemes.length < CUSTOM_IDS.length ? t('newThemeFrom', shown) : t('themesFull', { n: CUSTOM_IDS.length })}</span>
+      </div>
+      {edited && <ThemeEditor theme={edited} onClose={() => setEditing(null)} key={edited.id} />}
       <div className="g-scroll g-themes" data-lenis-prevent tabIndex={-1}>
-        {THEMES.map(({ id, name, colors }) => {
+        {[...customThemes.map(customTheme), ...THEMES].map(({ id, name, colors }) => {
+          const own = CUSTOM_IDS.includes(id)
           const on = themeIds.includes(id)
           return (
             <div className="g-theme" data-on={on ? '' : undefined} key={id}>
@@ -45,7 +83,7 @@ export function ThemeSection() {
                     <i style={{ background: colors[token] }} key={token} />
                   ))}
                 </span>
-                <b>{name}</b>
+                <b>{name || '…'}</b>
               </label>
               <div className="g-theme-actions">
                 <button
@@ -75,6 +113,16 @@ export function ThemeSection() {
                   >
                     {t('makeDefault')}
                   </button>
+                )}
+                {own && (
+                  <>
+                    <button type="button" className="g-link" data-g="edit-theme" data-id={id} aria-label={`${t('edit')}: ${name}`} onClick={() => open(id)}>
+                      {t('edit')}
+                    </button>
+                    <button type="button" className="g-link" data-g="remove-theme" data-id={id} aria-label={t('remove', { name })} onClick={() => remove(id, name)}>
+                      {t('removeTheme')}
+                    </button>
+                  </>
                 )}
               </div>
             </div>

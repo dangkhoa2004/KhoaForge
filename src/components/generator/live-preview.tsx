@@ -1,15 +1,16 @@
 import { useEffect, useEffectEvent, useRef } from 'react'
-import { TEMPLATES } from '../../generator/catalog/library'
-import { THEME_IDS } from '../../generator/catalog/themes'
+import { themesOf } from '../../generator/catalog/themes'
 import { ConfigError, renderPreview } from '../../generator/core/generate'
 import { validate } from '../../generator/core/validate'
+import { ownThemesCss } from '../../generator/generators/styles'
 import type { Config, Problem } from '../../generator/types'
 import { SANDBOX } from '../../lib/document'
 import { toast } from '../../lib/feedback'
 import { wheelBridge } from '../../lib/scroll'
 import { useGenerator } from './context'
 
-export type PreviewPage = 'home' | 'library'
+// A page by its place in the list, or the library page.
+export type PreviewPage = number | 'library'
 export const DEVICES = { desktop: 1280, phone: 390 }
 export type Device = keyof typeof DEVICES
 
@@ -19,17 +20,18 @@ export function previewConfig(input: Config, errors: Problem[]): Config {
   const named = config.name && !errors.some((e) => e.field === 'name')
   return { ...config, name: named ? config.name : 'my-awesome-app', projectVersion: '1.0.0' }
 }
-export function LivePreview({ page, device }: { page: PreviewPage; device: Device }) {
-  const { config, errors, t, shownTheme, showTheme } = useGenerator()
+export function LivePreview({ page, device, onPage }: { page: PreviewPage; device: Device; onPage: (page: PreviewPage) => void }) {
+  const { config, errors, t, shownTheme, theme, showTheme } = useGenerator()
   const stage = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
   const x = previewConfig(config, errors)
   // Only what the page shows. A theme change is a message to the running page instead.
   const key = JSON.stringify([
-    page, x.name, x.themeIds.length > 1 && x.themeIds,
-    ...(page === 'home' ? [x.templateId] : [x.selectedComponents, x.selectedIcons, x.iconSize, x.iconStroke, x.iconColor, x.selectedBadges, x.badgeOptions]),
+    page, x.name, x.themeIds.length > 1 && themesOf(x).map((own) => own.name + own.id),
+    x.pages.length > 1 && x.pages.map((p) => p.name),
+    ...(page !== 'library' ? [x.pages[page].templateId || x.pages[page].blocks] : [x.selectedComponents, x.selectedIcons, x.iconSize, x.iconStroke, x.iconColor, x.selectedBadges, x.badgeOptions]),
   ])
-  const sendTheme = useEffectEvent(() => frame.current?.contentWindow?.postMessage({ previewTheme: shownTheme }, '*'))
+  const sendTheme = useEffectEvent(() => frame.current?.contentWindow?.postMessage({ previewTheme: shownTheme, ownThemes: ownThemesCss(config.customThemes) }, '*'))
   const fit = useEffectEvent(() => {
     const { clientWidth, clientHeight, children } = stage.current!
     const width = DEVICES[device]
@@ -45,7 +47,7 @@ export function LivePreview({ page, device }: { page: PreviewPage; device: Devic
       const next = document.createElement('iframe')
       next.setAttribute('sandbox', SANDBOX)
       next.referrerPolicy = 'no-referrer'
-      next.title = `${t('s8')}: ${TEMPLATES[x.templateId].name}`
+      next.title = `${t('s8')}: ${page === 'library' ? t('page_library') : x.pages[page].name}`
       next.srcdoc = html
       // The old page stays visible until the new one has loaded. A new element also keeps preview
       // updates out of the browser history.
@@ -75,7 +77,7 @@ export function LivePreview({ page, device }: { page: PreviewPage; device: Devic
       clearTimeout(timer)
     }
   }, [key])
-  useEffect(() => sendTheme(), [shownTheme])
+  useEffect(() => sendTheme(), [shownTheme, theme])
   useEffect(() => {
     const sizes = new ResizeObserver(() => fit())
     sizes.observe(stage.current!)
@@ -84,9 +86,12 @@ export function LivePreview({ page, device }: { page: PreviewPage; device: Devic
   useEffect(() => fit(), [device])
   // The switcher inside the preview reports its choice, so both sides show the same theme.
   const receive = useEffectEvent(({ data, source }: MessageEvent) => {
-    const theme: unknown = data?.previewTheme
-    if (!frame.current || source !== frame.current.contentWindow || typeof theme !== 'string') return
-    if (THEME_IDS.includes(theme) && theme !== shownTheme) showTheme(theme)
+    if (!frame.current || source !== frame.current.contentWindow) return
+    const next: unknown = data?.previewTheme
+    if (typeof next === 'string' && config.themeIds.includes(next) && next !== shownTheme) showTheme(next)
+    // A link of the menu.
+    const wanted: unknown = data?.previewPage
+    if (typeof wanted === 'number' && config.pages[wanted]) onPage(wanted)
   })
   useEffect(() => {
     const listen = (e: MessageEvent) => receive(e)

@@ -15,9 +15,9 @@ import { defaultConfig, slugify, switchFramework, validate } from '../../src/gen
 import { safePath } from '../../src/generator/core/vfs.ts'
 import { buildZip, crc32 } from '../../src/generator/core/zip.ts'
 import { COMPONENT_IDS, COMPONENTS, ICON_IDS, iconOf, ICONS, TEMPLATE_IDS, TEMPLATES } from '../../src/generator/catalog/library.ts'
-import { THEME_IDS } from '../../src/generator/catalog/themes.ts'
+import { newTheme, THEME_IDS, themeOf } from '../../src/generator/catalog/themes.ts'
 import { classesOf, itemCss, UTILITIES } from '../../src/generator/core/library.ts'
-import type { Config, FrameworkId, PackageManager, ProjectFile } from '../../src/generator/types.ts'
+import type { Config, CustomTheme, FrameworkId, PackageManager, Page, ProjectFile } from '../../src/generator/types.ts'
 
 type Result = { files: ProjectFile[] }
 const IDS = Object.keys(FRAMEWORKS) as FrameworkId[]
@@ -42,6 +42,13 @@ const codes = (config: unknown) => check(config).errors.map((e) => e.code)
 const FULL = {
   selectedComponents: ['holo-card', 'feature-grid'], themeIds: ['light', 'dark', 'ocean'], defaultThemeId: 'dark', selectedIcons: ['home', 'bell'],
   selectedBadges: ['success', 'count'], badgeOptions: { success: { icon: 'bell' } },
+}
+
+const page = (path: string, name: string, design: string | string[]): Page => ({ path, name, ...(typeof design === 'string' ? { templateId: design, blocks: [] } : { templateId: '', blocks: design }) })
+const OWN: CustomTheme = { ...newTheme(themeOf('light'), [], 'Biển Đêm')!, radius: 0.5, font: 'serif' }
+const SITE = {
+  pages: [page('', 'Trang chủ', ['mega-navbar', 'star-warp', 'pro-pricing', 'studio-footer']), page('bang-gia', `Bảng "giá" & <b>'s {x} @y $z`, ['plan-comparison', 'faq-stack']), page('blog', 'Blog', 'field-notes'), page('dang-nhap', 'Đăng nhập', 'curtain-auth')],
+  customThemes: [OWN], themeIds: ['dark', 'custom-1'], defaultThemeId: 'custom-1',
 }
 
 // Every relative import has to point at a generated file.
@@ -151,7 +158,7 @@ test('exactly one template, and choosing another replaces it', async () => {
   const list = paths(await generateProject(make('react-vite', { templateId: 'field-notes' })))
   assert.deepEqual(list.filter((p) => /^src\/templates\/.*\.tsx$/.test(p)), ['src/templates/field-notes/FieldNotes.tsx'])
   assert.deepEqual(codes(make('react-vite', { templateId: ['field-notes', 'saas-landing'] })), ['choice'])
-  assert.deepEqual(codes(make('react-vite', { templateId: undefined })), ['required'])
+  assert.deepEqual(codes(make('react-vite', { pages: undefined })), ['noPage'])
 })
 
 test('only the selected components are included', async () => {
@@ -169,7 +176,101 @@ test('previews are closed documents', async () => {
   assert(pages[0].includes('kf-saas-landing') && !pages[0].includes('kf-holo-card') && pages[1].includes('kf-holo-card'))
 })
 
+// ----- Pages -----
+test('every framework builds several pages, a menu and pages made of components', async () => {
+  for (const framework of IDS)
+    for (const language of FRAMEWORKS[framework].languages) {
+      const result = await generateProject(make(framework, { ...SITE, language, deps: dependenciesOf(framework).filter((id) => id !== 'redux') }))
+      const source = all(result)
+      for (const id of ['mega-navbar', 'star-warp', 'studio-footer', 'faq-stack', 'field-notes', 'curtain-auth']) assert(source.includes('kf-' + id), `${framework} ${id}`)
+      assert(source.includes('site-nav') || framework === 'flutter-web', framework)
+      assert((framework === 'vaadin' || !source.includes('<b>\'s')) && !/\[object Object\]/.test(source), framework)
+      const own = result.files.filter((f) => !/(library|templates|components)\/.*\.js$/.test(f.path)).map((f) => f.content).join('\n')
+      assert(!/\bundefined\b|\bNaN\b/.test(clean(own)), framework)
+      // Nothing was selected for the library page, so there is none.
+      assert(!paths(result).some((p) => /views\/Library|library\.html|LibraryPage|LibraryView|library_page/.test(p)), framework)
+      if (!NODE.includes(framework)) continue
+      assertImports(result)
+      assertPackages(result)
+      assert.equal(!!pkg(result).dependencies['react-router'], framework === 'react-vite')
+      if (framework === 'vue-vite') assert(pkg(result).dependencies['vue-router'])
+    }
+  // The router comes along without being asked for.
+  assert(pkg(await generateProject(make('react-vite', SITE))).dependencies['react-router'] && pkg(await generateProject(make('vue-vite', SITE))).dependencies['vue-router'])
+  const { files } = await generateProject(make('html', SITE))
+  assert.deepEqual(files.map((f) => f.path).filter((p) => p.endsWith('.html')), ['bang-gia.html', 'blog.html', 'dang-nhap.html', 'index.html'])
+})
+
+test('no condition of a generator ends up in the source', async () => {
+  for (const framework of IDS)
+    for (const site of [{}, SITE])
+      for (const themeIds of [['dark'], ['dark', 'light']])
+        for (const deps of [[], dependenciesOf(framework).filter((id) => !['redux', 'tailwind'].includes(id))])
+          for (const selectedComponents of [[], ['holo-card']]) {
+            const { files } = await generateProject(make(framework, { ...site, themeIds, defaultThemeId: 'dark', deps, selectedComponents }))
+            // The scripts of library items are not written by a generator.
+            const wrong = files.filter((f) => !/\.js$/.test(f.path) || f.path.startsWith('src/config')).filter((f) => /[\w'`>)}]false\b|\bfalse[A-Z<{]|[\w>)}]undefined\b/.test(f.content))
+            assert.deepEqual(wrong.map((f) => f.path), [], `${framework} ${deps.join()}`)
+          }
+})
+
+test('one page has no menu and no router', async () => {
+  for (const framework of IDS) assert(!/site-nav|SiteNav|site_page/.test(all(await generateProject(make(framework)))), framework)
+  const alone = await generateProject(make('react-vite', { pages: SITE.pages.slice(0, 1) }))
+  assert(!pkg(alone).dependencies['react-router'] && paths(alone).includes('src/views/HomeView.tsx') && !paths(alone).some((p) => p.startsWith('src/templates/')))
+})
+
+test('page validation', () => {
+  const home = page('', 'Home', 'saas-landing')
+  const wrong = (...pages: unknown[]) => codes(make('react-vite', { pages: [home, ...pages] }))
+  assert.deepEqual(wrong(page('a', 'A', 'field-notes')), [])
+  for (const [path, code] of [['', 'noPath'], ['Bảng giá', 'path'], ['../x', 'path'], ['2026', 'path'], ['library', 'reservedPath'], ['con', 'reservedPath'], ['a'.repeat(41), 'longPath']])
+    assert.deepEqual(wrong(page(path, 'A', 'field-notes')), [code], path)
+  assert.deepEqual(wrong(page('a-b', 'A', 'field-notes'), page('ab', 'B', 'field-notes')), ['samePath'])
+  assert.deepEqual(wrong(page('a', 'home', 'field-notes')), ['samePageName'])
+  assert.deepEqual(wrong(page('a', ' ', 'field-notes')), ['noPageName'])
+  assert.deepEqual(wrong(page('a', 'A', [])), ['emptyPage'])
+  assert.deepEqual(wrong(page('a', 'A', ['nope', 'pro-pricing'])), ['unknownIds'])
+  assert.deepEqual(wrong(...Array.from({ length: 12 }, (_, i) => page('p' + i, 'P' + i, 'field-notes'))), ['tooManyPages'])
+  assert(wrong(null, 5, {}).length)
+})
+
+test('previews show any page, also an unfinished one', async () => {
+  const config = make('nuxt', { ...SITE, pages: [...SITE.pages, page('', '', [])] })
+  assert((await renderPreview(config)).includes('kf-star-warp'))
+  const second = await renderPreview(config, { page: 1 })
+  assert(second.includes('kf-faq-stack') && !second.includes('kf-star-warp') && second.includes('site-nav'))
+  assert(!second.includes("<b>'s"))
+  assert((await renderPreview(config, { page: 4 })).includes('page-blocks'))
+})
+
+test('a component in a page is drawn after the ones before it', async () => {
+  const text = await renderPreview(make('html', SITE))
+  const at = SITE.pages[0].blocks.map((id) => text.indexOf(`data-item="${id}"`))
+  assert.deepEqual(at, at.toSorted((a, b) => a - b))
+})
+
 // ----- Themes -----
+test('own themes reach every framework, with corners and font', async () => {
+  for (const framework of IDS) {
+    const result = await generateProject(make(framework, SITE))
+    const css = text(result, paths(result).find((p) => p.endsWith('/themes.css'))!)
+    assert(css.startsWith(":root,\n[data-theme='custom-1']"), framework)
+    assert(css.includes('--roundness: 0.5;') && css.includes('--theme-font: Charter'), framework)
+    assert(all(result).includes('Biển Đêm') && all(result).includes('* var(--roundness, 1)'), framework)
+  }
+  // Without one, the styles stay as short as before.
+  assert(!all(await generateProject(make('html'))).includes('--roundness'))
+})
+
+test('own themes are checked before they are used', () => {
+  const wrong = (change: object) => codes(make('react-vite', { ...SITE, customThemes: [{ ...OWN, ...change }] }))
+  assert.deepEqual(wrong({}), [])
+  for (const change of [{ colors: { ...OWN.colors, text: 'red;}' } }, { radius: 9 }, { font: 'x' }, { id: 'dark' }, { colors: null }]) assert(wrong(change).includes('customTheme'), JSON.stringify(change))
+  assert(wrong({ name: '<>' }).includes('noThemeName'))
+  assert.equal(valid(make('react-vite', { ...SITE, customThemes: [{ ...OWN, name: `A'); <b>\`\${x}` }] })).customThemes[0].name, 'A bx')
+})
+
 test('one theme has no switcher, several themes do', async () => {
   for (const framework of IDS) {
     const one = await generateProject(make(framework, { themeIds: ['ocean'], defaultThemeId: 'ocean' }))
@@ -288,12 +389,12 @@ test('validation survives any input', () => {
 
 // ----- Sharing and storage -----
 test('a shared link restores the configuration', () => {
-  for (const config of [make('nextjs', { ...FULL, name: 'shared-app', description: 'Xin chào & "bạn"', packageManager: 'pnpm', iconStroke: 1.5, iconColor: '#112233', deps: ['zod', 'eslint'], badgeOptions: { success: { text: 'Đã xong, a~b', tone: 'info' } } }), make('html', { templateId: 'field-notes' }), make('angular', { selectedIcons: ICON_IDS, selectedComponents: COMPONENT_IDS, themeIds: THEME_IDS })]) {
+  for (const config of [make('nextjs', { ...FULL, name: 'shared-app', description: 'Xin chào & "bạn"', packageManager: 'pnpm', iconStroke: 1.5, iconColor: '#112233', deps: ['zod', 'eslint'], badgeOptions: { success: { text: 'Đã xong, a~b', tone: 'info' } } }), make('html', { templateId: 'field-notes' }), make('vue-vite', { ...SITE, name: 'site' }), make('angular', { selectedIcons: ICON_IDS, selectedComponents: COMPONENT_IDS, themeIds: THEME_IDS })]) {
     const clean = valid(config)
     const { config: back, ignored } = fromParams(new URLSearchParams(toParams(clean).toString()))!
     assert.deepEqual(back, clean)
     assert.deepEqual(ignored, [])
-    assert(toParams(clean).toString().length < 700)
+    assert(toParams(clean).toString().length < 900)
   }
 })
 
@@ -305,7 +406,7 @@ test('a broken link never gives a broken configuration', () => {
   const link = read('framework=vue-vite&template=margin-docs&themes=nope,dark&theme=rose&deps=zod,radix,%3Cb%3E&name=../x&badge.info.text=a&evil=1&color=url(x)&size=9999&icons=a')
   assert(link?.config)
   const { config, ignored } = link
-  assert.deepEqual([config.templateId, config.themeIds, config.defaultThemeId, config.deps], ['margin-docs', ['dark'], 'dark', ['zod']])
+  assert.deepEqual([config.pages[0].templateId, config.themeIds, config.defaultThemeId, config.deps], ['margin-docs', ['dark'], 'dark', ['zod']])
   for (const key of ['themes', 'theme', 'radix', 'name', 'evil', 'color', 'size', 'icons']) assert(ignored.includes(key), key)
   assert.deepEqual(validate(config).errors, [])
 })

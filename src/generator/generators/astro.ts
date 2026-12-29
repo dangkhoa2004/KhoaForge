@@ -3,12 +3,12 @@ import { templateHtml } from '../core/markup.ts'
 import { t } from '../core/text.ts'
 import { badgeFile } from './badge.ts'
 import { iconFiles } from './icons.ts'
-import { itemFiles, itemPath, showcase, structureOf, TAGS } from './library.ts'
+import { blockImports, itemFiles, itemPath, navigationFile, pagePath, showcase, structureOf, TAGS, viewFiles } from './library.ts'
 import { commonFiles, dockerStatic, FAVICON, packageJson, playwright, projectModule, themeConfig, themeScript } from './node.ts'
 import { itemDir, writeStyles } from './styles.ts'
 
 export default function generate(plan: Plan) {
-  const { add, has, ts, x, T, multi, template, components, icons, badges } = plan
+  const { add, has, ts, x, T, multi, menu, components, icons, badges } = plan
   plan.prettier = { plugins: ['prettier-plugin-astro'] }
   packageJson(plan, { dev: 'astro dev', build: 'astro build', preview: 'astro preview', ...(ts && { typecheck: 'astro check' }) })
   add('astro.config.mjs', t`
@@ -84,10 +84,37 @@ import { defaultTheme, themes } from '../../themes/theme-config';
 </script>
 `)
   }
+  navigationFile(plan)
+  if (menu)
+    add('src/components/ui/SiteNav.astro', t`
+---
+import { pages } from '../../config/navigation';
+
+// Depending on the host, an address ends with a slash.
+const current = Astro.url.pathname.replace(/(.)\/$/, '$1');
+---
+
+<nav class="app site-nav" aria-label="Pages">
+  <ul>
+    {pages.map(({ path, name }) => <li><a href={path} aria-current={path === current ? 'page' : undefined}>{name}</a></li>)}
+  </ul>
+</nav>
+`)
+  viewFiles(plan, '.astro', (page, tags) => t`
+---
+${blockImports(page, (c) => `import ${c.component} from '${itemPath(c, '../', '.astro')}';`)}
+---
+
+<main class="page-blocks">
+  ${tags}
+</main>
+`)
   add('src/layouts/Layout.astro', t`
 ---
 import '../style.css';
+${menu && "import SiteNav from '../components/ui/SiteNav.astro';"}
 ${multi && "import ThemeSwitcher from '../components/ui/ThemeSwitcher.astro';"}
+${menu && "import { pageTitle } from '../config/navigation';"}
 import { project } from '../config/project';
 ${multi && `\n// Applies the saved theme before the first paint.\nconst themeScript = \`${themeScript(plan)}\`;`}
 ---
@@ -99,18 +126,19 @@ ${multi && `\n// Applies the saved theme before the first paint.\nconst themeScr
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={project.description} />
-    <title>{project.name}</title>
+    <title>{${menu ? 'pageTitle(Astro.url.pathname)' : 'project.name'}}</title>
     ${multi && '<script is:inline set:html={themeScript} />'}
   </head>
   <body>
     <slot />
+    ${menu && '<SiteNav />'}
     ${multi && '<ThemeSwitcher />'}
   </body>
 </html>
 `)
   const page = (path: string, imports: (string | false)[], body: string) => add(`src/pages/${path}.astro`, `---\n${imports.filter(Boolean).join('\n')}\n---\n\n<Layout>\n${body.replace(/^(?=.)/gm, '  ')}\n</Layout>\n`)
   const layout = "import Layout from '../layouts/Layout.astro';"
-  page('index', [layout, `import ${template.component} from '${itemPath(template, '../', '.astro')}';`], `<${template.component} />`)
+  for (const p of plan.pages) page(p.path || 'index', [layout, `import ${p.view} from '${pagePath(p, '../', '.astro')}';`], `<${p.view} />`)
   if (plan.showcase)
     page('library', [
       badges.length > 0 && "import Badge from '../components/ui/Badge.astro';",
@@ -137,6 +165,6 @@ export default defineConfig([
 `)
   playwright(plan, 4321)
   dockerStatic(plan, 'dist')
-  plan.paths = { item: itemDir(template), register: `its entry to \`src/themes/theme-config.${x}\`` }
+  plan.paths = { item: itemDir(plan.items[0]), register: `its entry to \`src/themes/theme-config.${x}\`` }
   commonFiles(plan, { port: 4321, ignore: ['/.astro/'], structure: structureOf(plan, [['src/pages', 'one file for each address'], ['src/layouts/Layout.astro', 'the document around every page']]) })
 }

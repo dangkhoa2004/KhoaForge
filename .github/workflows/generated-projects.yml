@@ -17,17 +17,18 @@ jobs:
       fail-fast: false
       matrix:
         projects:
-          - react-full,react-js,react-minimal
-          - vue-full,vue-js,vue-minimal
-          - svelte-full,svelte-js,svelte-minimal
-          - next-full,next-js,next-minimal
-          - angular-full,angular-minimal
-          - nuxt-full,nuxt-js
-          - sveltekit-full,sveltekit-js
-          - astro-full,astro-js
-          - blazor-full,blazor-minimal
-          - vaadin-full,vaadin-minimal
-          - flutter-full,flutter-minimal
+          - react-full,react-js,react-minimal,react-site
+          - vue-full,vue-js,vue-minimal,vue-site
+          - svelte-full,svelte-js,svelte-minimal,svelte-site
+          - next-full,next-js,next-minimal,next-site
+          - angular-full,angular-minimal,angular-site
+          - nuxt-full,nuxt-js,nuxt-site
+          - sveltekit-full,sveltekit-js,sveltekit-site
+          - astro-full,astro-js,astro-site
+          - blazor-full,blazor-minimal,blazor-site
+          - vaadin-full,vaadin-minimal,vaadin-site
+          - flutter-full,flutter-minimal,flutter-site
+          - html-site
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

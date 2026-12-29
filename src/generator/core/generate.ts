@@ -1,13 +1,13 @@
 import { badgeOf } from '../catalog/badges.ts'
 import { FRAMEWORKS } from '../catalog/frameworks.ts'
 import { iconSvg } from '../catalog/icons.ts'
-import { COMPONENTS, iconOf, TEMPLATES } from '../catalog/library.ts'
-import { themeOf } from '../catalog/themes.ts'
+import { COMPONENTS, iconOf, pascal, TEMPLATES } from '../catalog/library.ts'
+import { FONTS, themeOf, themesOf } from '../catalog/themes.ts'
 import { CATALOG, SITE } from '../catalog/versions.ts'
 import { resolve } from './resolve.ts'
 import { json } from './text.ts'
 import { validate } from './validate.ts'
-import type { Add, Config, ConfigInput, LibraryItem, Plan, PlanBadge, Problem, Project, Resolution } from '../types.ts'
+import type { Add, Config, ConfigInput, LibraryItem, Plan, PlanBadge, PlanPage, Problem, Project, Resolution, Theme } from '../types.ts'
 import { VirtualFS } from './vfs.ts'
 
 export class ConfigError extends Error {
@@ -28,15 +28,22 @@ export function check(input: unknown): { config: Config | null; errors: Problem[
 
 // Everything the generators read. Project, preview and the separate downloads all start here.
 export type Draft = Omit<Plan, 'add'>
-export async function createPlan(input: ConfigInput): Promise<Draft> {
-  const { config, errors, warnings, resolution } = check(input)
+// A preview also shows pages that are not finished, for example one without components.
+export async function createPlan(input: ConfigInput, { preview = false } = {}): Promise<Draft> {
+  const { config, errors: all, warnings, resolution } = check(input)
+  const errors = preview ? all.filter((e) => e.field !== 'pages' && e.code !== 'noThemeName') : all
   if (errors.length || !config || !resolution) throw new ConfigError(errors)
   const icons = config.selectedIcons.map((id) => iconOf.get(id)!)
   const badges = config.selectedBadges.map((id): PlanBadge => {
     const options = config.badgeOptions[id]
     return { id, ...options, look: badgeOf(id).look, icon: icons.find((i) => i.name === options.icon) }
   })
-  const template = TEMPLATES[config.templateId]
+  const pages = config.pages.map(({ path, name, templateId, blocks }, i): PlanPage => {
+    const template = TEMPLATES[templateId]
+    return template ? { path, name, view: template.component, template, blocks: [] } : { path, name, view: pascal(i ? path : 'home') + 'View', blocks: blocks.map((id) => COMPONENTS[id]) }
+  })
+  const templates = [...new Set(pages.flatMap((page) => page.template ?? []))]
+  const themes = themesOf(config)
   const components = config.selectedComponents.map((id) => COMPONENTS[id])
   const { selected, packages } = resolution
   const active = new Set(selected)
@@ -51,20 +58,24 @@ export async function createPlan(input: ConfigInput): Promise<Draft> {
     // Type annotations written inline in a template vanish in JavaScript projects.
     T: (annotation) => (ts ? annotation : ''),
     x: ts ? 'ts' : 'js',
-    themes: config.themeIds.map(themeOf),
-    defaultTheme: themeOf(config.defaultThemeId),
+    themes,
+    defaultTheme: themeOf(config.defaultThemeId, config.customThemes),
     multi: config.themeIds.length > 1,
     icons,
     badges,
-    template,
+    pages,
+    home: pages[0],
+    menu: pages.length > 1,
+    shaped: themes.some((theme) => (theme.radius ?? 1) !== 1 || !!FONTS[theme.font ?? 'sans']),
+    templates,
     components,
-    items: [template, ...components],
-    // The library page shows everything that was selected next to the template.
+    items: [...new Set([...templates, ...pages.flatMap((page) => page.blocks), ...components])],
+    // The library page shows everything that was selected next to the pages.
     showcase: components.length + icons.length + badges.length > 0,
   }
 }
 // A single SVG file cannot read the project's tokens, so token names become their light colour.
-const fileColor = ({ iconColor, defaultThemeId }: Config) => (themeOf(defaultThemeId).colors as Record<string, string>)[iconColor] || iconColor
+const fileColor = ({ iconColor, defaultThemeId, customThemes }: Config) => (themeOf(defaultThemeId, customThemes).colors as Record<string, string>)[iconColor] || iconColor
 
 async function collect(plan: Draft, write: (add: Add) => void): Promise<Project> {
   const vfs = new VirtualFS()
@@ -113,14 +124,14 @@ export async function generateBadges(input: ConfigInput) {
   return { ...result, metadata: { ...result.metadata, root: `${plan.config.name}-badges` } }
 }
 
-// A self-contained page for the live preview: the template, or the library page of the project.
-export async function renderPreview(input: ConfigInput, options?: { themeId?: string; page?: 'home' | 'library'; extra?: string }) {
-  const plan = await createPlan({ ...input, framework: 'html', language: 'javascript', version: undefined, packageManager: undefined, deps: [] })
+// A self-contained page for the live preview: a page by its place in the list, or the library page.
+export async function renderPreview(input: ConfigInput, options?: { themeId?: string; page?: number | 'library'; extra?: string }) {
+  const plan = await createPlan({ ...input, framework: 'html', language: 'javascript', version: undefined, packageManager: undefined, deps: [] }, { preview: true })
   const { previewDocument } = await import('../generators/html.ts')
   return previewDocument({ ...plan, add: () => {} }, options)
 }
 // One library item on its own, for the pickers.
-export async function renderItem(item: LibraryItem, themeId: string, options?: { extra?: string }) {
+export async function renderItem(item: LibraryItem, theme: string | Theme, options?: { extra?: string }) {
   const { itemDocument } = await import('../generators/html.ts')
-  return itemDocument(item, themeOf(themeId), options)
+  return itemDocument(item, typeof theme === 'string' ? themeOf(theme) : theme, options)
 }

@@ -1,16 +1,21 @@
-import type { LibraryItem, Plan, Theme } from '../types.ts'
+import type { LibraryItem, Plan, PlanPage, Theme } from '../types.ts'
 import { CATALOG, NGINX_IMAGE, SITE } from '../catalog/versions.ts'
-import { baseCss, itemClass, itemCss, itemJs, pageJs } from '../core/library.ts'
+import { baseCss, itemClass, itemCss, itemJs, pageJs, planBase } from '../core/library.ts'
 import { entities } from '../core/markup.ts'
 import { jsString, markdown, t, xml } from '../core/text.ts'
 import { THEMES } from '../catalog/themes.ts'
 import { htmlBadge } from './badge.ts'
 import { contents, customise, describe, FAVICON, storageKey, themeScript } from './node.ts'
-import { showcase } from './library.ts'
+import { showcase, titleOf } from './library.ts'
 import { svgOf } from './icons.ts'
-import { appCss, badgesCss, styleFiles, themesCss, tokensCss } from './styles.ts'
+import { appCss, badgesCss, block, ownThemesCss, styleFiles, themesCss, tokensCss } from './styles.ts'
 
 const element = (item: LibraryItem) => `<div class="${itemClass(item)}" data-item="${item.id}">\n${item.html}\n</div>`
+const pageItems = (page: PlanPage) => (page.template ? [page.template] : page.blocks)
+const pageBody = (page: PlanPage) => (page.template ? element(page.template) : `<main class="page-blocks">\n${page.blocks.map(element).join('\n')}\n</main>`)
+const fileOf = (page: PlanPage) => `${page.path || 'index'}.html`
+const siteNav = ({ pages }: Plan, current?: PlanPage) =>
+  `<nav class="app site-nav" aria-label="Pages">\n  <ul>\n${pages.map((page) => `    <li><a href="${xml(fileOf(page))}"${page === current ? ' aria-current="page"' : ''}>${entities(page.name)}</a></li>`).join('\n')}\n  </ul>\n</nav>\n`
 export const switcher = (plan: Plan) =>
   `<label class="app theme-switcher">Theme <select class="input select" data-theme-select>${plan.themes
     .map((x) => `<option value="${x.id}"${x === plan.defaultTheme ? ' selected' : ''}>${x.name}</option>`)
@@ -38,19 +43,19 @@ select.addEventListener('change', () => {
 `
 
 export default function generate(plan: Plan) {
-  const { config, add, multi, has, template, components, items } = plan
+  const { config, add, multi, menu, has, pages, components, items } = plan
   const styles = styleFiles(plan).map(([path, css]) => ['css/' + path.split('/').pop(), css])
   for (const [path, css] of styles) add(path, css)
-  add('css/library.css', baseCss(items))
+  add('css/library.css', planBase(plan))
   add('js/page.js', pageJs({ classic: true }))
   add('js/start.js', START)
   add('favicon.svg', FAVICON)
   for (const item of items) {
-    add(`library/${item.id}.css`, itemCss(item))
+    add(`library/${item.id}.css`, itemCss(item, plan.shaped))
     if (item.js) add(`library/${item.id}.js`, itemJs(item, { classic: true }))
   }
   if (multi) add('js/theme.js', switcherJs(plan))
-  const page = (path: string, title: string, list: LibraryItem[], body: string) =>
+  const page = (path: string, title: string, list: LibraryItem[], body: string, current?: PlanPage) =>
     // Joined without the indenting template tag, because white space can matter inside an item.
     add(path, `<!doctype html>
 <html lang="en">
@@ -65,10 +70,10 @@ ${multi ? `    <!-- Applies the saved theme before the first paint. -->\n    <sc
   </head>
   <body>
 ${body}
-${multi ? switcher(plan) + '\n' : ''}  </body>
+${menu ? siteNav(plan, current) : ''}${multi ? switcher(plan) + '\n' : ''}  </body>
 </html>
 `)
-  page('index.html', config.name, [template], element(template))
+  for (const p of pages) page(fileOf(p), titleOf(plan, p), pageItems(p), pageBody(p), p)
   if (plan.showcase) page('library.html', 'Library', components, library(plan))
   add('.gitignore', '.DS_Store\n.idea/\n.vscode/\n*.log\n')
   if (has('docker')) {
@@ -91,13 +96,13 @@ Open \`index.html\` in a browser. There is nothing to install or build. Upload t
 
 ## Structure
 
-- \`index.html\`: the ${template.name} template
+${pages.map((p) => `- \`${fileOf(p)}\`: ${p.template ? `the ${p.template.name} template` : 'a page made of ' + p.blocks.map((c) => c.name).join(', ')}`).join('\n')}
 ${plan.showcase && '- `library.html`: the selected components, icons and badges'}
 - \`library/\`: the styles and script of each library item
 - \`css/\`: sizes, colours and shared styles
 - \`js/\`: the runtime of the library items${multi && ' and the theme switcher'}
 
-${customise(plan, { page: '`library.html`', themes: 'css/themes.css', item: 'library', register: 'an `<option>` and the ID in the theme script of each page', icon: 'Copy the <svg class="icon"> of ID from library.html', badge: 'Copy the <span class="badge"> of ID from library.html' })}
+${customise(plan, { navigation: 'Each page is an HTML file, and each file holds the menu.', page: '`library.html`', themes: 'css/themes.css', item: 'library', register: 'an `<option>` and the ID in the theme script of each page', icon: 'Copy the <svg class="icon"> of ID from library.html', badge: 'Copy the <span class="badge"> of ID from library.html' })}
 
 ${has('docker') && `## Docker\n\n\`\`\`sh\ndocker build -t ${config.name} .\ndocker run --rm -p 8080:80 ${config.name}\n\`\`\`\n\nThen open <http://localhost:8080>.`}
 
@@ -109,7 +114,7 @@ Generated with [KhoaForge Generator](${SITE}generator/), catalog ${CATALOG.versi
 // Documents for sandboxed frames. They hold every theme, so another theme is one message away.
 const ALL_THEMES = themesCss({ themes: THEMES, defaultTheme: THEMES[0], multi: true })
 const script = (code: string) => `<script>${code.replaceAll('</script', '<\\/script').replaceAll('<!--', '<\\!--')}</script>`
-const frame = ({ title, themeId, css, body, js }: Record<'title' | 'themeId' | 'css' | 'body' | 'js', string>) => `<!doctype html>
+const frame = ({ title, themeId, css, own, body, js }: Record<'title' | 'themeId' | 'css' | 'own' | 'body' | 'js', string>) => `<!doctype html>
 <html lang="en" data-theme="${themeId}">
 <head>
 <meta charset="UTF-8" />
@@ -117,6 +122,7 @@ const frame = ({ title, themeId, css, body, js }: Record<'title' | 'themeId' | '
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'" />
 <title>${entities(title)}</title>
 <style>${css}</style>
+<style id="own-themes">${own}</style>
 </head>
 <body>
 ${body}
@@ -125,20 +131,23 @@ ${js}
 </html>`
 const scripts = (items: LibraryItem[]) => [pageJs({ classic: true }), ...items.filter((i) => i.js).map((i) => itemJs(i, { classic: true })), START].map(script).join('\n')
 
-export function previewDocument(plan: Plan, { themeId = plan.defaultTheme.id, page = 'home', extra = '' }: { themeId?: string; page?: 'home' | 'library'; extra?: string } = {}) {
-  const list = page === 'library' ? plan.components : [plan.template]
+export function previewDocument(plan: Plan, { themeId = plan.defaultTheme.id, page = 0, extra = '' }: { themeId?: string; page?: number | 'library'; extra?: string } = {}) {
+  const current = page === 'library' ? undefined : (plan.pages[page] ?? plan.home)
+  const list = current ? pageItems(current) : plan.components
   return frame({
     title: plan.config.name,
     themeId,
-    css: [tokensCss(plan), ALL_THEMES, appCss({ ...plan, showcase: true }), badgesCss(), baseCss(list), ...list.map(itemCss)].join('\n'),
-    body: (page === 'library' ? library(plan, '') : element(plan.template)) + (plan.multi ? switcher(plan) : ''),
+    css: [tokensCss({ ...plan, shaped: true }), ALL_THEMES, appCss({ ...plan, showcase: true }), badgesCss(), baseCss(list, { shaped: true, blocks: current?.blocks }), ...list.map((item) => itemCss(item, true))].join('\n'),
+    own: ownThemesCss(plan.config.customThemes),
+    body: (current ? pageBody(current) : library(plan, '')) + (plan.menu ? siteNav(plan, current) : '') + (plan.multi ? switcher(plan) : ''),
     js: scripts(list) + script(PREVIEW_SCRIPT) + extra,
   })
 }
 export const itemDocument = (item: LibraryItem, theme: Theme, { extra = '' } = {}) =>
   frame({
     title: item.name, themeId: theme.id,
-    css: [ALL_THEMES, 'body{margin:0;background:var(--canvas)}', baseCss([item]), itemCss(item)].join('\n'),
+    css: [ALL_THEMES, 'body{margin:0;background:var(--canvas)}', baseCss([item], { shaped: true }), itemCss(item, true)].join('\n'),
+    own: theme.font ? block(theme, `[data-theme='${theme.id}']`) : '',
     body: element(item), js: scripts([item]) + script(PREVIEW_SCRIPT) + extra,
   })
 const PREVIEW_SCRIPT = `{
@@ -150,7 +159,9 @@ const show = (theme) => {
 };
 show(root.dataset.theme);
 addEventListener('message', (event) => {
-  if (event.source === parent && typeof event.data?.previewTheme === 'string') show(event.data.previewTheme);
+  if (event.source !== parent) return;
+  if (typeof event.data?.ownThemes === 'string') document.getElementById('own-themes').textContent = event.data.ownThemes;
+  if (typeof event.data?.previewTheme === 'string') show(event.data.previewTheme);
 });
 select?.addEventListener('change', () => {
   show(select.value);
@@ -161,6 +172,8 @@ addEventListener('click', (event) => {
   const link = event.target.closest?.('a[href]');
   if (!link) return;
   event.preventDefault();
+  const menu = link.closest('.site-nav');
+  if (menu) return parent.postMessage({ previewPage: [...menu.querySelectorAll('a')].indexOf(link) }, '*');
   const id = link.getAttribute('href').slice(1);
   if (id) document.getElementById(id)?.scrollIntoView();
 });

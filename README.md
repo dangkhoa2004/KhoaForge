@@ -60,7 +60,7 @@ Hai lệnh cuối cần `npx playwright install chromium`, hoặc đặt `CHANNE
 Mở `/generator/` để tạo dự án frontend chạy được ngay. Mọi thứ diễn ra trong trình duyệt, không cần máy chủ.
 
 1. Đặt tên dự án, chọn framework, ngôn ngữ và trình quản lý gói.
-2. Chọn một template và, nếu cần, component, theme, icon, badge và dependency.
+2. Tạo một hoặc nhiều trang. Mỗi trang dùng một template hoặc được ghép từ component. Nếu cần, chọn thêm component, theme, icon, badge và dependency.
 3. Xem trước giao diện và mã nguồn, rồi nhấn **Generate ZIP**.
 4. Giải nén và làm theo README trong dự án, ví dụ `npm install` rồi `npm run dev`.
 

@@ -1,18 +1,19 @@
 import type { Plan, PlanBadge } from '../types.ts'
 import type { IconRecord } from '../../lib/types.ts'
+import { pascal } from '../catalog/library.ts'
 import { ACTIONS, DOTNET } from '../catalog/versions.ts'
 import { itemClass } from '../core/library.ts'
 import { entities, templateHtml } from '../core/markup.ts'
 import { t, xml } from '../core/text.ts'
 import { svgAttributes } from './icons.ts'
-import { showcase, TAGS, webFiles } from './library.ts'
+import { showcase, TAGS, titleOf, webFiles } from './library.ts'
 import { describe, FAVICON, plainReadme, plainWorkflow, storageKey, themeScript } from './node.ts'
 import { itemDir } from './styles.ts'
 
 const string = (value: string) => '"' + String(value).replace(/["\\]/g, '\\$&') + '"'
 
 export default function generate(plan: Plan) {
-  const { add, multi, config, template, items, icons, badges, themes, defaultTheme } = plan
+  const { add, multi, menu, config, items, icons, badges, themes, defaultTheme } = plan
   const sheets = webFiles(plan, 'wwwroot/')
   add('Site.csproj', t`
 <Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
@@ -47,11 +48,13 @@ export default function generate(plan: Plan) {
 }
 `)
   add('Program.cs', t`
+${menu && 'using Microsoft.AspNetCore.Components.Web;'}
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Site;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
+${menu && 'builder.RootComponents.Add<HeadOutlet>("head::after");'}
 await builder.Build().RunAsync();
 `)
   add('_Imports.razor', t`
@@ -60,7 +63,7 @@ await builder.Build().RunAsync();
 @using Microsoft.JSInterop
 @using Site
 @using Site.Library
-${(multi || icons.length || badges.length) && '@using Site.Ui'}
+${(multi || menu || icons.length || badges.length) && '@using Site.Ui'}
 `)
   add('App.razor', t`
 <Router AppAssembly="@typeof(App).Assembly">
@@ -74,9 +77,21 @@ ${(multi || icons.length || badges.length) && '@using Site.Ui'}
         </main>
     </NotFound>
 </Router>
+${menu && '<SiteNav />'}
 ${multi && '<ThemeSwitcher />'}
 `)
-  add('Pages/Home.razor', `@page "/"\n\n<${template.component} />\n`)
+  for (const page of plan.pages) {
+    const body = page.template ? `<${page.view} />` : `<main class="page-blocks">\n${page.blocks.map((c) => `    <${c.component} />`).join('\n')}\n</main>`
+    add(`Pages/${page.path ? pascal(page.path) + 'View' : 'Home'}.razor`, `@page "/${page.path}"\n\n${menu ? `<PageTitle>${entities(titleOf(plan, page))}</PageTitle>\n\n` : ''}${body}\n`)
+  }
+  if (menu)
+    add('Ui/SiteNav.razor', t`
+<nav class="app site-nav" aria-label="Pages">
+    <ul>
+        ${plan.pages.map((page) => `<li><NavLink href="${page.path}" Match="NavLinkMatch.All">${entities(page.name)}</NavLink></li>`).join('\n')}
+    </ul>
+</nav>
+`)
   if (plan.showcase) add('Pages/LibraryPage.razor', `@page "/library"\n\n${showcase(plan, { ...TAGS, icon: (i: IconRecord) => `<Icon Name="${i.name}" />`, badge: (b: PlanBadge) => `<Badge Variant="${b.id}">${entities(b.text)}</Badge>`, home: '<a href="./">Back to the page</a>' })}\n`)
   for (const item of items)
     add(`Library/${item.component}.razor`, `@inherits LibraryItem
@@ -273,8 +288,8 @@ export async function start(element, script) {
     requirements: [`[.NET SDK ${DOTNET.sdk}](https://dotnet.microsoft.com/download)`],
     commands: [['dotnet run', 'Start the development server'], ['dotnet watch', 'Start it and reload after each change'], ['dotnet publish -c Release -o publish', 'Write the static site to `publish/wwwroot`']],
     url: 'http://localhost:5080',
-    structure: [['Pages', 'one component for each address'], ['Library', 'the markup of the template and the components'], ['Ui', 'theme switcher, icons and badges, when selected'], ['wwwroot', 'styles, colours and scripts']],
-    paths: { themes: 'wwwroot/css/themes.css', item: `Library/${template.component}.razor`, register: 'its entry to `Ui/ThemeSwitcher.razor` and to the script in `wwwroot/index.html`', icon: '<Icon Name="ID" />', badge: '<Badge Variant="ID">TEXT</Badge>' },
+    structure: [['Pages', 'one component for each address'], ['Library', 'the markup of the templates and the components'], ['Ui', 'menu, theme switcher, icons and badges, when selected'], ['wwwroot', 'styles, colours and scripts']],
+    paths: { navigation: '`Ui/SiteNav.razor` lists them, and each one is a component in `Pages`.', themes: 'wwwroot/css/themes.css', item: `Library/${items[0].component}.razor`, register: 'its entry to `Ui/ThemeSwitcher.razor` and to the script in `wwwroot/index.html`', icon: '<Icon Name="ID" />', badge: '<Badge Variant="ID">TEXT</Badge>' },
     notes: 'Styles and scripts of an item are in `wwwroot`, next to each other under the ID of the item.',
   })
 }

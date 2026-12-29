@@ -1,12 +1,12 @@
 import type { Plan } from '../types.ts'
 import { present, t } from '../core/text.ts'
-import { itemPath, structureOf } from './library.ts'
+import { markOf, pagePath, structureOf } from './library.ts'
 import { commonFiles, hasExamples, packageJson, viteFiles, viteHtml } from './node.ts'
 import { writeStyles } from './styles.ts'
 import { vueFiles } from './vue.ts'
 
 export default function generate(plan: Plan) {
-  const { add, has, ts, x, multi, themes, defaultTheme, template, showcase } = plan
+  const { add, has, ts, x, multi, menu, home, themes, defaultTheme, showcase } = plan
   const lang = ts ? ' lang="ts"' : ''
   plan.examples = hasExamples(plan)
   const router = has('vue-router')
@@ -48,12 +48,14 @@ createApp(App)${has('pinia') && '.use(createPinia())'}${has('tanstack-query') &&
   if (router) {
     add(`src/router.${x}`, t`
 import { createRouter, createWebHistory } from 'vue-router';
-import ${template.component} from '${itemPath(template, './', '.vue')}';
+${menu && "import { pageTitle } from './config/navigation';"}
+import ${home.view} from '${pagePath(home, './', '.vue')}';
 
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    { path: '/', component: ${template.component} },
+    { path: '/', component: ${home.view} },
+    ${plan.pages.filter((page) => page.path).map((page) => `{ path: '/${page.path}', component: () => import('${pagePath(page, './', '.vue')}') },`).join('\n')}
     ${showcase && "{ path: '/library', component: () => import('./views/Library.vue') },"}
     ${plan.examples && "{ path: '/examples', component: () => import('./examples/Examples.vue') },"}
     { path: '/:path(.*)*', component: () => import('./NotFound.vue') },
@@ -61,6 +63,8 @@ export const router = createRouter({
   // Works for links such as #pricing and for the back button.
   scrollBehavior: (to, _from, saved) => saved ?? (to.hash ? { el: to.hash } : { top: 0 }),
 });
+
+${menu && 'router.afterEach((to) => {\n  document.title = pageTitle(to.path);\n});'}
 `)
     add('src/NotFound.vue', t`
 <template>
@@ -73,18 +77,20 @@ export const router = createRouter({
   }
   const pages = present([showcase && ['library', 'Library'], plan.examples && ['examples', 'Examples']])
   add('src/App.vue', t`
-${(!router || multi) && t`
+${(!router || multi || menu) && t`
 <script setup${lang}>
+${menu && "import SiteNav from './components/ui/SiteNav.vue';"}
 ${multi && "import ThemeSwitcher from './components/ui/ThemeSwitcher.vue';"}
 ${!router && plan.examples && "import Examples from './examples/Examples.vue';"}
-${!router && `import ${template.component} from '${itemPath(template, './', '.vue')}';`}
+${!router && `import ${home.view} from '${pagePath(home, './', '.vue')}';`}
 ${!router && showcase && "import Library from './views/Library.vue';"}
 ${!router && pages.length > 0 && '\nconst path = window.location.pathname.slice(import.meta.env.BASE_URL.length);'}
 </script>
 `}
 
 <template>
-  ${router ? '<RouterView />' : pages.length ? pages.map(([path, name], i) => `<${name} v-${i ? 'else-' : ''}if="path === '${path}'" />`).join('\n') + `\n<${template.component} v-else />` : `<${template.component} />`}
+  ${router ? '<RouterView />' : pages.length ? pages.map(([path, name], i) => `<${name} v-${i ? 'else-' : ''}if="path === '${path}'" />`).join('\n') + `\n<${home.view} v-else />` : `<${home.view} />`}
+  ${menu && '<SiteNav />'}
   ${multi && '<ThemeSwitcher />'}
 </template>
 `)
@@ -94,10 +100,10 @@ ${!router && pages.length > 0 && '\nconst path = window.location.pathname.slice(
 import { mount } from '@vue/test-utils';
 import { expect, test } from 'vitest';
 ${multi && "import ThemeSwitcher from './components/ui/ThemeSwitcher.vue';"}
-import ${template.component} from '${itemPath(template, './', '.vue')}';
+import ${home.view} from '${pagePath(home, './', '.vue')}';
 
-test('renders the template', () => {
-  expect(mount(${template.component}).get('.kf-${template.id}').element.children.length).toBeGreaterThan(0);
+test('renders the home page', () => {
+  expect(mount(${home.view}).get('.${markOf(home)}').element.children.length).toBeGreaterThan(0);
 });
 
 ${multi && `test('switches the theme', async () => {

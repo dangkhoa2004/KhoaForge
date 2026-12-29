@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, resolve } from 'node:path'
 import { chromium } from 'playwright'
-import type { FrameworkId } from '../src/generator/types.ts'
+import type { FrameworkId, Page as SitePage } from '../src/generator/types.ts'
 import { configOf, MATRIX } from './matrix.ts'
 import { TYPES } from './serve.ts'
 
@@ -42,12 +42,15 @@ const START: Partial<Record<FrameworkId, Start>> = {
   astro: (dir, port) => serve(join(dir, 'dist'), port),
   blazor: (dir, port) => serve(join(dir, 'publish/wwwroot'), port, 'index.html'),
   'flutter-web': (dir, port) => serve(join(dir, 'build/web'), port),
+  html: (dir, port) => serve(dir, port),
 }
 const vite: Start = (dir, port) => serve(join(dir, 'dist'), port, 'index.html')
 
 async function check(id: string, port: string) {
   const config = configOf(id)
-  const { framework, templateId } = config
+  const { framework, pages } = config
+  const [home] = pages
+  const mark = (page: SitePage) => '.kf-' + (page.templateId || page.blocks[0])
   const flutter = framework === 'flutter-web'
   const problems: string[] = []
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
@@ -63,15 +66,15 @@ async function check(id: string, port: string) {
     await page.goto(url)
     // Flutter shows each library item in a frame of its own.
     const view = flutter ? page.frameLocator('iframe').first() : page
-    await view.locator('.kf-' + templateId).waitFor()
-    assert.equal(await view.locator('.kf-' + templateId).count(), 1)
+    await view.locator(mark(home)).waitFor()
+    assert.equal(await view.locator(mark(home)).count(), 1)
     const theme = () => view.locator('html').getAttribute('data-theme')
     if (config.themeIds.length > 1 && !flutter) {
       const select = page.locator('.theme-switcher select')
       await page.waitForFunction((value) => document.querySelector<HTMLSelectElement>('.theme-switcher select')?.value === value, config.defaultThemeId)
       const color = () => page.locator('.theme-switcher').evaluate((e) => getComputedStyle(e).color + getComputedStyle(document.body).backgroundColor)
       const before = await color()
-      await select.selectOption('light' === config.defaultThemeId ? 'dark' : 'light')
+      await select.selectOption(config.defaultThemeId === 'light' || !config.themeIds.includes('light') ? 'dark' : 'light')
       await page.waitForFunction((value) => document.documentElement.dataset.theme !== value, config.defaultThemeId)
       const chosen = await theme()
       const after = await color()
@@ -83,6 +86,27 @@ async function check(id: string, port: string) {
       assert.equal(await page.waitForFunction(() => (window as { first?: string }).first).then((h) => h.jsonValue()), chosen)
       await page.waitForFunction((value) => document.querySelector<HTMLSelectElement>('.theme-switcher select')?.value === value, chosen)
       assert.equal(await color(), after)
+    }
+    if (pages.length > 1 && !flutter) {
+      const menu = page.locator('.site-nav')
+      assert((await menu.boundingBox())!.height < 60, 'the menu is one row')
+      for (const next of [...pages.slice(1), home]) {
+        await menu.getByRole('link', { name: next.name, exact: true }).click()
+        await page.locator(mark(next)).waitFor({ state: 'attached' })
+        await page.waitForFunction((title) => document.title === title, next.path ? `${next.name} · ${config.name}` : config.name)
+        await menu.locator('[aria-current=page]').getByText(next.name, { exact: true }).waitFor()
+        assert.equal(await menu.locator('[aria-current]').count(), 1)
+        assert.equal(await page.locator('.kf').count(), next.blocks.length || 1)
+        // Every address also works when it is opened directly.
+        await page.reload()
+        await page.locator(mark(next)).waitFor({ state: 'attached' })
+        await menu.locator('[aria-current=page]').getByText(next.name, { exact: true }).waitFor()
+        if (next.blocks.length) {
+          const boxes = await page.locator('.kf').evaluateAll((all) => all.map((e) => e.getBoundingClientRect()).map((b) => [b.top, b.bottom, b.width]))
+          assert(boxes.every(([top, bottom, width], i) => bottom - top > 40 && width > 600 && (!i || top >= boxes[i - 1][1] - 1)), JSON.stringify(boxes))
+        }
+      }
+      if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, id + '.png'), fullPage: true })
     }
     if (config.selectedComponents.length) {
       await page.goto(url + (flutter ? '#/library' : 'library'))
@@ -110,10 +134,10 @@ async function check(id: string, port: string) {
         })
         // An empty toggle or list would mean that a script did not start.
         assert((await page.locator('.kf-holo-card').innerText()).includes('Kitsune'))
-        const home = page.getByText('Back to the page')
-        await home.scrollIntoViewIfNeeded()
-        await home.click()
-        await page.locator('.kf-' + templateId).waitFor()
+        const back = page.getByText('Back to the page')
+        await back.scrollIntoViewIfNeeded()
+        await back.click()
+        await page.locator(mark(home)).waitFor()
       }
     }
     if (existsSync(join(base, id, 'src/examples'))) {

@@ -4,7 +4,7 @@ import { templateHtml } from '../core/markup.ts'
 import { t } from '../core/text.ts'
 import { badgeFile } from './badge.ts'
 import { iconFiles } from './icons.ts'
-import { itemFiles, itemPath, showcase, TAGS, themeFiles } from './library.ts'
+import { blockImports, itemFiles, itemPath, navigationFile, showcase, TAGS, themeFiles, viewFiles } from './library.ts'
 import { hasTasks, projectModule, tasks, VITE_URL } from './node.ts'
 
 export function vueFiles(plan: Plan) {
@@ -15,6 +15,34 @@ export function vueFiles(plan: Plan) {
   iconFiles(plan)
   badgeFile(plan)
   themeFiles(plan)
+  navigationFile(plan)
+  if (plan.menu)
+    add('src/components/ui/SiteNav.vue', t`
+<script setup${lang}>
+import { pages } from '../../config/navigation';
+</script>
+
+<template>
+  <nav class="app site-nav" aria-label="Pages">
+    <ul>
+      <li v-for="{ path, name } in pages" :key="path">
+        <${nuxt ? 'NuxtLink' : 'RouterLink'} :to="path">{{ name }}</${nuxt ? 'NuxtLink' : 'RouterLink'}>
+      </li>
+    </ul>
+  </nav>
+</template>
+`)
+  viewFiles(plan, '.vue', (page, tags) => t`
+<script setup${lang}>
+${blockImports(page, (c) => `import ${c.component} from '${itemPath(c, '../', '.vue')}';`)}
+</script>
+
+<template>
+  <main class="page-blocks">
+    ${tags}
+  </main>
+</template>
+`)
   if (multi)
     add('src/components/ui/ThemeSwitcher.vue', t`
 <script setup${lang}>

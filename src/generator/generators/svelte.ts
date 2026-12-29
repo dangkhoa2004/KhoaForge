@@ -4,7 +4,7 @@ import { templateHtml } from '../core/markup.ts'
 import { t } from '../core/text.ts'
 import { badgeFile } from './badge.ts'
 import { iconFiles } from './icons.ts'
-import { itemFiles, itemPath, showcase, TAGS, themeFiles } from './library.ts'
+import { blockImports, itemFiles, itemPath, navigationFile, showcase, TAGS, themeFiles, viewFiles } from './library.ts'
 import { projectModule, tasks, VITE_URL } from './node.ts'
 
 export function svelteFiles(plan: Plan) {
@@ -16,6 +16,34 @@ export function svelteFiles(plan: Plan) {
   iconFiles(plan)
   badgeFile(plan)
   themeFiles(plan)
+  navigationFile(plan)
+  if (plan.menu)
+    add('src/components/ui/SiteNav.svelte', t`
+<script${lang}>
+  ${kit && "import { page } from '$app/state';"}
+  import { pages } from '../../config/navigation';
+  ${!kit && '\nconst base = import.meta.env.BASE_URL.slice(0, -1);\nconst current = window.location.pathname.slice(base.length);'}
+</script>
+
+<nav class="app site-nav" aria-label="Pages">
+  <ul>
+    {#each pages as { path, name } (path)}
+      <li>
+        <a href={${kit ? 'path' : 'base + path'}} aria-current={path === ${kit ? 'page.url.pathname' : 'current'} ? 'page' : undefined}>{name}</a>
+      </li>
+    {/each}
+  </ul>
+</nav>
+`)
+  viewFiles(plan, '.svelte', (page, tags) => t`
+<script${lang}>
+  ${blockImports(page, (c) => `import ${c.component} from '${itemPath(c, '../', '.svelte')}';`)}
+</script>
+
+<main class="page-blocks">
+  ${tags}
+</main>
+`)
   if (multi)
     add('src/components/ui/ThemeSwitcher.svelte', t`
 <script${lang}>

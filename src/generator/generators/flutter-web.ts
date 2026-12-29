@@ -1,7 +1,7 @@
-import type { Plan, Token } from '../types.ts'
+import type { LibraryItem, Plan, PlanPage, StructureEntry, Token } from '../types.ts'
 import { ACTIONS, FLUTTER } from '../catalog/versions.ts'
 import { itemClass } from '../core/library.ts'
-import { t, xml } from '../core/text.ts'
+import { present, t, xml } from '../core/text.ts'
 import { svgAttributes } from './icons.ts'
 import { LEAD, webFiles } from './library.ts'
 import { describe, FAVICON, plainReadme, plainWorkflow, storageKey, themeScript } from './node.ts'
@@ -13,7 +13,7 @@ const COLORS: Token[] = ['canvas', 'card', 'soft', 'text', 'muted', 'accent', 'o
 const camel = (name: string) => name.replace(/-([a-z])/g, (_: string, c: string) => c.toUpperCase())
 
 export default function generate(plan: Plan) {
-  const { add, multi, config, template, components, items, icons, badges, themes, defaultTheme } = plan
+  const { add, multi, menu, config, pages, components, items, icons, badges, themes, defaultTheme } = plan
   const dart = config.name.replaceAll('-', '_').replace(/^(?=\d)/, 'app_')
   const sheets = webFiles(plan, 'web/')
   add('pubspec.yaml', t`
@@ -44,8 +44,9 @@ flutter:
   add('lib/main.dart', t`
 import 'package:material_ui/material_ui.dart';
 
-import 'home_page.dart';
+${!menu && "import 'home_page.dart';"}
 ${plan.showcase && "import 'library_page.dart';"}
+${menu && "import 'site_page.dart';"}
 import 'site_theme.dart';
 ${multi && "import 'theme_switcher.dart';"}
 
@@ -68,7 +69,7 @@ class SiteApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ${multi ? 'theme' : 'siteThemes.first'}.data,
       routes: {
-        '/': (_) => const HomePage(),
+        ${menu ? 'for (final page in sitePages) page.route: (_) => SitePage(page),' : "'/': (_) => const HomePage(),"}
         ${plan.showcase && "'/library': (_) => const LibraryPage(),"}
       },
     );
@@ -205,7 +206,81 @@ class LibraryItem extends StatelessWidget {
   }
 }
 `)
-  add('lib/home_page.dart', t`
+  const pathOf = (page: PlanPage) => (page.template ? `${itemDir(page.template).slice(4)}/index.html` : `pages/${page.path || 'home'}.html`)
+  if (menu)
+    add('lib/site_page.dart', t`
+import 'package:material_ui/material_ui.dart';
+
+import 'library_item.dart';
+import 'site_theme.dart';
+${multi && "import 'theme_switcher.dart';"}
+
+typedef SitePageInfo = ({String route, String name, String path});
+
+/// The menu shows these pages in this order. A path is a file below web/.
+const List<SitePageInfo> sitePages = [
+  ${pages.map((page) => `(route: '/${page.path}', name: ${string(page.name)}, path: '${pathOf(page)}'),`).join('\n')}
+];
+
+class SitePage extends StatelessWidget {
+  const SitePage(this.page, {super.key});
+
+  final SitePageInfo page;
+
+  @override
+  Widget build(BuildContext context) {
+    return Title(
+      title: page.route == '/' ? ${string(config.name)} : '\${page.name} · ${config.name}',
+      color: SiteColors.of(context).accent,
+      child: Scaffold(
+        bottomNavigationBar: _SiteBar(page),
+        body: SizedBox.expand(
+          child: LibraryItem(path: page.path, name: page.name),
+        ),
+      ),
+    );
+  }
+}
+
+class _SiteBar extends StatelessWidget {
+  const _SiteBar(this.current);
+
+  final SitePageInfo current;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = SiteColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final page in sitePages)
+                    Semantics(
+                      selected: page == current,
+                      child: TextButton(
+                        style: TextButton.styleFrom(foregroundColor: page == current ? colors.text : colors.muted),
+                        onPressed: page == current ? () {} : () => Navigator.of(context).pushReplacementNamed(page.route),
+                        child: Text(page.name),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          ${multi && 'const ThemeSwitcher(),'}
+        ],
+      ),
+    );
+  }
+}
+`)
+  else
+    add('lib/home_page.dart', t`
 import 'package:material_ui/material_ui.dart';
 
 import 'library_item.dart';
@@ -219,7 +294,7 @@ class HomePage extends StatelessWidget {
     return const Scaffold(
       ${multi && 'bottomNavigationBar: Padding(\n  padding: EdgeInsets.symmetric(horizontal: 16),\n  child: Align(alignment: Alignment.centerRight, heightFactor: 1, child: ThemeSwitcher()),\n),'}
       body: SizedBox.expand(
-        child: LibraryItem(path: '${itemDir(template).slice(4)}/index.html', name: ${string(template.name)}),
+        child: LibraryItem(path: '${pathOf(plan.home)}', name: ${string(plan.home.template?.name ?? plan.home.name)}),
       ),
     );
   }
@@ -417,17 +492,19 @@ void main() {
   });
 }
 `)
-  for (const item of items) {
-    const dir = `web/${itemDir(item).slice(4)}`
-    const own = `${itemDir(item).slice(4)}/${item.id}.css`
-    const links = sheets.filter((path) => path === own || !/^(templates|components)\//.test(path))
-    add(`${dir}/index.html`, `<!doctype html>
+  // A document that shows items below each other. `up` leads from its folder to web/.
+  const isItem = (path: string) => /^(templates|components)\//.test(path)
+  const webPage = (path: string, title: string, list: LibraryItem[], up: string, body: (markup: string) => string) => {
+    const base = (item: LibraryItem) => `${itemDir(item).slice(4)}/${item.id}`
+    const links = sheets.filter((sheet) => !isItem(sheet) || list.some((item) => sheet === base(item) + '.css'))
+    const scripts = list.filter((item) => item.js)
+    add(`web/${path}`, `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${xml(item.name)}</title>
-${links.map((path) => `    <link rel="stylesheet" href="${path === own ? item.id + '.css' : '../../' + path}" />`).join('\n')}
+    <title>${xml(title)}</title>
+${links.map((sheet) => `    <link rel="stylesheet" href="${up}${sheet}" />`).join('\n')}
 ${multi ? `    <script>
       ${themeScript(plan)}
       // The theme switcher of the app writes to the same storage.
@@ -437,18 +514,18 @@ ${multi ? `    <script>
     </script>
 ` : ''}  </head>
   <body>
-<div class="${itemClass(item)}">
-${item.html}
-</div>
-${item.js ? `<script type="module">
-  import { mount } from './${item.id}.js';
+${body(list.map((item) => `<div class="${itemClass(item)}">\n${item.html}\n</div>`).join('\n'))}
+${scripts.length ? `<script type="module">
+${scripts.map((item, i) => `  import { mount as mount${i + 1} } from '${up}${base(item)}.js';`).join('\n')}
 
-  mount(document.querySelector('.kf'));
+${scripts.map((item, i) => `  mount${i + 1}(document.querySelector('.kf-${item.id}'));`).join('\n')}
 </script>
 ` : ''}  </body>
 </html>
 `)
   }
+  for (const item of items) webPage(`${itemDir(item).slice(4)}/index.html`, item.name, [item], '../../', (markup) => markup)
+  for (const page of pages) if (!page.template) webPage(pathOf(page), page.name, page.blocks, '../', (markup) => `<main class="page-blocks">\n${markup}\n</main>`)
   add('web/favicon.svg', FAVICON)
   add('web/index.html', t`
 <!doctype html>
@@ -472,8 +549,8 @@ ${item.js ? `<script type="module">
     requirements: [`Flutter ${FLUTTER.version} or newer`, 'Chrome'],
     commands: [['flutter pub get', 'Install the packages'], ['flutter run -d chrome --web-port 5090', 'Start the development server'], ['flutter test', 'Run the tests'], ['flutter analyze', 'Find problems in the code'], ['flutter build web', 'Write the static site to `build/web`']],
     url: 'http://localhost:5090',
-    structure: [['lib', 'the pages, theme, icons and badges as Flutter widgets'], ['web/templates', 'the template as a small web page'], ['web/components', 'the selected components as small web pages'], ['web/css', 'colours and sizes of those pages']],
-    paths: { page: '`/#/library`', themes: 'web/css/themes.css', item: `web/${itemDir(template).slice(4)}`, register: 'the same colours to `lib/site_theme.dart` and the ID to the script of each page below `web`', icon: "SiteIcon('ID')", badge: "SiteBadge('ID', 'TEXT')" },
-    notes: 'Theme, icons and badges are Flutter widgets. Flutter draws on a canvas and cannot show HTML itself, so the template and the components run as web pages inside the app.',
+    structure: present<StructureEntry>([['lib', 'the pages, theme, icons and badges as Flutter widgets'], plan.templates.length > 0 && ['web/templates', 'each template as a small web page'], pages.some((page) => !page.template) && ['web/pages', 'the pages that are made of components'], items.length > plan.templates.length && ['web/components', 'each component as a small web page'], ['web/css', 'colours and sizes of those pages']]),
+    paths: { navigation: '`lib/site_page.dart` lists them.', page: '`/#/library`', themes: 'web/css/themes.css', item: `web/${itemDir(items[0]).slice(4)}`, register: 'the same colours to `lib/site_theme.dart` and the ID to the script of each page below `web`', icon: "SiteIcon('ID')", badge: "SiteBadge('ID', 'TEXT')" },
+    notes: 'Theme, icons and badges are Flutter widgets. Flutter draws on a canvas and cannot show HTML itself, so templates and components run as web pages inside the app.',
   })
 }

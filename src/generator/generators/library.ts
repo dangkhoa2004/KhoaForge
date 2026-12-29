@@ -1,20 +1,20 @@
 // Library items, the library page and the theme files, as far as frameworks share them.
-import type { LibraryItem, Plan, PlanBadge, StructureEntry } from '../types.ts'
+import type { LibraryItem, Plan, PlanBadge, PlanPage, StructureEntry } from '../types.ts'
 import type { IconRecord } from '../../lib/types.ts'
-import { baseCss, itemClass, itemCss, itemJs, pageJs } from '../core/library.ts'
+import { planBase, itemClass, itemCss, itemJs, pageJs } from '../core/library.ts'
 import { entities } from '../core/markup.ts'
-import { present, t } from '../core/text.ts'
+import { jsString, present, t } from '../core/text.ts'
 import { themeConfig } from './node.ts'
 import { itemDir, styleFiles } from './styles.ts'
 
 // Style sheet and script of every item. `component` adds the file that holds the markup.
 export function itemFiles(plan: Plan, component: (item: LibraryItem, dir: string, cls: string) => void) {
   const { add, items } = plan
-  add('src/library/base.css', baseCss(items))
+  add('src/library/base.css', planBase(plan))
   if (items.some((item) => item.js)) add('src/library/page.js', pageJs())
   for (const item of items) {
     const dir = itemDir(item)
-    add(`${dir}/${item.id}.css`, itemCss(item))
+    add(`${dir}/${item.id}.css`, itemCss(item, plan.shaped))
     if (item.js) add(`${dir}/${item.id}.behavior.js`, itemJs(item))
     component(item, dir, itemClass(item))
   }
@@ -23,17 +23,48 @@ export function itemFiles(plan: Plan, component: (item: LibraryItem, dir: string
 export function webFiles(plan: Plan, root: string) {
   const { add, items } = plan
   const sheets = styleFiles(plan).map(([path, css]) => ['css/' + path.split('/').pop(), css])
-  sheets.push(['library/base.css', baseCss(items)])
+  sheets.push(['library/base.css', planBase(plan)])
   add(`${root}library/page.js`, pageJs())
   for (const item of items) {
     const path = `${itemDir(item).slice(4)}/${item.id}`
-    sheets.push([path + '.css', itemCss(item)])
+    sheets.push([path + '.css', itemCss(item, plan.shaped)])
     if (item.js) add(`${root}${path}.js`, itemJs(item))
   }
   for (const [path, css] of sheets) add(root + path, css)
   return sheets.map(([path]) => path)
 }
 export const itemPath = (item: LibraryItem, up: string, extension: string) => `${up}${itemDir(item).slice(4)}/${item.component}${extension}`
+
+// ----- Pages -----
+export const composed = (plan: Plan) => plan.pages.filter((page) => !page.template)
+// Where the component of a page is.
+export const pagePath = (page: PlanPage, up: string, extension: string) => (page.template ? itemPath(page.template, up, extension) : `${up}views/${page.view}${extension}`)
+// One import for each view, although two pages may show the same template.
+export const pageViews = ({ pages }: Plan) => [...new Map(pages.map((page) => [page.view, page])).values()].sort((a, b) => (a.view < b.view ? -1 : 1))
+export const titleOf = ({ config }: Plan, page: PlanPage) => (page.path ? `${page.name} · ${config.name}` : config.name)
+// Something that is certain to be on a page, for tests.
+export const markOf = (page: PlanPage) => 'kf-' + (page.template ?? page.blocks[0]).id
+// Writes the view of every page that is made of components.
+export function viewFiles(plan: Plan, extension: string, write: (page: PlanPage, tags: string) => string, tag = TAGS.item) {
+  for (const page of composed(plan)) plan.add(`src/views/${page.view}${extension}`, write(page, page.blocks.map(tag).join('\n')))
+}
+export const blockImports = (page: PlanPage, line: (item: LibraryItem) => string) => page.blocks.map(line).sort().join('\n')
+// The pages as data. The menu and the titles read it, so a name is written once.
+export function navigationFile(plan: Plan, { titles = true } = {}) {
+  if (!plan.menu) return
+  plan.add(`src/config/navigation.${plan.x}`, `${titles ? "import { project } from './project';\n\n" : ''}// The menu shows these pages in this order.
+export const pages = [
+${plan.pages.map((page) => `  { path: '/${page.path}', name: ${jsString(page.name)} },`).join('\n')}
+];
+${titles ? `
+export function pageTitle(address${plan.T(': string')}) {
+  // Some hosts add a slash at the end.
+  const path = address.replace(/(.)\\/$/, '$1');
+  const page = pages.find((entry) => entry.path === path);
+  return page && path !== '/' ? \`\${page.name} · \${project.name}\` : project.name;
+}
+` : ''}`)
+}
 
 export const LEAD = 'The components, icons and badges selected for this project.'
 // The body of the library page. Every dialect only differs in how it writes a class, an icon, a
@@ -101,14 +132,16 @@ export function subscribe(listener${T(': () => void')}) {
 }
 
 export const structureOf = (plan: Plan, entry: StructureEntry[]) => {
-  const { multi, badges, icons, components, template } = plan
+  const { multi, badges, icons, templates, items, menu, x } = plan
   return present<StructureEntry>([
     ...entry,
-    [`src/templates/${template.id}`, `the ${template.name} template: markup, styles and script`],
-    components.length && ['src/components', 'one folder for each selected component'],
+    menu && [`src/config/navigation.${x}`, 'the pages in the menu'],
+    ...templates.map((template): StructureEntry => [`src/templates/${template.id}`, `the ${template.name} template: markup, styles and script`]),
+    items.length > templates.length && ['src/components', 'one folder for each component'],
+    (composed(plan).length || plan.showcase) && ['src/views', 'the pages that are made of components'],
     ['src/library', 'the defaults and the small runtime that library items share'],
     ['src/themes', multi ? 'colours, the selected themes and the code that switches them' : 'sizes and colours'],
-    (multi || badges.length || icons.length) && ['src/components/ui', [badges.length && 'badge', multi && 'theme switcher', icons.length && 'icons'].filter(Boolean).join(', ')],
+    (multi || menu || badges.length || icons.length) && ['src/components/ui', [menu && 'menu', badges.length && 'badge', multi && 'theme switcher', icons.length && 'icons'].filter(Boolean).join(', ')],
     plan.examples && ['src/examples', 'samples of the selected packages'],
   ])
 }

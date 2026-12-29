@@ -1,10 +1,11 @@
 import type { Plan } from '../types.ts'
+import { pascal } from '../catalog/library.ts'
 import { ACTIONS, VAADIN } from '../catalog/versions.ts'
 import { itemClass } from '../core/library.ts'
 import { t, xml } from '../core/text.ts'
 import { entities } from '../core/markup.ts'
 import { svgAttributes } from './icons.ts'
-import { LEAD, webFiles } from './library.ts'
+import { LEAD, titleOf, webFiles } from './library.ts'
 import { describe, FAVICON, plainReadme, plainWorkflow, themeScript } from './node.ts'
 import { themeInterop } from './blazor.ts'
 import { itemDir } from './styles.ts'
@@ -15,7 +16,7 @@ const JAVA = 'src/main/java/site/'
 const WEB = 'src/main/resources/META-INF/resources/'
 
 export default function generate(plan: Plan) {
-  const { add, multi, config, template, components, items, icons, badges, themes, defaultTheme } = plan
+  const { add, multi, menu, config, components, items, icons, badges, themes, defaultTheme } = plan
   const sheets = webFiles(plan, WEB)
   add('pom.xml', t`
 <?xml version="1.0" encoding="UTF-8"?>
@@ -125,25 +126,71 @@ package site;
 
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.router.RouterLayout;
+${menu && 'import site.ui.SiteNav;'}
 ${multi && 'import site.ui.ThemeSwitcher;'}
 
 /** Surrounds every page. */
 public class MainLayout extends Div implements RouterLayout {
-    ${multi && 'public MainLayout() {\n    add(new ThemeSwitcher());\n}'}
+    ${(multi || menu) && `public MainLayout() {\n    add(${[menu && 'new SiteNav()', multi && 'new ThemeSwitcher()'].filter(Boolean).join(', ')});\n}`}
 }
 `)
-  add(JAVA + 'views/HomeView.java', t`
+  const viewOf = (path: string) => pascal(path || 'home') + 'View'
+  for (const page of plan.pages) {
+    const shown = page.template ? [page.template] : page.blocks
+    const container = page.template ? 'Div' : 'Main'
+    add(`${JAVA}views/${viewOf(page.path)}.java`, t`
 package site.views;
 
-import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.${container};
+${menu && 'import com.vaadin.flow.router.PageTitle;'}
 import com.vaadin.flow.router.Route;
 import site.MainLayout;
-import site.library.${template.component};
+${shown.map((c) => `import site.library.${c.component};`).sort().join('\n')}
 
-@Route(value = "", layout = MainLayout.class)
-public class HomeView extends Div {
-    public HomeView() {
-        add(new ${template.component}());
+${menu && `@PageTitle(${string(titleOf(plan, page))})`}
+@Route(value = "${page.path}", layout = MainLayout.class)
+public class ${viewOf(page.path)} extends ${container} {
+    public ${viewOf(page.path)}() {
+        ${!page.template && 'addClassName("page-blocks");'}
+        ${shown.map((c) => `add(new ${c.component}());`).join('\n')}
+    }
+}
+`)
+  }
+  if (menu)
+    add(JAVA + 'ui/SiteNav.java', t`
+package site.ui;
+
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.html.ListItem;
+import com.vaadin.flow.component.html.Nav;
+import com.vaadin.flow.component.html.UnorderedList;
+import com.vaadin.flow.router.HighlightConditions;
+import com.vaadin.flow.router.RouterLink;
+${plan.pages.map((page) => `import site.views.${viewOf(page.path)};`).sort().join('\n')}
+
+/** Links the pages of the site. */
+public class SiteNav extends Nav {
+    private final UnorderedList list = new UnorderedList();
+
+    public SiteNav() {
+        addClassNames("app", "site-nav");
+        getElement().setAttribute("aria-label", "Pages");
+        add(list);
+        ${plan.pages.map((page) => `link(${string(page.name)}, ${viewOf(page.path)}.class);`).join('\n')}
+    }
+
+    private void link(String name, Class<? extends Component> view) {
+        RouterLink link = new RouterLink(name, view);
+        link.setHighlightCondition(HighlightConditions.sameLocation());
+        link.setHighlightAction((target, current) -> {
+            if (current) {
+                target.getElement().setAttribute("aria-current", "page");
+            } else {
+                target.getElement().removeAttribute("aria-current");
+            }
+        });
+        list.add(new ListItem(link));
     }
 }
 `)
@@ -369,7 +416,7 @@ public class ThemeSwitcher extends Html {
     commands: [['mvn', 'Start the development server'], ['mvn package', 'Build the runnable JAR in `target`'], [`java -jar target/${config.name}-${config.projectVersion}.jar`, 'Run the built application']],
     url: 'http://localhost:8080',
     structure: [['src/main/java/site/views', 'one class for each address'], ['src/main/java/site/library', 'one component for each library item'], ['src/main/resources/site/library', 'the markup of the items'], [WEB.slice(0, -1), 'styles, colours and scripts']],
-    paths: { themes: WEB + 'css/themes.css', item: 'src/main/resources/site/library', register: 'its entry to `ThemeSwitcher.java` and to the script in `Application.java`', icon: 'new SiteIcon("ID")', badge: 'new Badge("ID", "TEXT")' },
+    paths: { navigation: '`site/ui/SiteNav.java` lists them, and each one is a class in `site/views`.', themes: WEB + 'css/themes.css', item: 'src/main/resources/site/library', register: 'its entry to `ThemeSwitcher.java` and to the script in `Application.java`', icon: 'new SiteIcon("ID")', badge: 'new Badge("ID", "TEXT")' },
     notes: 'Vaadin Flow keeps the user interface in Java on a server, so this project needs a Java host instead of a static one.',
   })
 }

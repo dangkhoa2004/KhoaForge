@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { BADGES, badgeOf, SHAPES, SIZES, TONES } from '../../generator/catalog/badges'
 import { iconOf } from '../../generator/catalog/library'
-import { themeOf } from '../../generator/catalog/themes'
 import { htmlBadge } from '../../generator/generators/badge'
 import { badgesCss, themesCss } from '../../generator/generators/styles'
 import type { BadgeOptions } from '../../generator/types'
@@ -12,11 +11,11 @@ import { Bulk, pairs, SelectField } from './controls'
 const HOST = '.icon{stroke-width:2}:host{display:inline-flex;max-width:100%;padding:8px;border-radius:10px;background:var(--canvas);font-family:system-ui,sans-serif}'
 // Drawn in a shadow root, with the same HTML and CSS that the project gets.
 function BadgeDrawing({ id }: { id: string }) {
-  const { badgeOptions, shownTheme } = useGenerator()
+  const { badgeOptions, theme } = useGenerator()
   const host = useRef<HTMLSpanElement>(null)
   const { defaults, look } = badgeOf(id)
   const options = { ...defaults, ...badgeOptions[id] }
-  const css = themesCss({ defaultTheme: themeOf(shownTheme) }).replace(':root', ':host') + badgesCss() + HOST
+  const css = themesCss({ defaultTheme: theme }).replace(':root', ':host') + badgesCss() + HOST
   const html = `<style>${css}</style>${htmlBadge({ ...options, look, icon: iconOf.get(options.icon) })}`
   useLayoutEffect(() => {
     const root = host.current!.shadowRoot ?? host.current!.attachShadow({ mode: 'open' })

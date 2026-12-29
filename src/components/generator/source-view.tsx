@@ -85,7 +85,7 @@ export function SourceView({ files }: { files: ProjectFile[] | null }) {
         </div>
       </>
     )
-  const template = new RegExp(`/${TEMPLATES[config.templateId]?.component}\\.(tsx|jsx|vue|svelte|astro|razor|java|ts)$`)
+  const template = new RegExp(`/${TEMPLATES[config.pages[0].templateId]?.component ?? 'HomeView'}\\.(tsx|jsx|vue|svelte|astro|razor|java|ts)$`)
   const file = files.find((f) => f.path === path) ?? files.find((f) => template.test(f.path)) ?? files.find((f) => /(^|\/)(index\.html|main\.dart)$/.test(f.path)) ?? files[0]
   if (file.path !== path) {
     setPath(file.path)
