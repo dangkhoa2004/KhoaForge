@@ -311,9 +311,9 @@ test('icon validation', async () => {
 
 test('icon download holds the drawings and a list', async () => {
   const one = await generateIcons(make('vue-vite', { selectedIcons: ['home'], iconSize: 32, iconColor: '#ff0000' }))
-  assert.deepEqual(paths(one), ['icons.json', 'README.md', 'svg/home.svg'].sort((a, b) => paths(one).indexOf(a) - paths(one).indexOf(b)))
+  assert.deepEqual(paths(one), ['icons.json', 'KHOAFORGE-LICENSE.txt', 'README.md', 'svg/home.svg'].sort((a, b) => paths(one).indexOf(a) - paths(one).indexOf(b)))
   assert.match(text(one, 'svg/home.svg'), /^<svg [^>]*width="32"[^>]*stroke="#ff0000"/)
-  assert.equal((await generateIcons(make('vue-vite', { selectedIcons: ICON_IDS }))).files.length, 502)
+  assert.equal((await generateIcons(make('vue-vite', { selectedIcons: ICON_IDS }))).files.length, 503)
   await assert.rejects(generateIcons(make('vue-vite')), ConfigError)
 })
 

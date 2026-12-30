@@ -9,9 +9,9 @@ import { useAddress } from '../lib/use-address'
 import { BadgeImage } from './badge-image'
 import { Entered } from './entered'
 import { Icon } from './icon'
+import { Pager, pageOf, readPage, writePage } from './pager'
 
 const BADGES = data as BadgeRow[]
-const PAGE_SIZE = 12
 
 export function BadgeBrowser() {
   return (
@@ -26,8 +26,8 @@ function LinkedBrowser() {
     <>
       <Browser
         query={params.get('q') ?? ''}
-        page={Math.max(1, Number.parseInt(params.get('page') ?? '', 10) || 1)}
-        change={(q, page) => write({ q: q.trim(), page: page > 1 ? String(page) : '' })}
+        page={readPage(params)}
+        change={(q, page) => write({ q: q.trim(), page: writePage(page) })}
       />
       <Entered />
     </>
@@ -55,8 +55,7 @@ function Browser({ query, page: wanted, change }: BrowserProps) {
   }
   const waiting = text.trim() !== query
   const found = BADGES.filter(([name]) => norm(name).includes(norm(query)))
-  const pages = Math.ceil(found.length / PAGE_SIZE)
-  const page = Math.min(wanted, pages || 1)
+  const { page, pages, items } = pageOf(found, wanted)
   return (
     <>
       <div className="filters mb-5">
@@ -64,20 +63,10 @@ function Browser({ query, page: wanted, change }: BrowserProps) {
         <span role="status" className="text-ink2" id="badge-count">
           {found.length ? found.length + ' badge' : 'Không tìm thấy badge.'}
         </span>
-        <div className="flex gap-2 items-center">
-          <button type="button" className="chip" disabled={waiting || page === 1} onClick={() => change(query, page - 1)}>
-            Trước
-          </button>
-          <span className="tabular-nums" id="badge-page">
-            {pages > 0 && `${page} / ${pages}`}
-          </span>
-          <button type="button" className="chip" disabled={waiting || page >= pages} onClick={() => change(query, page + 1)}>
-            Sau
-          </button>
-        </div>
+        <Pager id="badge-page" page={page} pages={pages} disabled={waiting} onPage={(next) => change(query, next)} />
       </div>
       <div id="badges" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((badge) => (
+        {items.map((badge) => (
           <Badge badge={badge} key={badge[0]} />
         ))}
       </div>

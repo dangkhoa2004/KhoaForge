@@ -99,7 +99,7 @@ export function ProjectsDialog({ open, onOpen, onProject, onClose }: ProjectsDia
           <Button icon="plus" data-g="project-new" onClick={() => onOpen(null, null)}>
             {t('newProject')}
           </Button>
-          <Button icon="upload" data-g="project-import" onClick={read}>
+          <Button className="pill pill-quiet" icon="upload" data-g="project-import" onClick={read}>
             {t('importProject')}
           </Button>
         </div>

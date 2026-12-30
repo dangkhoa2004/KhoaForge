@@ -37,10 +37,12 @@ Website là trang tĩnh (`output: 'export'`), không cần máy chủ Node.js. T
 | --- | --- |
 | `npm run check` | Kiểu TypeScript, ESLint, dữ liệu và engine |
 | `npm run build` | Xuất website ra `out/`, kèm service worker cho chế độ ngoại tuyến |
+| `npm run pictures` | Chụp lại ảnh xem trước trong `public/previews/` cho các mẫu mới hoặc đã đổi. Cần Chromium của Playwright, hoặc đặt `CHANNEL=chrome` |
 | `npm run test:browser` | Dùng thử bản build trong trình duyệt |
+| `npm run test:account` | Thử các trang tài khoản với bộ giả lập của Firebase. Cần Java 21 trở lên, lần đầu sẽ tải bộ giả lập |
 | `npm run test:library` | So ảnh 230 mẫu gốc với component mà Generator tạo ra và component của website |
 
-Hai lệnh cuối cần `npx playwright install chromium`, hoặc đặt `CHANNEL=chrome` để dùng Chrome có sẵn.
+Ba lệnh cuối cần `npx playwright install chromium`, hoặc đặt `CHANNEL=chrome` để dùng Chrome có sẵn.
 
 ## Dùng thư viện
 
@@ -48,12 +50,13 @@ Hai lệnh cuối cần `npx playwright install chromium`, hoặc đặt `CHANNE
 | --- | --- |
 | `/components/` | Lọc theo danh mục, tag, từ khóa và thứ tự. Ctrl/Cmd + K mở tìm kiếm toàn thư viện. |
 | `/component/glass-dashboard/` | Thử đổi tuần, kích thước, nền preview. Copy Code lấy tài liệu HTML hoàn chỉnh. Copy All kèm thông tin và hướng dẫn. Các tab React, Vue, Svelte, Angular… lấy riêng mẫu này cho dự án có sẵn, kèm lệnh `npx shadcn add` cho React. |
+| `/components/?page=2` | Components, Templates, Themes, Icons và Badges chia trang, số trang nằm trong địa chỉ. |
 | `/icons/` | Rê chuột hoặc nhấn để xem hoạt ảnh, chọn kiểu hoạt ảnh. Copy động lấy SVG kèm CSS chuyển động. |
 | `/badges/` | Tìm theo tên trong 500 badge, xem trước và nhấn vào thẻ để sao chép Markdown. |
-| `/generator/` | Tạo dự án frontend hoàn chỉnh và tải về dạng ZIP. |
-| `/inspector/` | Chọn component, chỉnh phần tử gốc đầu tiên và sao chép CSS hoặc HTML. |
-| `/ai/` | Thử “Create a purple pricing card”. Demo chọn mẫu theo từ khóa và thay màu. |
-| `/help/` | Xem phím tắt và cách sao lưu dữ liệu. |
+| `/generator/` | Tạo dự án frontend hoàn chỉnh và tải về dạng ZIP. Cần đăng nhập. |
+| `/profile/` | Hồ sơ, tài khoản, giao diện, hiệu năng và dữ liệu trên một trang. Cần đăng nhập. Địa chỉ cũ `/settings/` chuyển tới đây. |
+| `/login/`, `/register/` | Tài khoản mở Generator, hồ sơ, lưu và thích mẫu, và giữ chúng trên mọi thiết bị. Khi không có dự án Firebase, website không có tài khoản và mở mọi trang cho mọi người, xem [docs/accounts.md](docs/accounts.md). |
+| `/docs/` | Đọc hướng dẫn, xem phím tắt và cách sao lưu dữ liệu. |
 
 ## KhoaForge Generator
 
@@ -80,7 +83,7 @@ Generator dùng chính thư viện của KhoaForge: 150 component, 80 template, 
 
 Danh mục `src/data/badges.json` gồm 381 badge từ [Badge Preview Service](https://github.com/dangkhoa2004/badge-preview-service) theo giấy phép MIT và 119 badge bổ sung dựa trên dữ liệu [Simple Icons](https://simpleicons.org/). KhoaForge chỉ tải danh mục khi mở Badges. Ảnh xem trước cần kết nối đến Shields.io và chỉ tải khi thẻ xuất hiện trên màn hình. Tìm kiếm chạy trong trình duyệt.
 
-Lượt thích ban đầu là số liệu minh họa. Top Today xếp theo lượt thích. Bookmark, lượt thích mới, hồ sơ, lịch sử và thông báo lưu trong localStorage theo từng địa chỉ website và hồ sơ trình duyệt. Không có đồng bộ, tài khoản, AI từ xa hay gửi email thật.
+Lượt thích ban đầu là số liệu minh họa. Mục Popular xếp theo số liệu này. Bookmark, lượt thích mới, hồ sơ, lịch sử và thông báo lưu trong localStorage theo từng địa chỉ website và hồ sơ trình duyệt. Khi đã bật tài khoản và người dùng đăng nhập, hồ sơ, giao diện, bookmark và lượt thích được đồng bộ qua Firebase. Google Analytics chỉ chạy sau khi người xem đồng ý, và không chạy trên `localhost`.
 
 Trong danh sách, mỗi mẫu của thư viện là một component React hiển thị thẳng trong trang, chỉ tải khi thẻ ở gần màn hình và chỉ chuyển động khi được trỏ hoặc chạm vào. Trang chi tiết và mẫu nhập từ bản sao lưu chạy trong iframe sandbox giới hạn tài nguyên mạng. Tài liệu HTML sao chép ra ngoài chạy độc lập với sandbox của KhoaForge.
 
@@ -93,7 +96,9 @@ Website chạy dưới `/KhoaForge/`. Để build cho gốc của một tên mi�
 
 Font Be Vietnam Pro được phân phối kèm [giấy phép OFL](OFL.txt).
 
-Mã dự án sử dụng [MIT](LICENSE). Xem [Privacy Policy](PRIVACY.md), [Terms of Use](TERMS.md) và [giấy phép tài nguyên bên thứ ba](THIRD_PARTY.md).
+## Giấy phép và pháp lý
+
+Mã dự án theo [giấy phép MIT](LICENSE). Xem thêm [Chính sách quyền riêng tư](PRIVACY.md), [Điều khoản sử dụng](TERMS.md), [Giấy phép và ghi công](THIRD_PARTY.md), [Chính sách bảo mật](SECURITY.md) và [Khả năng tiếp cận](ACCESSIBILITY.md). Nếu bạn tự vận hành một bản sao có tài khoản, đọc [docs/legal.md](docs/legal.md) trước.
 
 ## Contributors
 
@@ -101,3 +106,4 @@ Các trợ lý AI hỗ trợ phát triển KhoaForge
 
 - Codex
 - Antigravity
+- Claude

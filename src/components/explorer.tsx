@@ -11,6 +11,7 @@ import { Cards } from './cards'
 import { Entered } from './entered'
 import { Icon } from './icon'
 import { Link } from './link'
+import { Paged, pageOf, readPage, writePage } from './pager'
 import { Select, toOptions } from './select'
 import { CardsSkeleton } from './skeleton'
 
@@ -35,7 +36,7 @@ const distinct = (values: string[]) => toOptions([...new Set(values)].sort())
 export function Explorer(props: ExplorerProps) {
   const plain = { q: '', category: props.category ?? '', tag: '', sort: 'popular', featured: '' }
   return (
-    <Suspense fallback={<List {...props} filters={plain} change={() => {}} />}>
+    <Suspense fallback={<List {...props} filters={plain} change={() => {}} page={1} onPage={() => {}} />}>
       <FilteredList {...props} />
     </Suspense>
   )
@@ -52,8 +53,9 @@ function FilteredList(props: ExplorerProps) {
     sort: read('sort') in SORTS ? read('sort') : 'popular',
     featured: params.has('featured') ? 'on' : '',
   }
-  function change(part: Partial<Filters>) {
-    const { category, ...rest } = { ...filters, ...part }
+  // Other filters give another list, which starts at its first page.
+  function change(part: Partial<Filters>, page = 1) {
+    const { category, ...rest } = { ...filters, ...part, page: writePage(page) }
     // The usual order needs no mention in the address.
     if (rest.sort === 'popular') rest.sort = ''
     if (props.bookmarks) write({ category, ...rest })
@@ -61,13 +63,19 @@ function FilteredList(props: ExplorerProps) {
   }
   return (
     <>
-      <List {...props} filters={filters} change={change} />
+      <List {...props} filters={filters} change={change} page={readPage(params)} onPage={(page) => change({}, page)} />
       <Entered />
     </>
   )
 }
 
-function List({ cards, bookmarks, filters, change }: ExplorerProps & { filters: Filters; change: (part: Partial<Filters>) => void }) {
+interface ListProps extends ExplorerProps {
+  filters: Filters
+  change: (part: Partial<Filters>) => void
+  page: number
+  onPage: (page: number) => void
+}
+function List({ cards, bookmarks, filters, change, page: wanted, onPage }: ListProps) {
   // Only a search reads the descriptions. The cards have everything else.
   const library = useLibrary(bookmarks || !!filters.q)
   const { items, saves } = useUserData()
@@ -85,6 +93,8 @@ function List({ cards, bookmarks, filters, change }: ExplorerProps & { filters: 
         .sort(SORTS[sort as keyof typeof SORTS]),
     [all, category, tag, sort, featured, q, library],
   )
+  const known = ready || !bookmarks
+  const { page, pages, items: visible } = pageOf(shown, wanted)
   return (
     <>
       <form className="filters" id="filters" onSubmit={(e) => e.preventDefault()}>
@@ -110,17 +120,25 @@ function List({ cards, bookmarks, filters, change }: ExplorerProps & { filters: 
           Featured
         </label>
       </form>
-      <p id="total" role="status" className="text-sm text-ink2 my-5">
-        {ready || !bookmarks ? `${shown.length} / ${all.length} mẫu` : ' '}
-      </p>
-      <div id="results">
-        {ready || !bookmarks ? <Cards items={shown} /> : <CardsSkeleton count={4} />}
-        {ready && !shown.length && (
-          <Link className="pill pill-main mt-4" href="/components/">
-            Khám phá tất cả
-          </Link>
-        )}
-      </div>
+      <Paged
+        page={page}
+        pages={known ? pages : 0}
+        onPage={onPage}
+        status={
+          <p id="total" role="status" className="text-sm text-ink2">
+            {known ? `${shown.length} / ${all.length} mẫu` : ' '}
+          </p>
+        }
+      >
+        <div id="results">
+          {known ? <Cards items={visible} /> : <CardsSkeleton count={4} />}
+          {ready && !shown.length && (
+            <Link className="pill pill-main mt-4" href="/components/">
+              Khám phá tất cả
+            </Link>
+          )}
+        </div>
+      </Paged>
     </>
   )
 }

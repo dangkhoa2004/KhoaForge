@@ -3,11 +3,12 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useLayoutEffect } from 'react'
 import { endPageLoad, onLinkClick, pageLoad } from '../lib/page-load'
 import { withoutSlash } from '../lib/routes'
+import { holdScroll } from '../lib/scroll'
 import { useStore } from '../lib/store'
 import { PageSkeleton } from './skeleton'
 
-// Covers the old page with the shape of the next one. The old page stays as it is underneath, so
-// its scroll position is still right when the visitor comes back.
+// Covers the old page with the shape of the next one. The old page stays as it is underneath
+// and does not scroll.
 export function PageLoading() {
   const pathname = usePathname()
   const load = useStore(pageLoad, null)
@@ -23,6 +24,8 @@ export function PageLoading() {
     }
   }, [])
   const shown = load?.from === withoutSlash(pathname) ? load : null
+  const loading = !!shown
+  useLayoutEffect(() => (loading ? holdScroll() : undefined), [loading])
   return (
     <>
       <p className="sr-only" role="status">

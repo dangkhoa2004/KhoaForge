@@ -8,7 +8,9 @@ import { chromium, type BrowserContext, type BrowserContextOptions, type Page } 
 import { serve } from '../../scripts/serve.ts'
 import { annotate } from '../annotate.ts'
 
-export type Open = (options?: BrowserContextOptions, path?: string) => Promise<Page>
+// Without accounts every page is open. Everyone else starts as a guest.
+export type Options = BrowserContextOptions & { accounts?: boolean }
+export type Open = (options?: Options, path?: string) => Promise<Page>
 type Run = (open: Open) => Promise<unknown>
 const tests: [string, Run][] = []
 export const test = (name: string, run: Run) => void tests.push([name, run])
@@ -25,6 +27,9 @@ export async function goOffline(page: Page) {
   offline.add(page.context())
   await page.context().setOffline(true)
 }
+// Requests that the server is meant to refuse, such as a sign-in with a wrong password.
+const refused = new WeakMap<BrowserContext, RegExp>()
+export const expectRefusal = (page: Page, address: RegExp) => void refused.set(page.context(), address)
 // Pages react to clicks once React has taken over, and to keys a moment later, after its effects
 // have run. SiteEffects sets --zoom in one of them.
 export const ready = (page: Page) =>
@@ -33,11 +38,19 @@ export async function visit(page: Page, path: string) {
   await page.goto(ADDRESS + path)
   await ready(page)
 }
-async function open(problems: string[], options: BrowserContextOptions = {}, path = '') {
+async function open(problems: string[], { accounts = true, ...options }: Options = {}, path = '') {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'vi-VN', ...options })
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(ADDRESS).origin })
   // Badge pictures come from another site, which the tests leave alone.
   await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="90" height="28"/>' }))
+  if (!accounts)
+    await context.addInitScript(() => {
+      try {
+        localStorage.setItem('khoaforge-emulator', 'off')
+      } catch {
+        // The frame of a design has no storage.
+      }
+    })
   // Tests run at the same time and would overwrite each other's copies in the real clipboard.
   await context.addInitScript(() => {
     if (!('Clipboard' in globalThis)) return
@@ -47,11 +60,12 @@ async function open(problems: string[], options: BrowserContextOptions = {}, pat
   })
   const page = await context.newPage()
   page.setDefaultTimeout(10000)
-  page.on('console', (m) => m.type() === 'error' && !offline.has(context) && problems.push(m.text()))
+  const meant = (address: string) => refused.get(context)?.test(address)
+  page.on('console', (m) => m.type() === 'error' && !offline.has(context) && !meant(m.location().url) && problems.push(m.text()))
   page.on('pageerror', (e) => problems.push(String(e.stack)))
   // Leaving a page cancels what it was still loading.
   page.on('requestfailed', (r) => !offline.has(context) && r.failure()?.errorText !== 'net::ERR_ABORTED' && problems.push(`failed ${r.url()} ${r.failure()?.errorText}`))
-  page.on('response', (r) => r.status() >= 400 && problems.push(r.status() + ' ' + r.url()))
+  page.on('response', (r) => r.status() >= 400 && !(r.status() === 400 && meant(r.url())) && problems.push(r.status() + ' ' + r.url()))
   await visit(page, path)
   return page
 }

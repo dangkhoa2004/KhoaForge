@@ -15,3 +15,5 @@ export function describe(path: string, title: string, description = DESCRIPTION)
     openGraph: { title, description, url: pageURL(path), siteName: 'KhoaForge', locale: 'vi_VN', type: 'website' },
   }
 }
+// A page that only makes sense for the visitor who opens it, so search engines leave it out.
+export const describePrivate = (path: string, title: string, description: string): Metadata => ({ ...describe(path, title, description), robots: { index: false } })

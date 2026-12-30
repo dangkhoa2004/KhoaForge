@@ -4,6 +4,7 @@ import { cssVariables, THEMES } from './theme-colors.ts'
 // Runs in the document head, before the first paint:
 // - sends an address of the old site, such as #/components, to its page
 // - applies the stored theme, so the page never flashes in another one
+// - marks someone who is signed in, so the button to sign in does not flash (SIGNED_IN in account.ts)
 export function headScript() {
   const themes = Object.fromEntries(THEMES.map((t) => [t.id, [t.light ? 'light' : 'dark', Object.fromEntries(cssVariables(t))]]))
   const run = (base: string, all: Record<string, [string, Record<string, string>]>, first: string) => {
@@ -16,6 +17,7 @@ export function headScript() {
     const root = document.documentElement
     let prefs: { theme?: string; reduce?: boolean } = {}
     try {
+      root.toggleAttribute('data-signed-in', localStorage.getItem('khoaforge-signed-in') !== null)
       prefs = JSON.parse(localStorage.getItem('khoaforge:prefs') ?? '{}') || {}
     } catch {}
     const id = prefs.theme === 'auto' ? (matchMedia('(prefers-color-scheme:light)').matches ? 'light' : 'dark') : prefs.theme || 'dark'

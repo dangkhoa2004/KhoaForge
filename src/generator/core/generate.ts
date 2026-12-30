@@ -1,3 +1,4 @@
+import { LICENSE_FILE, licenseNote } from './license.ts'
 import { badgeOf } from '../catalog/badges.ts'
 import { FRAMEWORKS } from '../catalog/frameworks.ts'
 import { iconSvg } from '../catalog/icons.ts'
@@ -104,6 +105,7 @@ const fileColor = ({ iconColor, defaultThemeId, customThemes }: Config) => (them
 async function collect(plan: Draft, write: (add: Add) => void): Promise<Project> {
   const vfs = new VirtualFS()
   await write((path, content, options) => vfs.add(path, content, options))
+  vfs.add(LICENSE_FILE, licenseNote)
   const files = vfs.list()
   return {
     files,

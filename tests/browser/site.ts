@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import type { Page } from 'playwright'
 import components from '../../src/data/components.json' with { type: 'json' }
-import { active, ADDRESS, archive, goOffline, ready, test, visit } from './harness.ts'
+import { ADDRESS, archive, goOffline, ready, test, visit } from './harness.ts'
 
-const PAGES = ['', 'components/', 'components/pricing/', 'component/holo-card/', 'templates/', 'template/saas-landing/', 'themes/', 'icons/', 'badges/', 'inspector/', 'ai/', 'bookmarks/', 'settings/', 'help/', 'privacy/', 'terms/', 'licenses/']
+const PAGES = ['', 'components/', 'components/pricing/', 'component/holo-card/', 'templates/', 'template/saas-landing/', 'themes/', 'icons/', 'badges/', 'bookmarks/', 'profile/', 'docs/', 'privacy/', 'terms/', 'licenses/', 'login/', 'register/', 'forgot-password/', 'reset-password/', 'verify-email/', 'account/action/']
 const clipboard = (page: Page) => page.evaluate(() => navigator.clipboard.readText())
 const theme = (page: Page) => page.evaluate(() => document.documentElement.style.getPropertyValue('--c-bg') || document.documentElement.getAttribute('style'))
 const said = (page: Page, text: string | RegExp) => page.locator('#toast.visible', { hasText: text }).waitFor()
@@ -13,7 +13,7 @@ const total = async (page: Page) => Number((await page.textContent('#total'))!.m
 const reaches = (page: Page, n: number) => page.waitForFunction((n) => document.querySelector('#total')!.textContent!.startsWith(n + ' /'), n)
 
 test('every page opens with its own title and one heading', async (open) => {
-  const page = await open()
+  const page = await open({ accounts: false })
   const titles = new Set<string>()
   for (const address of PAGES) {
     await page.goto(ADDRESS + address)
@@ -27,8 +27,8 @@ test('every page opens with its own title and one heading', async (open) => {
 })
 
 test('links of the old site still work', async (open) => {
-  const page = await open()
-  for (const [old, now] of [['#/components', 'components/'], ['#/component/holo-card', 'component/holo-card/'], ['#/components?q=nut', 'components/?q=nut'], ['#/generator?framework=html', 'generator/#framework=html']]) {
+  const page = await open({ accounts: false })
+  for (const [old, now] of [['#/components', 'components/'], ['#/component/holo-card', 'component/holo-card/'], ['#/components?q=nut', 'components/?q=nut'], ['#/generator?framework=html', 'generator/#framework=html'], ['#/settings', 'profile/'], ['settings/#data', 'profile/#data'], ['account/', 'profile/']]) {
     await page.goto('about:blank')
     await page.goto(ADDRESS + old)
     await page.waitForURL(ADDRESS + now)
@@ -36,7 +36,7 @@ test('links of the old site still work', async (open) => {
   assert.equal((await page.request.get(ADDRESS + 'PRIVACY.md')).status(), 200)
 })
 
-test('components: search, category, address, and back to the same place', async (open) => {
+test('components: search, category, address, and back to the start of the list', async (open) => {
   const page = await open({}, 'components/')
   assert.equal(await total(page), 150)
   await page.fill('#filters [name=q]', 'card')
@@ -52,9 +52,8 @@ test('components: search, category, address, and back to the same place', async 
   await page.waitForURL(/pricing\/\?sort=name$/)
   await page.reload()
   await page.waitForFunction(() => document.querySelector<HTMLSelectElement>('#filters [name=sort]')!.value === 'name')
-  await visit(page, 'components/')
-  await page.evaluate(() => scrollTo({ top: 2400, behavior: 'instant' }))
-  const card = page.locator('.tile a.truncate').nth(16)
+  await visit(page, 'components/?page=2')
+  const card = page.locator('.tile a.truncate').nth(10)
   await card.scrollIntoViewIfNeeded()
   await page.waitForTimeout(700)
   // The click itself can scroll the card into view.
@@ -64,17 +63,91 @@ test('components: search, category, address, and back to the same place', async 
   await page.waitForFunction((text) => document.querySelector('main h1')?.textContent === text, name)
   assert.equal(await page.evaluate(() => scrollY), 0)
   const before = await page.evaluate(() => Number(sessionStorage.getItem('place')))
-  assert(before > 800)
+  assert(before > 300)
   await page.click('[data-do=back]')
-  await page.waitForURL(ADDRESS + 'components/')
+  await page.waitForURL(ADDRESS + 'components/?page=2')
+  await page.waitForFunction((text) => document.querySelector('main h1')?.textContent !== text, name)
+  await page.waitForTimeout(400)
+  assert.equal(await page.evaluate(() => scrollY), 0)
+})
+test('scrolling: every page opens at its start, and the wheel works there at once', async (open) => {
+  const page = await open({}, 'icons/')
+  await page.mouse.move(700, 500)
+  const turn = async () => {
+    await page.mouse.wheel(0, 300)
+    await page.waitForTimeout(150)
+  }
+  const starts = async (path: string) => {
+    await page.waitForURL(ADDRESS + path)
+    await page.waitForFunction(() => scrollY === 0)
+    // The wheel starts here and not where the last page was.
+    await turn()
+    const y = await page.evaluate(() => scrollY)
+    assert(y > 0 && y <= 300, `${path} is at ${y} after the wheel`)
+  }
+  for (const path of ['badges/', 'templates/', 'icons/']) {
+    // Leaves while the page still glides.
+    for (let i = 0; i < 5; i++) await turn()
+    await page.evaluate((path) => document.querySelector<HTMLElement>(`nav.wide a[href$="/${path}"]`)!.click(), path)
+    await starts(path)
+  }
+  await page.goBack()
+  await starts('templates/')
+  await page.goForward()
+  await starts('icons/')
+  // Reloading keeps the place.
+  for (let i = 0; i < 3; i++) await turn()
+  await page.waitForTimeout(1200)
+  const before = await page.evaluate(() => scrollY)
+  await page.reload()
   await page.waitForFunction((y) => Math.abs(scrollY - y) < 5, before)
 })
 
+test('cards: pictures until someone points at one or taps it', async (open) => {
+  for (const path of ['components/', 'templates/']) {
+    const page = await open({}, path)
+    const seen = page.locator('.stage .picture-dark')
+    await seen.first().waitFor()
+    await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('.picture-dark')].slice(0, 4).every((e) => e.naturalWidth === 640))
+    // The pictures of the other theme stay where they are, and no design runs.
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll<HTMLImageElement>('.picture-light')].filter((e) => e.currentSrc && e.naturalWidth).length), 0)
+    assert.equal(await page.locator('.mini').count(), 0)
+    // A pointer that passes by starts nothing.
+    const stage = page.locator('.stage').first()
+    await stage.locator('.picture-dark').evaluate((picture) => {
+      const move = (type: string, to: Element | null) => picture.dispatchEvent(new PointerEvent(type, { pointerType: 'mouse', bubbles: true, relatedTarget: to }))
+      move('pointerover', document.body)
+      move('pointerout', document.body)
+    })
+    await page.waitForTimeout(400)
+    assert.equal(await page.locator('.mini').count(), 0)
+    await stage.hover()
+    await stage.locator('kf-body').waitFor()
+    await stage.locator('.picture-dark').waitFor({ state: 'hidden' })
+    // The design covers the same place as its picture.
+    const [card, design] = [(await stage.boundingBox())!, (await stage.locator('.mini').boundingBox())!]
+    assert.ok(Math.abs(card.width - design.width) < 4 && Math.abs(card.height - design.height) < 4, JSON.stringify([card, design]))
+    assert.equal(await page.locator('.mini').count(), 1)
+  }
+  const phone = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, 'components/')
+  await phone.locator('.stage').first().tap()
+  await phone.locator('.stage').first().locator('kf-body').waitFor()
+  // Without its picture, a card shows the design as it did before.
+  const bare = await open()
+  await goOffline(bare)
+  await bare.context().setOffline(false)
+  await bare.route('**/previews/*.webp', (route) => route.abort())
+  await visit(bare, 'components/')
+  await bare.locator('.stage').first().locator('kf-body').waitFor()
+})
 test('cards: designs run in the page and keep to themselves', async (open) => {
   const page = await open({}, 'components/')
   const card = async (id: string) => {
+    // The list is long, so the search brings the card to the first page.
+    await page.fill('#filters [name=q]', components.find((v) => v.id === id)!.name)
     const stage = page.locator(`[data-preview=${id}]`)
     await stage.scrollIntoViewIfNeeded()
+    await stage.hover()
     await stage.locator('kf-body').waitFor()
     return stage
   }
@@ -100,12 +173,14 @@ test('cards: designs run in the page and keep to themselves', async (open) => {
   await dialog.locator('dialog[open]').waitFor({ state: 'detached' })
 
   // Keys, links and forms of a design do nothing to the site.
-  const address = page.url()
   const form = await card('email-sign-in')
   await form.locator('input').fill('a@example.com')
   await form.locator('input').press('/')
+  const before = page.url()
   await form.locator('input').press('Enter')
+  assert.equal(page.url(), before)
   const footer = await card('skyline-footer')
+  const address = page.url()
   await footer.locator('a').first().click()
   assert.equal(page.url(), address)
   assert.equal(await page.locator('#modal[open]').count(), 0)
@@ -153,11 +228,11 @@ test('the interface is there before scripts and before the next page', async (op
   await page.waitForURL(/component\/holo-card\/$/)
   await page.locator('.page-loading').waitFor({ state: 'detached' })
   await page.locator('.canvas .screen[data-loaded]').waitFor()
-  // Without any script, the first screen is visible and its designs are skeletons.
+  // Without any script, the first screen is visible, with the pictures of its designs.
   await page.route(/_next\/.*\.js/, (route) => route.fulfill({ contentType: 'text/javascript', body: '' }))
   await page.goto(ADDRESS + 'templates/')
   const seen = await page.evaluate(() =>
-    ['main h1', '.tile', '.tile .stage:empty'].map((part) => document.querySelector(part)!.checkVisibility({ opacityProperty: true })),
+    ['main h1', '.tile', '.tile .picture-dark'].map((part) => document.querySelector(part)!.checkVisibility({ opacityProperty: true })),
   )
   assert.deepEqual(seen, [true, true, true])
 })
@@ -176,8 +251,8 @@ test('scrolling: the lamp swings on a canvas, the pointer waits, and everything 
     }
     look()
   })
-  for (let i = 0; i < 8; i++) await page.mouse.wheel(0, 300)
-  await page.waitForFunction(() => scrollY > 1500)
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 300)
+  await page.waitForFunction(() => scrollY > 900)
   await page.waitForFunction(() => !document.querySelector('.scroll-shield')!.hasAttribute('data-on') && !document.querySelector('#lamp')!.classList.contains('swinging'))
   assert.deepEqual(await page.evaluate(() => (window as unknown as { seen: object }).seen), { swinging: true, shield: true })
   // Every icon on the screen has appeared, and none keeps an animation.
@@ -207,13 +282,13 @@ test('search with the keyboard', async (open) => {
 })
 
 test('likes, bookmarks, backup and restore', async (open) => {
-  const page = await open({}, 'component/holo-card/')
+  const page = await open({ accounts: false }, 'component/holo-card/')
   await page.click('main [data-do=like] >> nth=0')
   await page.click('main [data-do=save] >> nth=0')
-  await page.waitForFunction(() => document.querySelector('#saved-count')!.textContent === '1')
-  await page.click('header a[href="/KhoaForge/bookmarks/"]')
+  await page.waitForFunction(() => localStorage.getItem('khoaforge:saves') === '["holo-card"]')
+  await visit(page, 'bookmarks/')
   await page.waitForFunction(() => document.querySelector('#total')?.textContent === '1 / 1 mẫu')
-  await visit(page, 'settings/')
+  await visit(page, 'profile/')
   await page.fill('main [name=name]', 'Lan Anh')
   await page.locator('main [name=name]').blur()
   await said(page, 'Đã lưu')
@@ -224,7 +299,7 @@ test('likes, bookmarks, backup and restore', async (open) => {
   // Another browser, and a backup with a design that was made in an earlier version.
   const design = { ...components[0], id: 'local-test', slug: 'local-test', name: 'Mẫu cũ của tôi', published: true }
   writeFileSync(file.path, JSON.stringify({ ...backup, items: [design, { id: 'local-bad' }] }))
-  const other = await open({}, 'settings/')
+  const other = await open({ accounts: false }, 'profile/')
   await other.setInputFiles('#backup-file', file.path)
   await other.locator('#ask-title', { hasText: 'thêm 1 mẫu' }).waitFor()
   await other.click('#ask [value=yes]')
@@ -237,10 +312,42 @@ test('likes, bookmarks, backup and restore', async (open) => {
   await other.waitForFunction(() => document.querySelector('main h1')?.textContent === 'Mẫu cũ của tôi')
   await other.reload()
   await other.waitForFunction(() => document.querySelector('main h1')?.textContent === 'Mẫu cũ của tôi')
-  await visit(other, 'settings/')
+  await visit(other, 'profile/')
   writeFileSync(file.path, '{"type":"other"}')
   await other.setInputFiles('#backup-file', file.path)
   await said(other, 'không phải bản sao lưu')
+})
+
+test('guests: pages and buttons that need an account lead to signing in', async (open) => {
+  const page = await open({}, 'components/')
+  const back = () => page.evaluate(() => sessionStorage.getItem('khoaforge-return'))
+  await page.click('nav.wide >> text=Generator')
+  await page.waitForURL(ADDRESS + 'login/')
+  assert.equal(await back(), '/generator/')
+  // Opened directly, nothing of the page shows on the way.
+  await page.addInitScript(() => {
+    const look = () => {
+      const seen = document.querySelector<HTMLElement>('main .intro, main .g-main, main .settings')
+      if (!location.pathname.includes('/login/') && seen?.offsetHeight) sessionStorage.setItem('seen', location.pathname)
+      requestAnimationFrame(look)
+    }
+    look()
+  })
+  for (const path of ['generator/#framework=vue-vite&name=mine', 'profile/#look', 'bookmarks/']) {
+    await page.goto('about:blank')
+    await page.goto(ADDRESS + path)
+    await page.waitForURL(ADDRESS + 'login/')
+    await page.waitForSelector('#login')
+    assert.equal(await back(), '/' + path)
+  }
+  assert.equal(await page.evaluate(() => sessionStorage.getItem('seen')), null)
+  for (const what of ['like', 'save']) {
+    await visit(page, 'components/?q=holo')
+    await page.locator(`main [data-do=${what}]`).first().click()
+    await page.waitForURL(ADDRESS + 'login/')
+    assert.equal(await back(), '/components/?q=holo')
+  }
+  assert.deepEqual(await page.evaluate(() => [localStorage.getItem('khoaforge:likes'), localStorage.getItem('khoaforge:saves')]), [null, null])
 })
 
 test('themes: choose, keep without a flash, and the lamp', async (open) => {
@@ -261,13 +368,15 @@ test('themes: choose, keep without a flash, and the lamp', async (open) => {
   await page.focus('#pull')
   await page.keyboard.press('Enter')
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'light')
+  // The cord does nothing while the last change still spreads.
+  await page.waitForFunction(() => !document.documentElement.dataset.vt)
   await page.waitForTimeout(900)
   await page.keyboard.press('Enter')
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark')
 })
 
-test('settings: theme, motion, reset and history', async (open) => {
-  const page = await open({}, 'settings/')
+test('profile: theme, motion, reset and history', async (open) => {
+  const page = await open({ accounts: false }, 'profile/')
   await page.locator('#look [name=theme][value=light]').check({ force: true })
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'light')
   await page.locator('[name=reduce]').check({ force: true })
@@ -287,7 +396,8 @@ test('settings: theme, motion, reset and history', async (open) => {
 
 test('icons: search, format, copy and animation', async (open) => {
   const page = await open({}, 'icons/')
-  assert.equal(await page.locator('[data-symbol]').count(), 500)
+  assert.equal(await page.textContent('#icon-count'), '500 icon')
+  assert.equal(await page.locator('[data-symbol]').count(), 60)
   await page.fill('main input[type=search]', 'home')
   await page.waitForFunction(() => document.querySelectorAll('[data-symbol]').length < 20)
   await page.click('[data-symbol=home]')
@@ -299,6 +409,88 @@ test('icons: search, format, copy and animation', async (open) => {
   await page.selectOption('main select >> nth=0', { index: 2 })
   await page.fill('main input[type=search]', '')
   await page.waitForFunction(() => document.querySelectorAll('[data-symbol]').length > 5)
+})
+
+test('pages: every long list keeps its page in the address', async (open) => {
+  const page = await open()
+  const pager = page.locator('[data-pager]')
+  const shows = (text: string) => pager.first().getByText(text, { exact: true }).waitFor()
+  for (const [path, part, size, all] of [['components/', 'article.tile.min-w-0', 12, 150], ['templates/', 'article.tile.min-w-0', 12, 80], ['themes/', '.palette', 12, 30], ['icons/', '#symbols article', 60, 500]] as const) {
+    const pages = Math.ceil(all / size)
+    await visit(page, path)
+    await shows(`1 / ${pages}`)
+    assert.equal(await page.locator(part).count(), size, path)
+    const first = await page.locator(part).first().innerText()
+    assert(await pager.first().getByRole('button', { name: 'Trước' }).isDisabled())
+    // The lower one leads to the start of the next page.
+    await pager.last().getByRole('button', { name: 'Sau' }).click()
+    await page.waitForURL(ADDRESS + path + '?page=2')
+    await shows(`2 / ${pages}`)
+    assert(await pager.first().evaluate((e) => e.getBoundingClientRect().top >= 60 && e.getBoundingClientRect().bottom < innerHeight), path)
+    await page.reload()
+    await shows(`2 / ${pages}`)
+    assert.notEqual(await page.locator(part).first().innerText(), first)
+    // A page that does not exist is the last one.
+    await visit(page, path + '?page=999')
+    await shows(`${pages} / ${pages}`)
+    assert.equal(await page.locator(part).count(), all - (pages - 1) * size, path)
+    await visit(page, path + '?page=2')
+    await shows(`2 / ${pages}`)
+    await pager.first().getByRole('button', { name: 'Trước' }).click()
+    await page.waitForURL(ADDRESS + path)
+  }
+  // Another filter starts at the first page.
+  await visit(page, 'components/?page=3')
+  await shows('3 / 13')
+  await page.selectOption('#filters [name=sort]', 'name')
+  await page.waitForURL(ADDRESS + 'components/?sort=name')
+  await visit(page, 'icons/?page=4')
+  await shows('4 / 9')
+  await page.selectOption('main select >> nth=0', { index: 2 })
+  await page.waitForURL(/icons\/\?group=[^&]+$/)
+})
+
+test('analytics: nothing before a yes, no search in the address, and off again', async (open) => {
+  const page = await open()
+  assert.equal(await page.locator('.consent').count(), 0, 'on localhost')
+  let loaded = 0
+  await page.route(/googletagmanager/, (route) => {
+    loaded++
+    return route.fulfill({ contentType: 'text/javascript', body: '' })
+  })
+  await page.evaluate(() => localStorage.setItem('khoaforge-analytics-test', '1'))
+  await visit(page, 'components/?q=secret')
+  await page.locator('.consent').waitFor()
+  await page.waitForTimeout(1200)
+  assert.equal(loaded, 0)
+  await page.click('[data-do=analytics-yes]')
+  const views = () => page.evaluate(() => ((window as { dataLayer?: IArguments[] }).dataLayer ?? []).map((v) => [...v]).filter((v) => v[1] === 'page_view').map((v) => v[2].page_location as string))
+  const counted = (n: number) => page.waitForFunction((n) => ((window as { dataLayer?: IArguments[] }).dataLayer ?? []).filter((v) => v[1] === 'page_view').length === n, n)
+  await counted(1)
+  assert.equal(loaded, 1)
+  // Outside the moment of a view, the script of Google is switched off.
+  assert.equal(await page.evaluate(() => (window as unknown as Record<string, boolean>)['ga-disable-G-XP6G5V1KFZ']), true)
+  await page.click('nav.wide >> text=Icons')
+  await counted(2)
+  await page.fill('main input[type=search]', 'private')
+  await page.waitForURL(/q=private/)
+  await page.waitForTimeout(800)
+  assert.deepEqual(await views(), [ADDRESS + 'components/', ADDRESS + 'icons/'])
+  assert(!(await page.evaluate(() => JSON.stringify([...(window as unknown as { dataLayer: IArguments[] }).dataLayer].map((v) => [...v])))).match(/secret|private/))
+  // Pages that a link from an email opens are left out.
+  await visit(page, 'reset-password/?oobCode=code')
+  await page.waitForTimeout(1200)
+  assert.deepEqual(await views(), [])
+  // A guest changes the answer here, because the settings need an account.
+  await visit(page, 'privacy/')
+  await counted(1)
+  await page.evaluate(() => (document.cookie = '_ga=1; path=/KhoaForge/'))
+  await page.locator('[name=analytics]').uncheck({ force: true })
+  assert(!(await page.evaluate(() => document.cookie)).includes('_ga'))
+  loaded = 0
+  await visit(page, '')
+  await page.waitForTimeout(1200)
+  assert.deepEqual([loaded, await page.locator('.consent').count()], [0, 0])
 })
 
 test('badges: search, pages and copy', async (open) => {
@@ -313,35 +505,27 @@ test('badges: search, pages and copy', async (open) => {
   assert.match(await clipboard(page), /^!\[TypeScript\]\(https:\/\/img\.shields\.io\/badge\//)
 })
 
-test('inspector and assistant', async (open) => {
-  const page = await open({}, 'inspector/')
-  await page.locator('main [name="border-radius"]').fill('44')
-  await page.locator('main .chip, main button', { hasText: 'CSS' }).first().click()
-  assert.match(await clipboard(page), /border-radius: ?44px/)
-  await page.selectOption('#inspect-item', 'holo-card')
-  await page.waitForURL(/inspector\/\?id=holo-card$/)
-  await page.locator('#test iframe').waitFor()
-  await visit(page, 'ai/')
-  await page.fill('main textarea', 'Create a purple pricing card')
-  await page.click('main .pill-main')
-  await page.locator('#output iframe').waitFor()
-  await page.locator('#output button').first().click()
-  assert.match(await clipboard(page), /^<!doctype html>/)
-})
-
-test('menus with mouse, keyboard and on a phone', async (open) => {
+test('menus: order, Docs, the start page and a phone', async (open) => {
   const page = await open()
-  await page.hover('[data-do=explore]')
-  await page.waitForSelector('#explore:not([hidden])')
-  await page.mouse.move(700, 600)
-  await page.waitForSelector('#explore', { state: 'hidden' })
-  await page.focus('[data-do=explore]')
-  await page.keyboard.press('ArrowDown')
-  await page.waitForFunction(() => document.activeElement?.closest('#explore'))
-  await page.keyboard.press('Escape')
-  await page.waitForSelector('#explore', { state: 'hidden' })
-  assert.equal((await active(page)).text?.trim(), 'Explore')
+  const names = ['Templates', 'Components', 'Themes', 'Icons', 'Badges', 'Generator', 'Docs']
+  assert.deepEqual(await page.locator('nav.wide > *').allTextContents(), names)
+  await page.click('nav.wide >> text=Docs')
+  await page.waitForURL(ADDRESS + 'docs/')
+  assert.equal(await page.locator('nav.wide [aria-current=page]').textContent(), 'Docs')
+  // The old address keeps its search.
+  await page.goto(ADDRESS + 'help/?q=icon')
+  await page.waitForURL(ADDRESS + 'docs/?q=icon')
+  assert.equal(await page.inputValue('main input[type=search]'), 'icon')
+  await visit(page, '')
+  await page.click('.hero .pill-main')
+  await page.waitForURL(ADDRESS + 'templates/')
   const phone = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  await phone.focus('[data-do=menu]')
+  await phone.keyboard.press('Enter')
+  await phone.waitForFunction(() => document.activeElement?.closest('#menu'))
+  await phone.keyboard.press('Escape')
+  await phone.waitForSelector('#menu', { state: 'hidden' })
+  assert.equal(await phone.evaluate(() => (document.activeElement as HTMLElement).dataset.do), 'menu')
   await phone.click('[data-do=menu]')
   await phone.click('#menu a[href="/KhoaForge/templates/"]')
   await phone.waitForURL(ADDRESS + 'templates/')
@@ -356,18 +540,18 @@ test('the menu of a select and the color dialog', async (open) => {
   await page.keyboard.press('Enter')
   await page.waitForURL(/components\/pricing\/$/)
   assert.match((await page.evaluate(() => document.activeElement!.getAttribute('aria-label')))!, /Pricing/)
-  await visit(page, 'inspector/')
-  await page.click('main [name=background]')
+  await visit(page, 'icons/')
+  await page.click('main input[type=color]')
   await page.waitForSelector('#colors[open]')
   await page.getByLabel('HEX').fill('#12ab34')
   await page.keyboard.press('Enter')
   await page.waitForSelector('#colors', { state: 'hidden' })
-  assert.equal(await page.inputValue('main [name=background]'), '#12ab34')
-  assert.match((await page.textContent('main pre'))!, /background: #12ab34/)
+  assert.equal(await page.inputValue('main input[type=color]'), '#12ab34')
+  assert.equal(await page.evaluate(() => document.querySelector<HTMLElement>('#symbols')!.style.getPropertyValue('--icon-color')), '#12ab34')
 })
 
-test('help: search and topics', async (open) => {
-  const page = await open({}, 'help/')
+test('docs: search and topics', async (open) => {
+  const page = await open({}, 'docs/')
   await page.fill('main input[type=search]', 'sao lưu')
   await page.waitForSelector('#basics', { state: 'hidden' })
   assert((await page.locator('main .topic').count()) > 0)
@@ -382,7 +566,8 @@ test('a visited site works offline', async (open) => {
   await page.goto(ADDRESS + 'components/')
   await goOffline(page)
   await page.goto(ADDRESS + 'icons/')
-  assert.equal(await page.locator('[data-symbol]').count(), 500)
+  assert.equal(await page.textContent('#icon-count'), '500 icon')
+  assert.equal(await page.locator('[data-symbol]').count(), 60)
   await page.click('nav.wide a[href="/KhoaForge/themes/"]')
   await page.waitForFunction(() => document.querySelector('main h1')?.textContent?.includes('Theme'))
 })

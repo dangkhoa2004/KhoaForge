@@ -57,7 +57,7 @@ export function LookDialog({ id, block, index, page: first, onUse, onClose }: Lo
         <h2 className="font-semibold">{name}</h2>
         <div className="flex gap-2">
           {!used && (
-            <button type="button" className="chip" data-g="use" data-id={id} onClick={() => onUse(id)}>
+            <button type="button" className="chip pill-main" data-g="use" data-id={id} onClick={() => onUse(id)}>
               <Icon name="check" size={16} />
               {t(id in TEMPLATES ? 'use' : 'useComponent')}
             </button>

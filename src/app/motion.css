@@ -8,6 +8,12 @@
   z-index: 41;
   pointer-events: none;
 }
+/* The cord hangs over the first line of the menus. */
+body:has(.pop:not([hidden])) #lamp {
+  visibility: hidden;
+  /* While it swings, the canvas inside is visible on its own. */
+  opacity: 0;
+}
 #lamp svg {
   width: 100%;
   height: 100%;
@@ -455,12 +461,6 @@ nav.wide {
 .pop a:nth-of-type(n + 4) {
   animation-delay: 105ms;
 }
-[data-do='explore'] svg {
-  transition: rotate 0.35s var(--spring);
-}
-[data-do='explore'][aria-expanded='true'] svg {
-  rotate: 180deg;
-}
 .thumb {
   background: var(--c-hover);
   border-radius: 16px;
@@ -605,12 +605,12 @@ nav.wide::after {
     width 0.55s var(--spring),
     opacity 0.25s;
 }
-nav.wide :is(a, button) {
+nav.wide a {
   color: color-mix(in srgb, var(--c-ink) 78%, var(--c-ink2));
   transition: color 0.32s;
 }
 nav.wide [aria-current='page'],
-nav.wide :is(a, button):hover {
+nav.wide a:hover {
   color: var(--c-ink);
 }
 .pop {
@@ -633,13 +633,10 @@ nav.wide :is(a, button):hover {
     scale: 0.97;
   }
 }
-#menu {
+#menu,
+#user {
   transform-origin: top right;
 }
-#explore {
-  left: clamp(156px, 13vw, 212px);
-}
-.tool,
 .palette,
 #symbols article,
 .shelf .box a,
@@ -663,7 +660,6 @@ footer a {
   .tile:hover .stage {
     border-color: color-mix(in srgb, var(--c-tone) 60%, var(--c-line));
   }
-  .tool:hover,
   .palette:hover,
   #symbols article:hover {
     background-color: var(--c-stage);
@@ -749,6 +745,11 @@ footer a {
 .stage > .mini {
   animation: arrive 0.25s ease-out;
 }
+/* The picture of a design stays until the design has faded in over it. */
+.stage:has(> .mini) > .picture {
+  visibility: hidden;
+  transition: visibility 0s 0.25s;
+}
 @keyframes glint {
   to {
     transform: translateX(100%);
@@ -776,7 +777,7 @@ footer a {
     padding-top: 66px;
   }
 }
-/* 500 icons: the browser lays out only those near the screen. Every card has the same height. */
+/* Many icons: the browser lays out only those near the screen. Every card has the same height. */
 #symbols article {
   content-visibility: auto;
   contain-intrinsic-size: auto 142px;

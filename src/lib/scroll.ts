@@ -22,8 +22,34 @@ export function updateSmoothScroll() {
     prevent: dialogOpen,
   })
 }
-// Stops any momentum where the page is now.
-export const settleScroll = () => lenis?.scrollTo(scrollY, { immediate: true, force: true })
+// Stops any momentum where the page is now. Starting again reads the position. Lenis.scrollTo would
+// ignore the next scroll event, and the wheel would then lead back to an old position.
+export function settleScroll() {
+  lenis?.stop()
+  lenis?.start()
+}
+// Shows a page that just arrived from its start, or from the place its address names.
+export function startAtTop() {
+  const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1))
+  if (target) target.scrollIntoView({ behavior: 'instant' })
+  else scrollTo({ top: 0, behavior: 'instant' })
+  settleScroll()
+  // The new page has another height, which Lenis would notice only a moment later.
+  lenis?.resize()
+}
+// Keeps the wheel from moving the old page, which nobody sees below the shape of the next one.
+export function holdScroll() {
+  lenis?.stop()
+  return () => lenis?.start()
+}
+// The browser would glide to the old position when a visitor goes back or forward, but every page
+// opens at its start. Reloading, and coming back from another site, still leads to the same place.
+export function openPagesAtTop(signal: AbortSignal) {
+  const manual = () => (history.scrollRestoration = 'manual')
+  if (document.readyState === 'complete') manual()
+  addEventListener('pageshow', manual, { signal })
+  addEventListener('pagehide', () => (history.scrollRestoration = 'auto'), { signal })
+}
 
 // The wheel never leaves an iframe, so previews hand over what they cannot scroll themselves.
 export function receiveWheel({ data, source }: MessageEvent) {

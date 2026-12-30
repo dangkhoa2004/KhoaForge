@@ -1,6 +1,6 @@
-import { Entered } from '../../components/entered'
 import { Intro } from '../../components/section'
-import { ThemeCards, ThemeShortcuts } from '../../components/theme-cards'
+import { ThemeShortcuts } from '../../components/theme-cards'
+import { ThemeList } from '../../components/theme-list'
 import themes from '../../data/themes.json'
 import { describe } from '../../lib/site'
 
@@ -10,8 +10,7 @@ export default function ThemesPage() {
     <>
       <Intro title="Themes">Áp dụng bảng màu trên thiết bị này.</Intro>
       <ThemeShortcuts />
-      <ThemeCards themes={themes} heading="h2" />
-      <Entered />
+      <ThemeList themes={themes} />
     </>
   )
 }

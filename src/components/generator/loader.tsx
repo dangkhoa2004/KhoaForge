@@ -1,5 +1,6 @@
 'use client'
 import dynamic from 'next/dynamic'
+import { Arrived } from '../entered'
 import { Intro } from '../section'
 import { GeneratorSkeleton } from '../skeleton'
 
@@ -13,6 +14,7 @@ export const GeneratorLoader = dynamic(() => import('./generator'), {
         Đang tải Generator…
       </p>
       <GeneratorSkeleton />
+      <Arrived />
     </>
   ),
 })

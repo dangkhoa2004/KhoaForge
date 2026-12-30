@@ -1,6 +1,7 @@
 'use client'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect } from 'react'
+import { startAccount } from '../lib/account/account'
 import { isStill, motionQuery, whenIdle } from '../lib/device'
 import { onSaveFailed } from '../lib/user-data'
 import { toast } from '../lib/feedback'
@@ -8,7 +9,7 @@ import { listenForInstall } from '../lib/install'
 import { replay } from '../lib/motion/icons'
 import { ripple } from '../lib/motion/ripple'
 import { BASE, fromHash } from '../lib/routes'
-import { receiveWheel, updateSmoothScroll } from '../lib/scroll'
+import { openPagesAtTop, receiveWheel, updateSmoothScroll } from '../lib/scroll'
 import { shieldScroll } from '../lib/scroll-shield'
 import { startThemes } from '../lib/themes'
 import { rememberPath } from '../lib/visited'
@@ -39,7 +40,9 @@ export function SiteEffects() {
       if (e.animationName.startsWith('kf-')) (e.target as Element).closest('.kf')?.classList.remove('play')
     }, { signal })
     shieldScroll(signal)
+    openPagesAtTop(signal)
     textZoom()
+    stops.push(whenIdle(startAccount))
     // It stores the whole site for offline visits, which must not slow down the page that is open.
     if (process.env.NODE_ENV === 'production') stops.push(whenIdle(() => navigator.serviceWorker?.register(BASE + '/sw.js').catch(console.warn), 4000))
     return () => {

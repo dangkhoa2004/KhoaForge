@@ -172,7 +172,7 @@ ${icons.length > 0 && `- Icons: ${icons.length}`}
 ${badges.length > 0 && `- Badges: ${badges.map((b) => b.id).join(', ')}`}
 ${plan.selected.map((id) => '- ' + DEPENDENCIES[id].name).join('\n')}
 
-Template, components, themes and icons come from the [KhoaForge library](${SITE}) and are used under the MIT License.
+Template, components, themes and icons come from the [KhoaForge library](${SITE}) and are used under the MIT License. Keep \`KHOAFORGE-LICENSE.txt\` when you pass their source code on.
 `.trimEnd()
 }
 // `paths` says where a framework keeps the files that the text mentions.

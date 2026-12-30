@@ -17,6 +17,10 @@ const NOTICES: [name: string, path: string][] = [
   ['React DOM', 'node_modules/react-dom/LICENSE'],
   ['Scheduler', 'node_modules/scheduler/LICENSE'],
   ['Lenis', 'node_modules/lenis/LICENSE'],
+  ['Tailwind CSS', 'node_modules/tailwindcss/LICENSE'],
+  ['idb', 'node_modules/idb/LICENSE'],
+  // Firebase names its license but does not ship the text. TypeScript has the same one.
+  ['Firebase JavaScript SDK, Copyright Google LLC', 'node_modules/typescript/LICENSE.txt'],
   ['Badge data', 'src/data/badges.LICENSE'],
 ]
 const notices = NOTICES.map(([name, path]) => `${name}\n${'='.repeat(name.length)}\n\n${readFileSync(join(ROOT, path), 'utf8').trim()}\n`)
@@ -52,22 +56,10 @@ const pages = files.filter((f) => /(^|\/)index\.html$/.test(f) && !/^(component|
 const code = files.filter((f) => /^_next\/static\/.*\.(js|css|json)$/.test(f))
 // The designs as components, one file each. Every other file is part of the site itself.
 const designs = code.filter((f) => f.endsWith('.js') && /\bown:(![01]|true|false),html:/.test(readFileSync(join(OUT, f), 'utf8')))
-// A list knows its first designs before any script runs, so the browser fetches them along with the
-// scripts and does not have to wait for those.
-const chunkOf = new Map(designs.map((f) => [/\bid:"([\w-]+)",name:/.exec(readFileSync(join(OUT, f), 'utf8'))?.[1], f]))
-const base = process.env.BASE_PATH ?? '/KhoaForge'
-let ahead = 0
-for (const page of files.filter((f) => f.endsWith('index.html'))) {
-  const html = readFileSync(join(OUT, page), 'utf8')
-  const first = [...html.matchAll(/data-preview="([\w-]+)"/g)].slice(0, 8).flatMap(([, id]) => chunkOf.get(id) ?? [])
-  // On the page of one design, the related ones are far down.
-  if (!first.length || /^(component|template)\//.test(page)) continue
-  const links = first.map((f) => `<link rel="preload" as="script" fetchpriority="low" href="${base}/${f}"/>`).join('')
-  writeFileSync(join(OUT, page), html.replace('</head>', links + '</head>'))
-  ahead++
-}
-if (!ahead) throw Error('No page loads its first designs ahead')
-const assets = code.filter((f) => !designs.includes(f))
+// Nobody can sign in without a connection, and most visitors never do.
+const firebase = code.filter((f) => /identitytoolkit\.googleapis|firestore\.googleapis/.test(readFileSync(join(OUT, f), 'utf8')))
+if (!firebase.length) throw Error('The code of Firebase was not found')
+const assets = code.filter((f) => !designs.includes(f) && !firebase.includes(f))
 // The interface is Vietnamese, so the two parts of the font with its letters are enough.
 const fonts = files.filter((f) => /^_next\/static\/media\/be-vietnam-pro-\d+-(vi|latin)[.-].*\.woff2$/.test(f))
 if (fonts.length !== 8 || !assets.length || !designs.length) throw Error(`Unexpected build output: ${fonts.length} fonts, ${assets.length} scripts and styles, ${designs.length} designs`)
@@ -112,6 +104,8 @@ self.addEventListener('fetch', (event) => {
         }
         return response
       })
+  // A link from an email holds a code that nobody should find in the cache.
+  if (request.url.includes('oobCode=')) return
   if (request.url.startsWith(self.registration.scope + '_next/static/')) return event.respondWith(caches.match(request).then((hit) => hit || network()))
   event.respondWith(
     network().catch(async () => {

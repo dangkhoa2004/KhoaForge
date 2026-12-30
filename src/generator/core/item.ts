@@ -7,6 +7,7 @@ import { element } from '../generators/html.ts'
 import { block } from '../generators/styles.ts'
 import type { FrameworkId, Language, LibraryItem, ProjectFile } from '../types.ts'
 import { generateProject } from './generate.ts'
+import { LICENSE_FILE, licenseNote } from './license.ts'
 import { baseCss } from './library.ts'
 import { defaultConfig, switchFramework } from './validate.ts'
 import { VirtualFS } from './vfs.ts'
@@ -114,6 +115,7 @@ export async function generateItem(id: string, framework: FrameworkId, language:
     const next = typed ? toTypeScript({ ...file, path, content }) : { ...file, path, content }
     vfs.add(next.path, next.content)
   }
+  vfs.add(LICENSE_FILE, licenseNote)
   const sheets = files.length ? [`library/base.css`, `${item.kind}s/${id}/${id}.css`] : []
   if (framework === 'html') {
     vfs.add('index.html', `<!doctype html>
@@ -206,7 +208,7 @@ export async function registryItem(id: string): Promise<RegistryItem> {
     description: `${item.name} (${item.category}) from the KhoaForge library.`,
     docs: `import { ${item.component} } from '@/${FOLDER}${id}/${item.component}'`,
     registryDependencies: [address(BASE_NAME)],
-    files: files.filter(({ path }) => !path.startsWith('src/library/')).map(toEntry),
+    files: files.filter(({ path }) => !path.startsWith('src/library/') && path !== LICENSE_FILE).map(toEntry),
   }
 }
 // What all items share. An item with a script needs every one of these files.
@@ -219,6 +221,6 @@ export async function registryBase(): Promise<RegistryItem> {
     type: 'registry:lib',
     title: 'KhoaForge base',
     description: 'The colours, the defaults and the small runtime that KhoaForge items share.',
-    files: files.filter(({ path }) => path.startsWith('src/library/')).map(toEntry),
+    files: files.filter(({ path }) => path.startsWith('src/library/') || path === LICENSE_FILE).map(toEntry),
   }
 }

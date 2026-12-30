@@ -90,7 +90,7 @@ export function PagesSection({ index, onIndex }: { index: number; onIndex: (inde
         <div className="g-get">
           <IconButton icon="back" size={18} data-g="page-earlier" label={t('pageEarlier')} disabled={index === 1} onClick={() => move(index - 1)} />
           <IconButton icon="arrow" size={18} data-g="page-later" label={t('pageLater')} disabled={index === pages.length - 1} onClick={() => move(index + 1)} />
-          <button type="button" className="chip" data-g="remove-page" onClick={remove}>
+          <button type="button" className="chip pill-risk" data-g="remove-page" onClick={remove}>
             <Icon name="trash" size={16} />
             {t('removePage')}
           </button>

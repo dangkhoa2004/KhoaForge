@@ -104,6 +104,14 @@
     background: rgb(0 0 0/0.7);
   }
 }
+/* Buttons. Two sizes: "pill", and the small "chip" inside cards, rows and toolbars. The level says how
+   much a button matters, and each view has at most one of the first level:
+   1. pill-main    what most people came to do
+   2. pill-soft    other useful actions. A chip without a level is the same, drawn as an outline
+   3. pill-quiet   actions that may be overlooked, such as clearing a choice
+   4. pill-risk    leads to losing something, and asks first
+   5. pill-danger  the last click before something is gone
+   A chip with aria-pressed is a choice and not an action, so it has no level. */
 @utility pill {
   @apply inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-medium whitespace-nowrap transition duration-200 active:scale-[.96];
 }
@@ -112,6 +120,25 @@
 }
 @utility pill-soft {
   @apply bg-stage text-ink hover:bg-hover;
+}
+@utility pill-quiet {
+  @apply bg-transparent text-ink2 hover:bg-hover hover:text-ink;
+}
+@utility pill-risk {
+  --risk: color-mix(in oklab, #e5484d 72%, var(--c-ink));
+  color: var(--risk);
+  &:hover {
+    background: #e5484d24;
+    color: var(--risk);
+  }
+}
+@utility pill-danger {
+  background: #c62a2f;
+  color: #fff;
+  &:hover {
+    background: #a71d22;
+    color: #fff;
+  }
 }
 @utility pill-raise {
   @apply bg-raise text-ink hover:bg-hover;
@@ -300,6 +327,7 @@
     font-size: 13px;
     margin-right: 10px;
     width: clamp(172px, 16vw, 290px);
+    white-space: nowrap;
   }
   .find:hover,
   .ib:hover,
@@ -347,6 +375,32 @@
     font-weight: 600;
     margin-left: 10px;
   }
+  .sign-in {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 16px;
+    margin-left: 10px;
+    border-radius: 999px;
+    background: var(--c-ink);
+    color: var(--c-bg);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .sign-in:hover {
+    opacity: 0.86;
+  }
+  .sign-in[aria-current='page'] {
+    color: var(--c-bg);
+  }
+  /* The page arrives as a guest sees it, until React knows better. */
+  html:not([data-signed-in]) main:has(> .members-only) > * {
+    display: none;
+  }
+  [data-signed-in] .sign-in {
+    visibility: hidden;
+  }
   .compact {
     display: none;
   }
@@ -376,7 +430,8 @@
   .pop a:hover {
     background: var(--c-stage);
   }
-  #menu {
+  #menu,
+  #user {
     left: auto;
     right: 0;
   }
@@ -432,8 +487,7 @@
     letter-spacing: -0.04em;
     font-weight: 600;
   }
-  .section-top svg:not(a svg),
-  .tool svg {
+  .section-top svg:not(a svg) {
     color: var(--c-tone);
   }
   .section-top a {
@@ -441,8 +495,7 @@
     color: var(--c-ink2);
     gap: 7px;
   }
-  .section-top a:hover,
-  .tool:hover h3 {
+  .section-top a:hover {
     color: var(--c-tone);
   }
   .cards {
@@ -469,6 +522,18 @@
     position: absolute;
     inset: 0;
     transform-origin: top left;
+  }
+  .picture {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+  }
+  [data-theme='light'] .picture-dark,
+  :root:not([data-theme='light']) .picture-light {
+    display: none;
   }
   .reactions {
     gap: 6px;
@@ -503,34 +568,101 @@
     padding: clamp(16px, 2vw, 28px);
     min-width: 0;
   }
-  .tool {
-    display: flex;
-    flex-direction: column;
-    justify-content: end;
-    gap: 10px;
-  }
-  .tool:first-child {
-    background: radial-gradient(ellipse at top right, #733dff36, transparent 70%), var(--c-raise);
-  }
-  .tool h3 {
-    font-weight: 600;
-    font-size: 21px;
-    margin-top: 12px;
-  }
-  .tool p,
   footer {
     color: var(--c-ink2);
     font-size: 14px;
     line-height: 1.8;
   }
+  /* The library in large type with its real numbers, everything else small beside it. */
+  .foot-main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px 24px;
+    padding-block: 48px 40px;
+  }
+  .foot-brand,
+  .foot-library {
+    grid-column: 1 / -1;
+  }
+  .foot-brand p {
+    margin-top: 12px;
+  }
   footer nav {
     display: grid;
-    gap: 8px;
+    gap: 10px;
     align-content: start;
+    justify-items: start;
   }
   footer b {
     color: var(--c-ink);
-    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  footer nav b {
+    margin-bottom: 4px;
+  }
+  footer a:hover {
+    color: var(--c-tone);
+  }
+  .foot-library {
+    gap: 0;
+    color: var(--c-ink);
+    font-size: clamp(34px, 4.2vw, 60px);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1.2;
+  }
+  .foot-library a {
+    display: flex;
+    gap: 0.16em;
+  }
+  .foot-library small {
+    margin-top: 0.55em;
+    color: var(--c-ink2);
+    font-size: clamp(13px, 0.27em, 16px);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+  .foot-tools a {
+    color: var(--c-ink);
+    font-weight: 500;
+  }
+  .foot-tools small {
+    display: block;
+    color: var(--c-ink2);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+  .foot-legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px 48px;
+    padding-block: 20px;
+    border-top: 1px solid var(--c-line);
+    font-size: 13px;
+  }
+  .foot-legal address {
+    font-style: normal;
+  }
+  .foot-legal > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+  }
+  @media (min-width: 1024px) {
+    .foot-main {
+      grid-template: auto 1fr / 2.2fr 1.1fr 0.7fr;
+      gap: 36px 48px;
+      padding-block: 72px 64px;
+    }
+    .foot-brand {
+      grid-area: 1 / 2 / auto / -1;
+    }
+    .foot-library {
+      grid-area: 1 / 1 / span 2 / auto;
+    }
   }
   .intro {
     padding: 52px 0 32px;
@@ -883,6 +1015,16 @@
     border: 1px solid var(--c-line);
     color: var(--c-ink);
   }
+  .chip:is(.pill-main, .pill-quiet, .pill-danger) {
+    border-color: transparent;
+  }
+  .chip.pill-risk {
+    border-color: #e5484d59;
+  }
+  :is(.pill, .chip):disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
   .canvas {
     background: var(--c-stage);
     padding: 14px;
@@ -978,17 +1120,143 @@
   .sizes .chip[aria-pressed='true'] {
     background: var(--c-raise);
   }
+  .consent {
+    position: fixed;
+    inset: auto 16px 16px auto;
+    z-index: 39;
+    display: grid;
+    gap: 14px;
+    width: min(400px, calc(100vw - 32px));
+    padding: 18px 20px;
+    box-shadow: 0 20px 50px #0005;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .consent a {
+    color: var(--c-tone);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .consent button {
+    flex: 1;
+    min-height: 40px;
+  }
+  .account {
+    max-width: 520px;
+    margin-inline: auto;
+  }
+  .account-mark {
+    display: inline-grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--c-stage);
+    color: var(--c-tone);
+  }
+  .account-problem {
+    margin-top: 12px;
+    padding: 11px 14px;
+    border: 1px solid #e5484d80;
+    border-radius: 12px;
+    background: #e5484d1f;
+    font-size: 14px;
+  }
+  form > .account-problem {
+    margin-top: 0;
+  }
+  .account-reveal {
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    padding: 0 14px;
+    color: var(--c-ink2);
+    font-size: 13px;
+  }
+  .account-agree {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: var(--c-ink2);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .account-agree input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    accent-color: var(--c-tone);
+  }
+  .account-agree a {
+    color: var(--c-tone);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  /* Google allows its logo on these colours only, in every theme. */
+  .google-button {
+    border: 1px solid #747775;
+    background: #fff;
+    color: #1f1f1f;
+  }
+  .google-button:hover {
+    background: #f2f2f2;
+  }
+  .account-or {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 20px 0;
+    color: var(--c-ink2);
+    font-size: 13px;
+  }
+  .account-or::before,
+  .account-or::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid var(--c-line);
+  }
+  .account-other {
+    margin-top: 20px;
+    color: var(--c-ink2);
+    font-size: 14px;
+    text-align: center;
+  }
+  .account :is(form, p) a:not(.pill, .chip),
+  .account .link {
+    color: var(--c-tone);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
   .legal {
     max-width: 78ch;
     line-height: 1.75;
   }
-  .legal :is(p, ul, h2) + :is(p, ul, h2),
+  .legal :is(p, ul, h2, table) + :is(p, ul, h2, table),
   .legal li + li {
     margin-top: 16px;
   }
   .legal h2 {
     font-size: 19px;
     font-weight: 600;
+  }
+  .legal h2 {
+    padding-top: 12px;
+  }
+  /* A wide table scrolls by itself on a phone. */
+  .legal table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .legal :is(th, td) {
+    min-width: 92px;
+    padding: 10px clamp(8px, 2vw, 14px);
+    border: 1px solid var(--c-line);
+    text-align: left;
+    vertical-align: top;
   }
   .legal ul {
     padding-left: 20px;
@@ -1075,13 +1343,6 @@
     grid-template-columns: 1fr 1fr;
     gap: 10px;
     margin-top: 24px;
-  }
-  .pill-danger {
-    background: #c62a2f;
-    color: #fff;
-  }
-  .pill-danger:hover {
-    background: #a71d22;
   }
   dialog.expanded {
     width: 96vw;
@@ -1240,7 +1501,8 @@
       width: 27px;
       flex: none;
     }
-    .avatar {
+    .avatar,
+    .sign-in {
       display: none;
     }
     .actions {
@@ -1259,13 +1521,6 @@
     }
     .section-top a {
       font-size: 12px;
-    }
-    footer nav {
-      font-size: 13px;
-      gap: 5px;
-    }
-    footer :is(nav b, address) {
-      font-size: 13px;
     }
     .sizes {
       width: 100%;
@@ -1366,7 +1621,7 @@
     gap: 10px 24px;
     padding: 16px 0;
   }
-  .row + .row {
+  .row ~ .row {
     border-top: 1px solid var(--c-line);
   }
   .row > div:first-child {
@@ -1667,21 +1922,6 @@ html.reduce {
 }
 .tile:has(.chip) > p:last-of-type {
   flex: 1;
-}
-.metric {
-  grid-template-columns: auto 1fr;
-  align-items: center;
-}
-.metric output {
-  text-align: right;
-  font-size: 12px;
-  color: var(--c-ink);
-}
-.metric input {
-  grid-column: span 2;
-}
-.metric input[type='color'] {
-  width: 100%;
 }
 @media (max-width: 1040px) {
 }

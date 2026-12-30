@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // One document for each account. Nobody else can read or change it.
+    match /users/{uid} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function text(value, length) {
+        return value is string && value.size() <= length;
+      }
+      function valid(data) {
+        return data.keys().hasOnly(['prefs', 'likes', 'saves', 'updatedAt'])
+          && data.keys().hasAll(['prefs', 'likes', 'saves', 'updatedAt'])
+          && data.updatedAt == request.time
+          && data.likes is list && data.likes.size() <= 1000
+          && data.saves is list && data.saves.size() <= 1000
+          && data.prefs is map
+          && data.prefs.keys().hasOnly(['name', 'role', 'bio', 'theme', 'size', 'reduce'])
+          && data.prefs.keys().hasAll(['name', 'role', 'bio', 'theme', 'size', 'reduce'])
+          && text(data.prefs.name, 60)
+          && text(data.prefs.role, 60)
+          && text(data.prefs.bio, 200)
+          && text(data.prefs.theme, 60)
+          && data.prefs.size in ['desktop', 'tablet', 'mobile']
+          && data.prefs.reduce is bool;
+      }
+      allow get, delete: if owner();
+      allow create, update: if owner() && valid(request.resource.data);
+    }
+    // Which version of the privacy policy the owner of an account agreed to, and when.
+    match /consents/{uid} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      allow get, delete: if owner();
+      allow create, update: if owner()
+        && request.resource.data.keys().hasOnly(['version', 'at'])
+        && request.resource.data.keys().hasAll(['version', 'at'])
+        && request.resource.data.version is string
+        && request.resource.data.version.size() == 10
+        && request.resource.data.at == request.time;
+    }
+  }
+}

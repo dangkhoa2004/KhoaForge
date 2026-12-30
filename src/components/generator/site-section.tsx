@@ -89,7 +89,7 @@ export function SiteSection() {
                 </Button>
               )}
               {config[key] && (
-                <button type="button" className="chip" data-g={'no-' + key} onClick={() => choose(key, null)}>
+                <button type="button" className="chip pill-quiet" data-g={'no-' + key} onClick={() => choose(key, null)}>
                   {t('noPicture')}
                 </button>
               )}

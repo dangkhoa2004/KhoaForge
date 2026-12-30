@@ -43,7 +43,7 @@ export function ThemeShortcuts() {
       <Button icon="desktop" data-do="theme-auto" onClick={(e) => spreadTheme(e.currentTarget, 'auto')}>
         {auto && '✓ '}Theo hệ thống
       </Button>
-      <Button icon="reset" data-do="theme-dark" onClick={(e) => spreadTheme(e.currentTarget, 'dark')}>
+      <Button className="pill pill-quiet" icon="reset" data-do="theme-dark" onClick={(e) => spreadTheme(e.currentTarget, 'dark')}>
         Đặt lại
       </Button>
     </div>

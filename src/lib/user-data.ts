@@ -25,7 +25,7 @@ export interface UserData {
   recent: string[]
   notes: Note[]
 }
-export const DEFAULTS: Prefs = { name: 'Đăng Khoa', size: 'desktop', theme: 'dark', reduce: false, lite: 'auto', role: '', bio: '' }
+export const DEFAULTS: Prefs = { name: 'Khách', size: 'desktop', theme: 'dark', reduce: false, lite: 'auto', role: '', bio: '' }
 export const PREFIX = 'khoaforge:'
 export const SIZES: DeviceSize[] = ['desktop', 'tablet', 'mobile']
 const EMPTY: UserData = { prefs: DEFAULTS, items: [], likes: [], saves: [], recent: [], notes: [] }
@@ -90,6 +90,7 @@ const store = createStore<UserData>(typeof window === 'undefined' ? EMPTY : load
 export const userData = store.get
 export const useUserData = () => useStore(store, EMPTY)
 export const subscribeUserData = store.subscribe
+export const reloadUserData = () => store.set(load())
 
 const failures = new Set<() => void>()
 // Called when the browser refuses to store something.
@@ -108,6 +109,20 @@ export function save<K extends keyof UserData>(key: K, value: UserData[K]) {
   }
   store.set({ ...store.get(), [key]: value })
   return true
+}
+// Removes what belongs to an account. Own designs, their bookmarks and the light mode belong to the
+// device and stay.
+export function forgetUserData() {
+  const { prefs, saves } = store.get()
+  const own = saves.filter((id) => id.startsWith('local-'))
+  try {
+    for (const key of ['prefs', 'likes', 'saves', 'recent', 'notes']) localStorage.removeItem(PREFIX + key)
+  } catch {
+    // Without storage there is nothing to remove.
+  }
+  store.set({ ...EMPTY, items: store.get().items })
+  if (own.length) save('saves', own)
+  if (prefs.lite !== DEFAULTS.lite) save('prefs', { ...DEFAULTS, lite: prefs.lite })
 }
 // Bookmarks of designs that no longer exist would only make the counter wrong.
 export function dropUnknownSaves(ids: Set<string>) {

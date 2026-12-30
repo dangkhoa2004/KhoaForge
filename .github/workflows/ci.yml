@@ -53,6 +53,23 @@ jobs:
             ${{ runner.temp }}/khoaforge-ui
             /tmp/khoaforge-ui
           if-no-files-found: ignore
+  account:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:account
   # Needs Settings > Pages > Source: GitHub Actions.
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

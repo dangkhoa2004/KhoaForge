@@ -13,10 +13,23 @@ import { PREVIEW_UTILITIES } from '../src/data/preview-css.ts'
 import templates from '../src/data/templates.json' with { type: 'json' }
 import themes from '../src/data/themes.json' with { type: 'json' }
 import { UI_ICONS } from '../src/data/ui-icons.ts'
+import { LICENSE_TEXT } from '../src/generator/core/license.ts'
+import { POLICY_VERSION } from '../src/lib/account/config.ts'
 import { fromHash } from '../src/lib/routes.ts'
+
+import { DESIGNS } from '../scripts/build-designs.ts'
+import { fingerprint, pictureNames } from '../scripts/build-pictures.ts'
+import previews from '../src/data/previews.json' with { type: 'json' }
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url))
 const records = [...components, ...templates]
+
+test('every design has a picture of how it looks now', () => {
+  const list: Record<string, string> = previews
+  const old = DESIGNS.filter((v) => list[v.id] !== fingerprint(v)).map((v) => v.id)
+  assert.deepEqual(old, [], 'Run "npm run pictures" and look at the new ones')
+  assert.deepEqual(readdirSync(ROOT + 'public/previews').sort(), DESIGNS.flatMap((v) => pictureNames(v.id)).sort())
+})
 const unique = (list: string[], what: string) => assert.equal(new Set(list).size, list.length, 'Duplicate ' + what)
 const luminance = (hex: string) =>
   hex.match(/[a-f\d]{2}/gi)!.reduce((sum, pair, i) => {
@@ -107,6 +120,16 @@ test('manifest, fonts and documents exist', () => {
   for (const file of [...files.map((f) => 'src/fonts/' + f), 'LICENSE', 'OFL.txt', 'PRIVACY.md', 'TERMS.md', 'THIRD_PARTY.md', 'src/data/badges.LICENSE']) assert(existsSync(ROOT + file), file)
 })
 
+test('the legal documents say what the code does', () => {
+  const read = (file: string) => readFileSync(ROOT + file, 'utf8').replaceAll('\r', '')
+  const [year, month, day] = POLICY_VERSION.split('-')
+  assert(read('PRIVACY.md').includes(`Cập nhật lần cuối: ${day}/${month}/${year}.`))
+  assert.equal(LICENSE_TEXT, read('LICENSE'))
+  const { provider, cookie } = { provider: read('src/lib/account/config.ts'), cookie: read('src/lib/analytics.ts') }
+  assert(provider.includes("PROVIDERS: Provider[] = ['google']") && cookie.includes('COOKIE_DAYS = 180'), 'PRIVACY.md names Google and 180 days')
+  // Nothing in the library comes from another address.
+  for (const file of ['components', 'templates']) assert.deepEqual(read(`src/data/${file}.json`).match(/https?:\/\/(?!www\.w3\.org\/2000\/svg|example\.com)[^\s"'<)]+/g), null, file)
+})
 test('addresses of the old site lead to the new pages', () => {
   for (const [hash, path] of [
     ['#/', '/'], ['#/components', '/components/'], ['#/component/holo-card', '/component/holo-card/'], ['#/components?q=nut', '/components/?q=nut'],

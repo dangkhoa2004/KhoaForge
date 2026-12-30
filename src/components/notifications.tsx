@@ -17,7 +17,7 @@ export function Notifications({ onClose }: { onClose: () => void }) {
         <Button icon="check" className="chip" onClick={() => read()}>
           Đọc tất cả
         </Button>
-        <Button icon="trash" className="chip" onClick={() => save('notes', [])}>
+        <Button icon="trash" className="chip pill-risk" onClick={() => save('notes', [])}>
           Xóa tất cả
         </Button>
       </div>

@@ -39,6 +39,16 @@ export function startThemes() {
 }
 export const setTheme = (theme: string) => void save('prefs', { ...userData().prefs, theme })
 
+// The other pictures of the cards on the screen load when the mode changes. Without them the new theme
+// would spread with empty cards. A slow connection does not hold it up for long.
+function picturesShown() {
+  const missing = [...document.querySelectorAll<HTMLImageElement>('.picture')].filter((picture) => {
+    const { top, bottom, width } = picture.getBoundingClientRect()
+    return width && bottom > 0 && top < innerHeight && !picture.complete
+  })
+  for (const picture of missing) picture.loading = 'eager'
+  return Promise.race([Promise.allSettled(missing.map((picture) => picture.decode())), new Promise((done) => setTimeout(done, 400))])
+}
 // Spreads the new theme from a point. `kind` picks the animation in motion.css.
 export function transitionAt(x: number, y: number, kind: Mode | 'palette', change: () => void, done?: () => void) {
   const root = document.documentElement
@@ -52,7 +62,10 @@ export function transitionAt(x: number, y: number, kind: Mode | 'palette', chang
   root.style.setProperty('--ly', y + 'px')
   root.style.setProperty('--rmax', Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 180 + 'px')
   root.dataset.vt = kind
-  const transition = document.startViewTransition(set)
+  const transition = document.startViewTransition(() => {
+    set()
+    return picturesShown()
+  })
   transition.ready.catch(() => {})
   const clear = () => {
     delete root.dataset.vt

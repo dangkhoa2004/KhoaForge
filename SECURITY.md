@@ -6,6 +6,12 @@ Danh sách hiển thị 230 mẫu của thư viện như component của trang, 
 
 Sandbox không giới hạn CPU hoặc bộ nhớ và không bảo đảm mã lạ hoàn toàn an toàn. Chỉ chạy mã đáng tin cậy, tránh nhập bí mật. Không dùng dữ liệu localStorage để lưu khóa API hoặc mật khẩu.
 
+## Tài khoản
+
+Firebase Authentication giữ mật khẩu và phiên đăng nhập. Website không nhìn thấy mật khẩu đã lưu. [firestore.rules](firestore.rules) chỉ cho mỗi người đọc và ghi tài liệu của chính mình, theo đúng cấu trúc và kích thước cho phép. Cấu hình Firebase trong mã nguồn là thông tin công khai, không phải khóa bí mật.
+
+Phiên đăng nhập nằm trong trình duyệt theo từng tên miền. Trên GitHub Pages, mọi dự án của cùng một chủ dùng chung tên miền, nên chỉ xuất bản ở đó mã đáng tin cậy.
+
 ## Phiên bản được hỗ trợ
 
 Chỉ phiên bản mới nhất trên nhánh `main` được sửa lỗi bảo mật.
@@ -18,4 +24,10 @@ Chỉ phiên bản mới nhất trên nhánh `main` được sửa lỗi bảo m
 - các bước tái hiện
 - trình duyệt, thiết bị và ảnh chụp nếu có
 
-Vui lòng không công bố chi tiết trước khi lỗi được sửa, và không truy cập hay thay đổi dữ liệu của người khác khi kiểm thử.
+Bạn sẽ nhận được phản hồi qua email. Thông tin cá nhân trong báo cáo chỉ được dùng để xử lý lỗi.
+
+Vui lòng không công bố chi tiết trước khi lỗi được sửa, và không truy cập hay thay đổi dữ liệu của người khác khi kiểm thử. Dùng tài khoản của chính bạn, không thử gây quá tải.
+
+## Sự cố về dữ liệu cá nhân
+
+Cách KhoaForge thông báo khi có sự cố nằm trong mục 8 của [Chính sách quyền riêng tư](PRIVACY.md). Các bước xử lý dành cho người vận hành có trong [docs/legal.md](docs/legal.md).

@@ -76,7 +76,7 @@ export function ThemeEditor({ theme, onClose }: { theme: CustomTheme; onClose: (
             {t('fixColors')}
           </button>
         )}
-        <button type="button" className="chip" id="g-theme-done" onClick={onClose}>
+        <button type="button" className="chip pill-main" id="g-theme-done" onClick={onClose}>
           {t('done')}
         </button>
       </div>

@@ -1,11 +1,38 @@
-# Third-party assets
+# Giấy phép và ghi công
 
-- Mã KhoaForge và biểu tượng ứng dụng do dự án phân phối được ghi trong [LICENSE](LICENSE).
-- Be Vietnam Pro được phân phối theo [SIL OFL 1.1](OFL.txt).
-- Website dùng [Next.js](https://github.com/vercel/next.js), [React](https://github.com/facebook/react) và [Lenis](https://github.com/darkroomengineering/lenis) (cuộn mượt), đều theo giấy phép MIT. Mã được phục vụ cùng website, không tải từ CDN. Bản build kèm toàn văn thông báo trong `third-party-licenses.txt`.
-- [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) và [Marked](https://github.com/markedjs/marked) (MIT) chỉ dùng khi build.
-- Badge từ [Badge Preview Service](https://github.com/dangkhoa2004/badge-preview-service) giữ thông báo MIT trong `src/data/badges.LICENSE`. Badge bổ sung dùng dữ liệu màu và tên logo từ [Simple Icons](https://simpleicons.org/), dự án phát hành dữ liệu theo [CC0](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md). SVG badge do Shields.io cung cấp khi truy cập.
-- Generator không chứa mã của bên thứ ba. Dự án tạo ra tải các gói công khai (npm, NuGet, Maven, pub.dev) khi bạn cài đặt, mỗi gói theo giấy phép riêng. Danh sách và phiên bản nằm trong `src/generator/catalog/versions.ts`. Component, template, theme và icon trong dự án là của KhoaForge, theo [LICENSE](LICENSE).
-- Logo và nhãn hiệu có thể có điều kiện sử dụng riêng. Không mặc nhiên cấp quyền nhãn hiệu theo MIT hoặc CC0.
-- Mẫu và nội dung do người dùng khôi phục từ bản sao lưu thuộc chủ sở hữu tương ứng. Kiểm tra quyền sử dụng hình ảnh, font và mã của từng bên thứ ba trước khi xuất bản.
-- Đợt rà soát danh mục không phát hiện thẻ img hoặc URL HTTP ngoài namespace SVG trong HTML, CSS và JavaScript của 69 component và 36 template đầu tiên. Điều này không xác nhận quyền tác giả của từng thiết kế. Kiểm tra nguồn thiết kế và quyền sử dụng trước khi tái phân phối.
+Mã, component, template, theme, icon và biểu tượng ứng dụng của KhoaForge theo [giấy phép MIT](LICENSE). Một phần được viết với sự hỗ trợ của trợ lý AI và do chủ dự án chọn, sửa và kiểm tra. Phần còn lại dưới đây là của bên thứ ba.
+
+## Có trong website
+
+| Thành phần | Giấy phép | Ghi chú |
+| --- | --- | --- |
+| [Be Vietnam Pro](https://github.com/bettergui/BeVietnamPro) | [SIL OFL 1.1](OFL.txt) | Font, phục vụ cùng website |
+| [Next.js](https://github.com/vercel/next.js), [React](https://github.com/facebook/react) | MIT | |
+| [Lenis](https://github.com/darkroomengineering/lenis) | MIT | Cuộn mượt |
+| [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) | MIT | CSS nền |
+| [Firebase JavaScript SDK](https://github.com/firebase/firebase-js-sdk) | Apache-2.0 | Chỉ tải ở trang tài khoản và khi đã đăng nhập |
+| [idb](https://github.com/jakearchibald/idb) | ISC | Đi cùng Firebase |
+| [Badge Preview Service](https://github.com/dangkhoa2004/badge-preview-service) | MIT | Dữ liệu của 381 badge |
+| [Simple Icons](https://github.com/simple-icons/simple-icons) | CC0-1.0 | Tên và mã màu của 119 badge. Logo của từng thương hiệu có thể có điều kiện riêng, xem [lưu ý của dự án](https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md) |
+
+Toàn văn các giấy phép nằm trong [third-party-licenses.txt](https://dangkhoa2004.github.io/KhoaForge/third-party-licenses.txt).
+
+## Dịch vụ bên ngoài
+
+Ảnh badge do [Shields.io](https://shields.io/) tạo khi hiển thị. Đăng nhập dùng Firebase, thống kê dùng Google Analytics. Dữ liệu các dịch vụ này nhận có trong [Chính sách quyền riêng tư](PRIVACY.md).
+
+## Chỉ dùng khi phát triển
+
+[Marked](https://github.com/markedjs/marked), TypeScript, ESLint, Playwright và các gói khác trong `package-lock.json` không được phân phối cùng website. Mỗi gói theo giấy phép riêng.
+
+## Dự án do Generator tạo ra
+
+Dự án chứa mã của KhoaForge theo giấy phép MIT, kèm tệp `KHOAFORGE-LICENSE.txt`. Generator không chép mã của bên thứ ba. Khi bạn cài đặt, trình quản lý gói tải thư viện từ npm, NuGet, Maven hoặc pub.dev, mỗi gói theo giấy phép riêng. Danh sách và phiên bản nằm trong [versions.ts](src/generator/catalog/versions.ts).
+
+## Nhãn hiệu
+
+Google, GitHub và mọi tên, logo khác thuộc chủ sở hữu tương ứng, chỉ dùng để nhận biết dịch vụ. Giấy phép MIT và CC0 không cấp quyền nhãn hiệu.
+
+## Nguồn gốc của thư viện
+
+HTML, CSS và JavaScript của 150 component và 80 template không tải ảnh, font hay mã từ địa chỉ bên ngoài. Test của dự án kiểm tra việc này. Nếu bạn cho rằng một mẫu dùng tác phẩm của bạn, hãy báo theo mục 7 của [Điều khoản sử dụng](TERMS.md).

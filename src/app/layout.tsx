@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
+import { Analytics } from '../components/analytics'
 import { AskDialog } from '../components/ask'
 import { ColorDialog } from '../components/color-field'
 import { Footer } from '../components/footer'
@@ -52,6 +53,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <SelectMenu />
         <AskDialog />
         <Toast />
+        <Analytics />
         <SiteEffects />
       </body>
     </html>

@@ -41,7 +41,7 @@ function Tile({ item }: { item: Card }) {
             <Link href={href} className="chip">
               Open Preview
             </Link>
-            <Button className="chip" icon="copy" onClick={() => copyCode(item.id)}>
+            <Button className="chip pill-quiet" icon="copy" onClick={() => copyCode(item.id)}>
               Copy Code
             </Button>
           </div>

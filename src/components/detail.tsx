@@ -84,11 +84,6 @@ export function Detail({ item, related }: { item: Item; related: Card[] }) {
         <div className="toolbar p-3 border-b border-line">
           <h2 className="ml-2 font-medium">Live Preview</h2>
           <div className="flex items-center">
-            {!item.template && (
-              <NextLink className="ib" href={'/inspector/?id=' + item.id} title="Design Inspector" aria-label="Design Inspector">
-                <Icon name="inspect" lively />
-              </NextLink>
-            )}
             <IconButton icon="sun" label="Sáng / tối" data-do="mode" onClick={() => setMode(mode === 'dark' ? 'light' : 'dark')} />
             <IconButton
               icon="reset"

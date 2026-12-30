@@ -100,7 +100,7 @@ function Fields({ picked, language }: { picked: Picked; language: SiteLanguage }
                 {t('pictureAlt')}
                 <input name="edit.alt" value={shown.alt} maxLength={LIMITS.alt} autoComplete="off" onChange={(e) => change((c) => ({ edits: setPicture(c.edits, item, picture, { ...shown, alt: e.target.value }) }))} />
               </label>
-              <button type="button" className="chip" data-g="edit-no-picture" onClick={() => change((c) => tidy(c, setPicture(c.edits, item, picture, null)), { whole: true })}>
+              <button type="button" className="chip pill-quiet" data-g="edit-no-picture" onClick={() => change((c) => tidy(c, setPicture(c.edits, item, picture, null)), { whole: true })}>
                 {t('noPicture')}
               </button>
             </>

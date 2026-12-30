@@ -53,22 +53,6 @@ export function DetailSkeleton({ title }: { title?: string }) {
     </div>
   )
 }
-export function InspectorSkeleton() {
-  return (
-    <div className="grid lg:grid-cols-[340px_1fr] gap-6" aria-hidden="true" data-skeleton>
-      <div className="box grid gap-5">
-        {many(8, (i) => (
-          <Bone className="h-8" key={i} />
-        ))}
-      </div>
-      <div>
-        <Bone className="h-80" />
-        <Bone className="h-11 w-2/5 my-5" />
-        <Bone className="h-40" />
-      </div>
-    </div>
-  )
-}
 export function GeneratorSkeleton() {
   return (
     <div className="grid lg:grid-cols-2 gap-5 items-start" aria-hidden="true" data-skeleton>
@@ -109,6 +93,7 @@ const TITLES: Record<string, string> = {
   icons: 'Icons',
   badges: 'Badges',
   bookmarks: 'Đã lưu',
+  docs: 'Docs',
   generator: 'KhoaForge Generator',
 }
 const BODIES: Record<string, () => ReactNode> = {
@@ -119,7 +104,6 @@ const BODIES: Record<string, () => ReactNode> = {
   icons: () => <><Filters count={4} /><Boxes count={20} className="grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" box="h-36" /></>,
   badges: () => <><Filters count={2} /><Boxes count={12} className="sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" box="h-40" /></>,
   generator: () => <GeneratorSkeleton />,
-  inspector: () => <InspectorSkeleton />,
 }
 // What a page looks like before it is there.
 export function PageSkeleton({ path, title }: { path: string; title?: string }) {

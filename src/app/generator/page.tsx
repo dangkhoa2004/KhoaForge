@@ -1,3 +1,4 @@
+import { MembersPage } from '../../components/account/members'
 import { GeneratorLoader } from '../../components/generator/loader'
 import { describe } from '../../lib/site'
 
@@ -7,5 +8,9 @@ export const metadata = {
   title: { absolute: TITLE },
 }
 export default function GeneratorPage() {
-  return <GeneratorLoader />
+  return (
+    <MembersPage>
+      <GeneratorLoader />
+    </MembersPage>
+  )
 }

@@ -126,7 +126,7 @@ export function IconSection({ onDownload }: IconSectionProps) {
               ))}
             </ul>
             {n > SHOWN && (
-              <button type="button" className="chip" data-g="all-icons" aria-expanded={everything} onClick={() => setEverything(!everything)}>
+              <button type="button" className="chip pill-quiet" data-g="all-icons" aria-expanded={everything} onClick={() => setEverything(!everything)}>
                 {everything ? t('less') : t('moreOf', { n: n - SHOWN })}
               </button>
             )}

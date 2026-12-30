@@ -12,7 +12,7 @@ import { active, ADDRESS, archive, goOffline, test as register, type Open, unzip
 const test = (name: string, run: (open: Open) => Promise<unknown>) =>
   register('Generator: ' + name, (open) =>
     run(async (options, path = 'generator/') => {
-      const page = await open(options, path)
+      const page = await open({ accounts: false, ...options }, path)
       if (path.startsWith('generator')) await page.waitForSelector('#g-bar [data-g=zip]')
       return page
     }),
@@ -31,6 +31,14 @@ const settle = async (page: Page) => {
   await ready(page)
 }
 const shown = (page: Page) => page.frameLocator('.g-stage iframe').last()
+// Chrome sends a click to the frame that it last drew at that place. A busy computer can be more than
+// a second behind, and the page around the preview would get the click instead.
+const drawn = async (page: Page) => {
+  const frames = () => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())))
+  await page.evaluate(frames)
+  await shown(page).locator('html').evaluate(frames)
+  await page.evaluate(frames)
+}
 
 test('navigation, title, back and forward', async (open) => {
   const page = await open({}, 'icons/')
@@ -137,7 +145,7 @@ test('pages: add, name, address, menu, move and delete', async (open) => {
   await shown(page).locator('.kf-boarding-pass').waitFor()
   // The menu of the preview works, in both directions.
   await page.locator('#g-pages').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }))
-  await page.waitForTimeout(300)
+  await drawn(page)
   // Playwright does not know that the frame is drawn smaller, so the place is worked out here.
   const link = await shown(page).locator('.site-nav a', { hasText: 'Home' }).evaluate((e) => ({ x: e.getBoundingClientRect().x + 10, y: e.getBoundingClientRect().y + 10, width: innerWidth }))
   const stage = await page.locator('.g-stage iframe').last().evaluate((e) => ({ x: e.getBoundingClientRect().x, y: e.getBoundingClientRect().y, width: e.getBoundingClientRect().width }))
@@ -422,7 +430,7 @@ test('the confirm dialog: cancel, Escape, backdrop, keyboard and focus', async (
   await page.click('#ask [value=yes]')
   await page.waitForFunction(() => document.querySelector<HTMLInputElement>('[name=name]')!.value === 'my-awesome-app')
   // The other places that ask use the same dialog.
-  await visit(page, 'settings/')
+  await visit(page, 'profile/')
   await page.click('[data-do=restore]')
   await page.click('#ask [value=yes]')
   await page.waitForSelector('#ask', { state: 'hidden' })

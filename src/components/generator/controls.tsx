@@ -86,7 +86,7 @@ export function Bulk({ kind, found, all, chosen, least = 0, onAll, onNone }: Bul
       </button>
       <button
         type="button"
-        className="chip"
+        className="chip pill-quiet"
         data-g="none"
         data-id={kind}
         disabled={chosen <= least}

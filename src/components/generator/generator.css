@@ -114,6 +114,9 @@ main:has(> .g-main) {
   font-weight: 600;
   text-decoration: none;
 }
+.g-link.g-risk {
+  color: color-mix(in oklab, #e5484d 72%, var(--c-ink));
+}
 .g-field {
   min-width: 0;
 }
@@ -151,9 +154,6 @@ main:has(> .g-main) {
 }
 .g-get .g-hint {
   margin: 0;
-}
-.g-main .chip:disabled {
-  opacity: 0.55;
 }
 
 /* Choice cards */
@@ -1009,6 +1009,9 @@ main:has(> .g-main) {
 /* Saved projects */
 .g-projects .g-lead {
   margin: 6px 0 0;
+}
+.g-projects .g-empty {
+  margin-top: 16px;
 }
 .g-project-list {
   display: grid;

@@ -74,13 +74,13 @@ export default function Home() {
             <br className="hidden sm:block" /> và hiệu ứng giao diện dành cho lập trình viên.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
-            <Link className="pill pill-main" href="/components/">
-              Khám phá Components <Icon name="arrow" />
+            <Link className="pill pill-main" href="/templates/">
+              Khám phá Templates <Icon name="arrow" />
             </Link>
           </div>
         </div>
       </div>
-      <Section title="Top Today" icon="flame" href="/components/">
+      <Section title="Popular" icon="flame" href="/components/">
         <Cards items={top} />
       </Section>
       <Section title="New & Noteworthy" icon="spark" href="/components/?sort=newest">
@@ -116,23 +116,9 @@ export default function Home() {
           ))}
         </div>
       </Section>
-      <Section title="Creative Tools" icon="code">
-        <div className="grid sm:grid-cols-2 gap-4">
-          <Link href="/inspector/" className="box tool">
-            <Icon name="inspect" size={30} />
-            <h3>Design Inspector ↗</h3>
-            <p>Tinh chỉnh màu sắc và khoảng cách.</p>
-          </Link>
-          <Link href="/ai/" className="box tool">
-            <Icon name="spark" size={30} />
-            <h3>KhoaForge AI ↗</h3>
-            <p>Tạo UI theo từ khóa bằng mẫu có sẵn.</p>
-          </Link>
-        </div>
-      </Section>
-      <Section title="FAQ" icon="chat" href="/help/">
+      <Section title="FAQ" icon="chat" href="/docs/">
         <Faq question="Làm sao dùng một component?">Mở mẫu và chọn Copy Code. Lưu nội dung vào tệp .html để chạy độc lập.</Faq>
-        <Faq question="Tôi có cần tài khoản không?">Bạn có thể dùng mọi công cụ ngay trên trình duyệt. Dữ liệu cá nhân chỉ lưu trên thiết bị này.</Faq>
+        <Faq question="Tôi có cần tài khoản không?">Không. Mọi công cụ dùng được ngay trên trình duyệt. Khi bạn không đăng nhập, dữ liệu chỉ lưu trên thiết bị này.</Faq>
         <Faq question="Làm sao chuyển dữ liệu sang thiết bị mới?">Trong Cài đặt, mục Dữ liệu, chọn Tải bản sao lưu. Trên thiết bị mới, chọn Khôi phục và mở tệp đó.</Faq>
       </Section>
       <Entered />

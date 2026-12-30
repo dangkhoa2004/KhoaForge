@@ -119,7 +119,7 @@ export function ThemeSection() {
                     <button type="button" className="g-link" data-g="edit-theme" data-id={id} aria-label={`${t('edit')}: ${name}`} onClick={() => open(id)}>
                       {t('edit')}
                     </button>
-                    <button type="button" className="g-link" data-g="remove-theme" data-id={id} aria-label={t('remove', { name })} onClick={() => remove(id, name)}>
+                    <button type="button" className="g-link g-risk" data-g="remove-theme" data-id={id} aria-label={t('remove', { name })} onClick={() => remove(id, name)}>
                       {t('removeTheme')}
                     </button>
                   </>
