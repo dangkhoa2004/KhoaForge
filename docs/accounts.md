@@ -20,6 +20,10 @@ Bốn giá trị ở bước 7 là [thông tin công khai](https://firebase.goog
 
 Giới hạn của gói miễn phí: 150 email đặt lại mật khẩu và 1.000 email xác minh mỗi ngày, 50.000 lượt đọc và 20.000 lượt ghi Firestore mỗi ngày.
 
+## Khi phiên kết thúc
+
+Đăng xuất, xóa tài khoản hoặc đổi mật khẩu trên máy khác đều làm dữ liệu tài khoản rời khỏi thiết bị. Trước khi tạo tài liệu mới trên Firestore, máy hỏi Firebase xem tài khoản còn tồn tại không, nên dữ liệu đã xóa không quay lại từ một máy còn đăng nhập.
+
 ## Sự đồng ý
 
 Trước khi đăng ký hoặc tiếp tục với Google, người dùng tự đánh dấu hai ô: điều khoản và độ tuổi, xử lý dữ liệu cá nhân. Phiên bản chính sách (`POLICY_VERSION`) và thời điểm đồng ý được ghi vào `consents/{uid}` để chứng minh sau này. Nghĩa vụ của người vận hành nằm trong [legal.md](legal.md).

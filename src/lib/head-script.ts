@@ -8,7 +8,8 @@ import { cssVariables, THEMES } from './theme-colors.ts'
 export function headScript() {
   const themes = Object.fromEntries(THEMES.map((t) => [t.id, [t.light ? 'light' : 'dark', Object.fromEntries(cssVariables(t))]]))
   const run = (base: string, all: Record<string, [string, Record<string, string>]>, first: string) => {
-    const [path, query] = location.hash.slice(2).split('?')
+    // More slashes would lead to another site where this one has no folder of its own.
+    const [path, query] = location.hash.replace(/^#[/\\]+/, '').split('?')
     if (location.hash.startsWith('#/')) {
       const local = /^component\/(local-.*)/.exec(path)
       const page = local ? 'local/?id=' + local[1] : path.replace(/\/+$/, '')

@@ -65,9 +65,17 @@ export function startAccount() {
   else if (store.get() === undefined) store.set(null)
 }
 function show(user: User | null) {
+  const before = remembered()
   remember(!!user)
   if (!user) {
     stopSync()
+    // The session ended without signOut, for example because the account was deleted or got a new
+    // password on another device. Its data leaves this device all the same.
+    if (before) {
+      forgetBase()
+      forgetUserData()
+      forgetPage()
+    }
     // Another tab may have signed out and removed the data.
     if (store.get()) reloadUserData()
     return store.set(null)

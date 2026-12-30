@@ -9,12 +9,16 @@ service cloud.firestore {
       function text(value, length) {
         return value is string && value.size() <= length;
       }
+      // Rules cannot look at every entry, so the size of all of them together has a limit.
+      function names(value) {
+        return value is list && value.size() <= 1000 && value.join(',').size() <= 101000;
+      }
       function valid(data) {
         return data.keys().hasOnly(['prefs', 'likes', 'saves', 'updatedAt'])
           && data.keys().hasAll(['prefs', 'likes', 'saves', 'updatedAt'])
           && data.updatedAt == request.time
-          && data.likes is list && data.likes.size() <= 1000
-          && data.saves is list && data.saves.size() <= 1000
+          && names(data.likes)
+          && names(data.saves)
           && data.prefs is map
           && data.prefs.keys().hasOnly(['name', 'role', 'bio', 'theme', 'size', 'reduce'])
           && data.prefs.keys().hasAll(['name', 'role', 'bio', 'theme', 'size', 'reduce'])

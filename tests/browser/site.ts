@@ -515,7 +515,8 @@ test('menus: order, Docs, the start page and a phone', async (open) => {
   // The old address keeps its search.
   await page.goto(ADDRESS + 'help/?q=icon')
   await page.waitForURL(ADDRESS + 'docs/?q=icon')
-  assert.equal(await page.inputValue('main input[type=search]'), 'icon')
+  // The page reads its address once it runs.
+  await page.waitForFunction(() => document.querySelector<HTMLInputElement>('main input[type=search]')?.value === 'icon')
   await visit(page, '')
   await page.click('.hero .pill-main')
   await page.waitForURL(ADDRESS + 'templates/')

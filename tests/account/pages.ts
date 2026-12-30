@@ -335,6 +335,31 @@ test('account: change the password and delete the account', async (open) => {
   await page.locator('[role=alert]', { hasText: 'không đúng' }).waitFor()
 })
 
+test('account: a deleted account does not come back from another device, and leaves that one as well', async (open) => {
+  const [here, there] = [await enter(open, 'login/'), await enter(open, 'login/')]
+  const email = address()
+  await register(here, email, 'Người Rời Đi')
+  await visit(here, 'profile/')
+  await synced(here)
+  await signIn(there, email)
+  await there.waitForURL(/verify-email|profile/)
+  await visit(there, 'profile/')
+  await synced(there)
+  await here.click('[data-do=delete-account]')
+  await here.fill('#delete-account [name=password]', PASSWORD)
+  await here.click('#delete-account .pill-danger')
+  await here.click('#ask [value=yes]')
+  await here.waitForURL(ADDRESS)
+  // The other device still holds a token that Firestore accepts for up to an hour.
+  expectRefusal(there, /accounts:lookup|\/token\b/)
+  await there.click('[data-do=sync]')
+  await there.waitForTimeout(2500)
+  const stored = await (await fetch(`http://127.0.0.1:${EMULATOR.firestore}/v1/projects/demo-khoaforge/databases/(default)/documents/users?pageSize=300`, { headers: { authorization: 'Bearer owner' } })).text()
+  assert(!stored.includes('Người Rời Đi'), 'the data is on the server again')
+  await there.waitForURL(ADDRESS)
+  assert.deepEqual(await there.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('khoaforge') && key !== 'khoaforge-emulator')), [])
+})
+
 test('account: pages fit a phone and visitors without an account load nothing of Firebase', async (open) => {
   const page = await enter(open, '', { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true })
   const loaded: string[] = []

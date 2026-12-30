@@ -21,7 +21,12 @@ export async function serve(port = 0) {
   const server = createServer(async (request, response) => {
     const url = new URL(request.url ?? '/', 'http://localhost')
     // URL has already removed every "..", encoded ones included.
-    const path = decodeURIComponent(url.pathname)
+    let path = ''
+    try {
+      path = decodeURIComponent(url.pathname)
+    } catch {
+      // Not an address, so nothing is found.
+    }
     // Previews have an origin of their own and still load the fonts. GitHub Pages sends this too.
     const headers = { 'access-control-allow-origin': '*' }
     const send = async (status: number, file: string) => response.writeHead(status, { ...headers, 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(await readFile(file))

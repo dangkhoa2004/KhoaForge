@@ -33,12 +33,21 @@ test('rules: an account reaches its own document only, and only in the expected 
   assert.equal(await read('ann', 'users'), 403, 'a list of all accounts')
   assert.equal(await write('ann', 'other/ann'), 403)
   assert.equal(await write('ann', 'users/ann/more/one'), 403)
+  // A search over all collections of that name, instead of a list of one.
+  for (const collectionId of ['users', 'consents'])
+    for (const allDescendants of [false, true])
+      for (const uid of ['bob', undefined]) {
+        const response = await fetch(ROOT + ':runQuery', { method: 'POST', headers: headers(uid), body: JSON.stringify({ structuredQuery: { from: [{ collectionId, allDescendants }] } }) })
+        assert.equal(response.status, 403, 'a search in ' + collectionId)
+      }
   const prefs = (part: object) => ({ ...FIELDS, prefs: { mapValue: { fields: { ...PREFS, ...part } } } })
   const wrong: [string, object][] = [
     ['another field', { ...FIELDS, admin: { booleanValue: true } }],
     ['another preference', prefs({ admin: { booleanValue: true } })],
     ['a missing list', { likes: FIELDS.likes, prefs: FIELDS.prefs }],
     ['a long list', { ...FIELDS, likes: list(Array(1001).fill('a')) }],
+    ['a list of long texts', { ...FIELDS, saves: list(Array(200).fill('a'.repeat(1000))) }],
+    ['a list of other things', { ...FIELDS, saves: { arrayValue: { values: [{ mapValue: { fields: { a: text('b') } } }] } } }],
     ['a long name', prefs({ name: text('a'.repeat(61)) })],
     ['a long text', prefs({ bio: text('a'.repeat(201)) })],
     ['an unknown size', prefs({ size: text('huge') })],
