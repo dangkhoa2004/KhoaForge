@@ -6,6 +6,7 @@ import { badgeFile } from './badge.ts'
 import { iconFiles } from './icons.ts'
 import { blockImports, itemFiles, itemPath, navigationFile, showcase, TAGS, themeFiles, viewFiles } from './library.ts'
 import { hasTasks, projectModule, tasks, VITE_URL } from './node.ts'
+import { label, word } from './site.ts'
 
 export function vueFiles(plan: Plan) {
   const { add, ts, T, x, multi } = plan
@@ -23,10 +24,10 @@ import { pages } from '../../config/navigation';
 </script>
 
 <template>
-  <nav class="app site-nav" aria-label="Pages">
+  <nav class="app site-nav" aria-label="${word(plan, 'pages')}">
     <ul>
-      <li v-for="{ path, name } in pages" :key="path">
-        <${nuxt ? 'NuxtLink' : 'RouterLink'} :to="path">{{ name }}</${nuxt ? 'NuxtLink' : 'RouterLink'}>
+      <li v-for="{ path, ${plan.lingual ? 'names' : 'name'} } in pages" :key="path">
+        <${nuxt ? 'NuxtLink' : 'RouterLink'} ${':to="path">' + (plan.lingual ? '<span v-for="(text, lang) in names" :key="lang" :lang="lang">{{ text }}</span>' : '{{ name }}')}</${nuxt ? 'NuxtLink' : 'RouterLink'}>
       </li>
     </ul>
   </nav>
@@ -65,7 +66,7 @@ function change(event${T(': Event')}) {
 
 <template>
   <label class="app theme-switcher">
-    Theme
+    ${label(plan, 'theme')}
     <select class="input select" :value="theme" @change="change">
       <option v-for="{ id, name } in themes" :key="id" :value="id">{{ name }}</option>
     </select>

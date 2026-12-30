@@ -27,7 +27,8 @@ function record(size: number, fields: Field[]) {
   return new Uint8Array(view.buffer)
 }
 
-export function buildZip(root: string, files: Pick<ProjectFile, 'path' | 'content' | 'executable'>[]) {
+export const bytesOf = (base64: string) => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
+export function buildZip(root: string, files: Pick<ProjectFile, 'path' | 'content' | 'executable' | 'binary'>[]) {
   if (!safePath(root) || root.includes('/')) throw Error('Unsafe root folder: ' + root)
   const encoder = new TextEncoder()
   const body: Uint8Array[] = []
@@ -35,12 +36,12 @@ export function buildZip(root: string, files: Pick<ProjectFile, 'path' | 'conten
   const seen = new Set<string>()
   let offset = 0
   let directorySize = 0
-  for (const { path, content, executable } of files) {
+  for (const { path, content, executable, binary } of files) {
     const full = root + '/' + path
     if (!safePath(full) || seen.has(full.toLowerCase())) throw Error('Unsafe or duplicate path: ' + path)
     seen.add(full.toLowerCase())
     const name = encoder.encode(full)
-    const data = encoder.encode(content)
+    const data = binary ? bytesOf(content) : encoder.encode(content)
     const crc = crc32(data)
     // Shared by both headers: flags (UTF-8 names), method (stored), time, date, crc, sizes, name.
     const common: Field[] = [

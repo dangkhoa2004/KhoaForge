@@ -2,7 +2,7 @@
 // update it. Bump CATALOG.version on any change, because it is part of the generated README.
 export const SITE = 'https://dangkhoa2004.github.io/KhoaForge/'
 export const CATALOG = {
-  version: '2026.12.2',
+  version: '2026.12.3',
   checkedAt: '2026-12-28',
   // The strictest range among the packages below (jsdom, react-router, vitest).
   node: '^22.22.2 || ^24.15.0 || >=26.0.0',
@@ -104,5 +104,8 @@ export const ACTIONS = {
   dotnet: 'actions/setup-dotnet@v5',
   java: 'actions/setup-java@v5',
   flutter: 'subosito/flutter-action@v2',
+  configurePages: 'actions/configure-pages@v6',
+  uploadPages: 'actions/upload-pages-artifact@v5',
+  deployPages: 'actions/deploy-pages@v5',
 }
 export const NGINX_IMAGE = 'nginx:stable-alpine'

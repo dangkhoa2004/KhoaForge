@@ -1,5 +1,5 @@
 // Library markup for each framework. The input is always our own HTML, never user text.
-const VOID = new Set(['area', 'br', 'hr', 'img', 'input', 'path', 'circle', 'ellipse', 'rect', 'polyline', 'line', 'stop', 'feGaussianBlur', 'feColorMatrix', 'feComposite'])
+export const VOID = new Set(['area', 'br', 'hr', 'img', 'input', 'path', 'circle', 'ellipse', 'rect', 'polyline', 'line', 'stop', 'feGaussianBlur', 'feColorMatrix', 'feComposite'])
 
 // Characters that look like a normal space, which linters reject in source files.
 const SPACES = '\\u00a0\\u2000-\\u200b\\u202f\\u205f\\u3000'
@@ -11,7 +11,7 @@ export const templateHtml = (html: string, depth = 0) => indentHtml(html.replace
 export const indentHtml = (html: string, depth: number) => (/<(pre|textarea)\b/.test(html) ? html : html.replace(/^(?=.)/gm, ' '.repeat(depth)))
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0', copy: '©', middot: '·', times: '×', rarr: '→', larr: '←', hellip: '…', ndash: '–', mdash: '—' }
-const decode = (text: string) =>
+export const decode = (text: string) =>
   text.replace(/&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi, (all: string, dec, hex: string, name: string) => {
     if (name && !ENTITIES[name]) throw Error('Unknown entity ' + all)
     return name ? ENTITIES[name] : String.fromCodePoint(dec ? +dec : parseInt(hex, 16))

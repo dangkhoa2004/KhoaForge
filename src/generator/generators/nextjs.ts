@@ -1,8 +1,9 @@
-import type { Plan } from '../types.ts'
-import { t } from '../core/text.ts'
+import type { Plan, PlanPage } from '../types.ts'
+import { jsString, t } from '../core/text.ts'
 import { CATALOG } from '../catalog/versions.ts'
-import { commonFiles, dockerBuild, dockerIgnore, FAVICON, hasExamples, hasTasks, packageJson, playwright, themeScript } from './node.ts'
+import { commonFiles, dockerBuild, dockerIgnore, early, hasExamples, packageJson, playwright, themeScript } from './node.ts'
 import { reactFiles, reactTests } from './react.ts'
+import { addressOf, faviconOf, needsSite, publicFiles, shareUrl } from './site.ts'
 import { pagePath, structureOf } from './library.ts'
 import { writeStyles } from './styles.ts'
 
@@ -15,11 +16,15 @@ export default function generate(plan: Plan) {
     start: 'next start',
     ...(ts && { typecheck: 'next typegen && tsc --noEmit' }),
   })
-  const standalone = has('docker') && "output: 'standalone',"
+  // The workflow for GitHub Pages sets BASE_PATH. The site then is written as files.
+  const pagesHost = has('github-pages')
+  const base = pagesHost && 'const basePath = process.env.BASE_PATH;\n'
+  const standalone = pagesHost ? `// Files for GitHub Pages, where the workflow sets the path.\n...(basePath === undefined ? {${has('docker') ? " output: 'standalone' " : ''}} : { output: 'export', basePath }),` : has('docker') && "output: 'standalone',"
   add(ts ? 'next.config.ts' : 'next.config.js', ts
     ? t`
 import type { NextConfig } from 'next';
 
+${base}
 const nextConfig: NextConfig = {
   ${standalone}
   poweredByHeader: false,
@@ -28,6 +33,7 @@ const nextConfig: NextConfig = {
 export default nextConfig;
 `
     : t`
+${base}
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   ${standalone}
@@ -67,7 +73,16 @@ export default nextConfig;
 }
 `)
   if (has('tailwind')) add('postcss.config.mjs', "const config = {\n  plugins: { '@tailwindcss/postcss': {} },\n};\n\nexport default config;\n")
-  add('src/app/icon.svg', FAVICON)
+  publicFiles(plan, 'public/')
+  const icon = faviconOf(plan)
+  const image = shareUrl(plan)
+  const titleIn = (page: PlanPage) => (page.path ? `pageTitle('/${page.path}')` : 'project.name')
+  const aboutIn = (page: PlanPage) => (page.path ? `pageDescription('/${page.path}')` : page.description ? jsString(page.description) : 'project.description')
+  const social = (page: PlanPage) => `openGraph: {
+  type: 'website',
+  title: ${titleIn(page)},
+  description: ${aboutIn(page)},${plan.config.siteUrl ? `\n  url: ${jsString(addressOf(plan, page))},` : ''}${image ? `\n  images: [${jsString(image)}],` : ''}
+},`
   writeStyles(plan, 'src/app/globals.css', '../')
   reactFiles(plan, { tasksUrl: "'/tasks.json'" })
 
@@ -76,21 +91,24 @@ ${ts && "import type { Metadata } from 'next';\nimport type { ReactNode } from '
 import { project } from '../config/project';
 import './globals.css';
 ${plan.menu && "import { SiteNav } from '../components/ui/SiteNav';"}
+${needsSite(plan) && "import { SiteStart } from '../components/ui/SiteStart';"}
 ${multi && "import { ThemeSwitcher } from '../components/ui/ThemeSwitcher';\nimport { ThemeProvider } from '../themes/ThemeProvider';"}
 
 export const metadata${plan.T(': Metadata')} = {
   title: project.name,
   description: project.description,
+  icons: { icon: { url: ${has('github-pages') ? "`${process.env.BASE_PATH ?? ''}/" + icon.path + '`' : `'/${icon.path}'`}, type: '${icon.type}' } },
 };
 
-${multi && `// Applies the saved theme before the first paint, so the page never flashes in the default one.\nconst themeScript = \`${themeScript(plan)}\`;`}
+${early(plan) && `// Applies the saved ${multi ? 'theme' : 'language'} before the first paint, so the page never flashes in the default one.\nconst themeScript = \`${themeScript(plan)}\`;`}
 
 export default function RootLayout({ children }${plan.T(': { children: ReactNode }')}) {
   return (
-    <html lang="en" data-scroll-behavior="smooth"${multi && ' suppressHydrationWarning'}>
-      ${multi && '<head>\n  <script dangerouslySetInnerHTML={{ __html: themeScript }} />\n</head>'}
+    <html lang="${plan.lang}" data-scroll-behavior="smooth"${early(plan) && ' suppressHydrationWarning'}>
+      ${early(plan) && '<head>\n  <script dangerouslySetInnerHTML={{ __html: themeScript }} />\n</head>'}
       <body>
         ${multi ? `<ThemeProvider>\n  {children}${plan.menu ? '\n  <SiteNav />' : ''}\n  <ThemeSwitcher />\n</ThemeProvider>` : plan.menu ? '{children}\n<SiteNav />' : '{children}'}
+        ${needsSite(plan) && '<SiteStart />'}
       </body>
     </html>
   );
@@ -99,11 +117,15 @@ export default function RootLayout({ children }${plan.T(': { children: ReactNode
   for (const page of plan.pages) {
     const up = page.path ? '../../' : '../'
     add(`src/app/${page.path && page.path + '/'}page.${x}x`, t`
-${page.path && ts && "import type { Metadata } from 'next';"}
-${page.path && `import { pageTitle } from '${up}config/navigation';`}
+${ts && "import type { Metadata } from 'next';"}
+import { ${page.path ? 'pageDescription, pageTitle' : 'project'} } from '${up}config/${page.path ? 'navigation' : 'project'}';
 import { ${page.view} } from '${pagePath(page, up, '')}';
 
-${page.path && `export const metadata${plan.T(': Metadata')} = { title: pageTitle('/${page.path}') };`}
+export const metadata${plan.T(': Metadata')} = {
+  title: ${titleIn(page)},
+  description: ${aboutIn(page)},
+  ${social(page)}
+};
 
 export default function Page() {
   return <${page.view} />;
@@ -154,13 +176,11 @@ export default defineConfig([
   ...nextVitals,
   ${ts && '...nextTypescript,'}
   // Library scripts are kept as they were designed.
-  globalIgnores(['src/{templates,components}/*/*.js', 'src/library/page.js', '.next/**', 'out/**', 'coverage/**', 'next-env.d.ts'${has('playwright') && ", 'playwright-report/**', 'test-results/**'"}]),
+  globalIgnores(['src/{templates,components}/*/*.js', 'src/library/{page,site}.js', '.next/**', 'out/**', 'coverage/**', 'next-env.d.ts'${has('playwright') && ", 'playwright-report/**', 'test-results/**'"}]),
 ]);
 `)
   if (has('docker')) {
     plan.dockerPort = 3000
-    // The COPY of public needs the folder to exist.
-    if (!hasTasks(plan)) add('public/robots.txt', 'User-agent: *\nAllow: /\n')
     dockerIgnore(plan, ['.next', ...(has('playwright') ? ['playwright-report', 'test-results'] : [])])
     add('Dockerfile', dockerBuild(plan) + t`
 

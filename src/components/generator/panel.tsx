@@ -1,9 +1,10 @@
-import { useState, type KeyboardEvent } from 'react'
+import { useRef, useState, type KeyboardEvent } from 'react'
 import { themeOf } from '../../generator/catalog/themes'
-import type { ProjectFile } from '../../generator/types'
+import type { ProjectFile, SiteLanguage } from '../../generator/types'
 import { Icon } from '../icon'
 import { useGenerator } from './context'
-import { DEVICES, LivePreview, type Device, type PreviewPage } from './live-preview'
+import { EditBar, type Picked } from './edit-bar'
+import { DEVICES, LivePreview, type Device, type PreviewHandle, type PreviewPage } from './live-preview'
 import { SourceView } from './source-view'
 
 const TABS = [['preview', 's8'], ['source', 's9']] as const
@@ -13,12 +14,34 @@ interface PanelProps {
   // The library page only exists when something was selected next to the template.
   showcase: boolean
   onPage: (page: PreviewPage) => void
+  onUndo: () => void
+  onRedo: () => void
 }
-export function Panel({ files, page, showcase, onPage }: PanelProps) {
+export function Panel({ files, page, showcase, onPage, onUndo, onRedo }: PanelProps) {
   const { config, t, shownTheme, theme, showTheme, look } = useGenerator()
   const [tab, setTab] = useState<'preview' | 'source'>('preview')
   const [collapsed, setCollapsed] = useState(false)
   const [device, setDevice] = useState<Device>(() => (innerWidth < 640 ? 'phone' : 'desktop'))
+  const [editing, setEditing] = useState(false)
+  const [found, setPicked] = useState<Picked | null>(null)
+  const [wantedLanguage, setLanguage] = useState<SiteLanguage>('en')
+  const preview = useRef<PreviewHandle>(null)
+  const { siteLanguages } = config
+  const language = siteLanguages.includes(wantedLanguage) ? wantedLanguage : siteLanguages[0]
+  // What was picked may be gone after another page or an undo.
+  const onPreview = page === 'library' ? config.selectedComponents : [config.pages[page].templateId, ...config.pages[page].blocks]
+  const picked = editing && found && onPreview.includes(found.item) ? found : null
+  function switchEditing(on: boolean) {
+    setEditing(on)
+    setPicked(null)
+    if (on) show('preview')
+  }
+  function onKey(key: 'undo' | 'redo' | 'close') {
+    if (key === 'undo') onUndo()
+    else if (key === 'redo') onRedo()
+    else if (picked) setPicked(null)
+    else switchEditing(false)
+  }
   const { themeIds, defaultThemeId, customThemes, pages } = config
   const listedPages: PreviewPage[] = [...pages.keys(), ...(showcase ? (['library'] as const) : [])]
   // Thirty dots would push everything else away, so the bar shows a few and the switcher all.
@@ -78,6 +101,20 @@ export function Panel({ files, page, showcase, onPage }: PanelProps) {
               </label>
             ))}
           </div>
+          {siteLanguages.length > 1 && (
+            <div className="segment" role="radiogroup" aria-label={t('contentLanguage')}>
+              {siteLanguages.map((id) => (
+                <label key={id}>
+                  <input type="radio" name="contentLanguage" value={id} checked={language === id} onChange={() => setLanguage(id)} />
+                  <span>{id.toUpperCase()}</span>
+                </label>
+              ))}
+            </div>
+          )}
+          <button type="button" className="chip g-edit-toggle" data-g="edit" aria-pressed={editing} onClick={() => switchEditing(!editing)}>
+            <Icon name="edit" size={16} />
+            {t(editing ? 'editDone' : 'editMode')}
+          </button>
           <div className="g-devices" role="group" aria-label={t('device')}>
             {(Object.keys(DEVICES) as Device[]).map((id) => (
               <button type="button" className="ib" data-g="device" data-id={id} aria-pressed={device === id} aria-label={t(id)} title={t(id)} key={id} onClick={() => setDevice(id)}>
@@ -89,7 +126,8 @@ export function Panel({ files, page, showcase, onPage }: PanelProps) {
             </button>
           </div>
         </div>
-        <LivePreview page={page} device={device} onPage={onPage} />
+        {editing && <EditBar picked={picked} language={language} onStep={(by) => preview.current?.step(by)} onEscape={() => onKey('close')} onClose={() => switchEditing(false)} />}
+        <LivePreview ref={preview} page={page} device={device} language={language} editing={editing} picked={picked} onPage={onPage} onPick={setPicked} onKey={onKey} />
       </div>
       <div id="g-source" role="tabpanel" aria-labelledby="g-tab-source" hidden={tab !== 'source' || collapsed}>
         {tab === 'source' && <SourceView files={files} />}

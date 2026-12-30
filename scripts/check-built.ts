@@ -6,7 +6,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, resolve } from 'node:path'
-import { chromium } from 'playwright'
+import { chromium, type Page } from 'playwright'
 import type { FrameworkId, Page as SitePage } from '../src/generator/types.ts'
 import { configOf, MATRIX } from './matrix.ts'
 import { TYPES } from './serve.ts'
@@ -45,6 +45,42 @@ const START: Partial<Record<FrameworkId, Start>> = {
   html: (dir, port) => serve(dir, port),
 }
 const vite: Start = (dir, port) => serve(join(dir, 'dist'), port, 'index.html')
+
+// The edits of the "site" projects: texts in two languages, links and a picture.
+async function checkContent(page: Page, url: string, lingual: boolean) {
+  const cloud = page.locator('.kf-aurora-mesh')
+  await page.goto(url)
+  await cloud.getByText(`Cực "quang" & 's {x} $y`).waitFor()
+  assert.equal(await page.locator('meta[name=description]').getAttribute('content'), 'Trang đầu của "cửa hàng"')
+  assert.equal(await page.locator('meta[property="og:image"]').count(), 1)
+  const icon = await page.locator('link[rel=icon]').first().evaluate((link: HTMLLinkElement) => link.href)
+  assert((await page.request.get(icon)).ok(), icon)
+  for (const file of ['robots.txt', 'sitemap.xml']) assert((await page.request.get(url + file)).ok(), file)
+  if (lingual) {
+    const other = page.locator('.language-switcher')
+    const [select, button] = [other.locator('select'), other.locator('button')]
+    if (await select.count()) await select.selectOption('en')
+    else if (await button.count()) await button.last().click()
+    else await other.click()
+    await cloud.getByText('Northern lights').waitFor()
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en')
+    await page.locator('.site-nav').getByRole('link', { name: 'Pricing', exact: true }).waitFor()
+    // The choice stays, also on the next visit.
+    await page.reload()
+    await cloud.getByText('Northern lights').waitFor()
+    await page.evaluate(() => localStorage.clear())
+    await page.goto(url)
+    await cloud.getByText(`Cực "quang"`).waitFor()
+  }
+  // A link inside a component, on something that is no button.
+  await cloud.locator('[data-to]').first().click()
+  await page.locator('.kf-plan-comparison').waitFor()
+  await page.goto(url + 'blog')
+  const picture = page.getByRole('img', { name: 'Một trang "giấy"' })
+  await picture.waitFor({ state: 'attached' })
+  const address = await picture.evaluate((element) => /url\("([^"]+)"\)/.exec(getComputedStyle(element).backgroundImage)?.[1])
+  assert(address && (address.startsWith('data:') || (await page.request.get(address)).ok()), 'picture ' + address)
+}
 
 async function check(id: string, port: string) {
   const config = configOf(id)
@@ -94,13 +130,13 @@ async function check(id: string, port: string) {
         await menu.getByRole('link', { name: next.name, exact: true }).click()
         await page.locator(mark(next)).waitFor({ state: 'attached' })
         await page.waitForFunction((title) => document.title === title, next.path ? `${next.name} · ${config.name}` : config.name)
-        await menu.locator('[aria-current=page]').getByText(next.name, { exact: true }).waitFor()
+        await menu.locator('[aria-current=page]').getByText(next.name, { exact: true }).first().waitFor()
         assert.equal(await menu.locator('[aria-current]').count(), 1)
         assert.equal(await page.locator('.kf').count(), next.blocks.length || 1)
         // Every address also works when it is opened directly.
         await page.reload()
         await page.locator(mark(next)).waitFor({ state: 'attached' })
-        await menu.locator('[aria-current=page]').getByText(next.name, { exact: true }).waitFor()
+        await menu.locator('[aria-current=page]').getByText(next.name, { exact: true }).first().waitFor()
         if (next.blocks.length) {
           const boxes = await page.locator('.kf').evaluateAll((all) => all.map((e) => e.getBoundingClientRect()).map((b) => [b.top, b.bottom, b.width]))
           assert(boxes.every(([top, bottom, width], i) => bottom - top > 40 && width > 600 && (!i || top >= boxes[i - 1][1] - 1)), JSON.stringify(boxes))
@@ -108,6 +144,7 @@ async function check(id: string, port: string) {
       }
       if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, id + '.png'), fullPage: true })
     }
+    if (config.edits && Object.keys(config.edits).length && !flutter) await checkContent(page, url, config.siteLanguages.length > 1)
     if (config.selectedComponents.length) {
       await page.goto(url + (flutter ? '#/library' : 'library'))
       if (flutter) {

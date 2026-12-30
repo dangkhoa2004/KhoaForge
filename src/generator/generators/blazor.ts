@@ -7,7 +7,8 @@ import { entities, templateHtml } from '../core/markup.ts'
 import { t, xml } from '../core/text.ts'
 import { svgAttributes } from './icons.ts'
 import { showcase, TAGS, titleOf, webFiles } from './library.ts'
-import { describe, FAVICON, plainReadme, plainWorkflow, storageKey, themeScript } from './node.ts'
+import { describe, early, plainReadme, plainWorkflow, storageKey, themeScript } from './node.ts'
+import { aboutOf, deployFiles, iconLink, label, metaTags, needsSite, publicFiles, word } from './site.ts'
 import { itemDir } from './styles.ts'
 
 const string = (value: string) => '"' + String(value).replace(/["\\]/g, '\\$&') + '"'
@@ -72,8 +73,8 @@ ${(multi || menu || icons.length || badges.length) && '@using Site.Ui'}
     </Found>
     <NotFound>
         <main class="app wrap">
-            <h1>Page not found</h1>
-            <a href="./">Back to the page</a>
+            <h1>${word(plan, 'missing')}</h1>
+            <a href="./">${word(plan, 'back')}</a>
         </main>
     </NotFound>
 </Router>
@@ -82,13 +83,13 @@ ${multi && '<ThemeSwitcher />'}
 `)
   for (const page of plan.pages) {
     const body = page.template ? `<${page.view} />` : `<main class="page-blocks">\n${page.blocks.map((c) => `    <${c.component} />`).join('\n')}\n</main>`
-    add(`Pages/${page.path ? pascal(page.path) + 'View' : 'Home'}.razor`, `@page "/${page.path}"\n\n${menu ? `<PageTitle>${entities(titleOf(plan, page))}</PageTitle>\n\n` : ''}${body}\n`)
+    add(`Pages/${page.path ? pascal(page.path) + 'View' : 'Home'}.razor`, `@page "/${page.path}"\n\n${menu ? `<PageTitle>${entities(titleOf(plan, page))}</PageTitle>\n<HeadContent>\n    <meta name="description" content="${entities(aboutOf(plan, page))}" />\n</HeadContent>\n\n` : ''}${body}\n`)
   }
   if (menu)
     add('Ui/SiteNav.razor', t`
-<nav class="app site-nav" aria-label="Pages">
+<nav class="app site-nav" aria-label="${word(plan, 'pages')}">
     <ul>
-        ${plan.pages.map((page) => `<li><NavLink href="${page.path}" Match="NavLinkMatch.All">${entities(page.name)}</NavLink></li>`).join('\n')}
+        ${plan.pages.map((page) => `<li><NavLink href="${page.path}" Match="NavLinkMatch.All">${plan.lingual ? page.names.map(([lang, name]) => `<span lang="${lang}">${entities(name)}</span>`).join('') : entities(page.name)}</NavLink></li>`).join('\n')}
     </ul>
 </nav>
 `)
@@ -216,7 +217,7 @@ export async function start(element, script) {
 @inject IJSRuntime Js
 
 <label class="app theme-switcher">
-    Theme
+    ${label(plan, 'theme')}
     <select class="input select" value="@theme" @onchange="Change">
         @foreach (var (id, name) in Themes)
         {
@@ -260,25 +261,33 @@ export async function start(element, script) {
 `)
     add('wwwroot/js/theme.js', themeInterop(plan))
   }
-  add('wwwroot/favicon.svg', FAVICON)
+  publicFiles(plan, 'wwwroot/')
+  deployFiles(plan)
   add('wwwroot/index.html', t`
 <!doctype html>
-<html lang="en">
+<html lang="${plan.lang}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="${xml(describe(plan))}" />
+    ${!menu && `<meta name="description" content="${xml(aboutOf(plan, plan.home))}" />`}
+    ${metaTags(plan, plan.home)}
     <title>${xml(config.name)}</title>
     <base href="/" />
     <link rel="preload" id="webassembly" />
-    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    ${iconLink(plan, '')}
     ${sheets.map((path) => `<link rel="stylesheet" href="${path}" />`).join('\n')}
-    ${multi && `<!-- Applies the saved theme before the first paint. -->\n<script>\n  ${themeScript(plan)}\n</script>\n<script src="js/theme.js"></script>`}
+    ${early(plan) && `<!-- Applies the saved ${multi ? 'theme' : 'language'} before the first paint. -->\n<script>\n  ${themeScript(plan)}\n</script>`}
+    ${multi && '<script src="js/theme.js"></script>'}
     <script type="importmap"></script>
   </head>
   <body>
     <div id="app"></div>
     <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+    ${needsSite(plan) && `<script type="module">
+  import { startSite } from './library/site.js';
+
+  startSite((path, address) => Blazor.navigateTo(address));
+</script>`}
   </body>
 </html>
 `)

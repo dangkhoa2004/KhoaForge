@@ -3,6 +3,7 @@ import { present, t } from '../core/text.ts'
 import { markOf, pagePath, pageViews, structureOf } from './library.ts'
 import { commonFiles, hasExamples, packageJson, viteFiles, viteHtml } from './node.ts'
 import { writeStyles } from './styles.ts'
+import { needsSite } from './site.ts'
 import { svelteFiles, WARNINGS } from './svelte.ts'
 
 export default function generate(plan: Plan) {
@@ -65,11 +66,13 @@ export default mount(App, { target: document.getElementById('app')${ts && '!'} }
   ${menu && "import SiteNav from './components/ui/SiteNav.svelte';"}
   ${multi && "import ThemeSwitcher from './components/ui/ThemeSwitcher.svelte';"}
   ${plan.examples && "import Examples from './examples/Examples.svelte';"}
-  ${menu && "import { pageTitle } from './config/navigation';"}
+  ${menu && "import { pageDescription, pageTitle } from './config/navigation';"}
   ${pageViews(plan).map((page) => `import ${page.view} from '${pagePath(page, './', '.svelte')}';`).join('\n')}
+  ${needsSite(plan) && "import { startSite } from './library/site.js';"}
   ${showcase && "import Library from './views/Library.svelte';"}
   ${pages.length > 0 && '\nconst path = window.location.pathname.slice(import.meta.env.BASE_URL.length);'}
-  ${menu && "document.title = pageTitle('/' + path);"}
+  ${menu && `document.title = pageTitle('/' + path);\ndocument.querySelector('meta[name="description"]')?.setAttribute('content', pageDescription('/' + path));`}
+  ${needsSite(plan) && '\n$effect(() => startSite());'}
 </script>
 
 ${pages.length ? pages.map(([path, name], i) => `{${i ? ':else ' : '#'}if path === '${path}'}\n  <${name} />`).join('\n') + `\n{:else}\n  <${home.view} />\n{/if}` : `<${home.view} />`}
@@ -91,7 +94,7 @@ test('renders the home page', () => {
 
 ${multi && `test('switches the theme', async () => {
   render(ThemeSwitcher);
-  const select = screen.getByLabelText${T('<HTMLSelectElement>')}('Theme');
+  const select = screen.getByRole${T('<HTMLSelectElement>')}('combobox');
   await fireEvent.change(select, { target: { value: '${other?.id}' } });
   expect(document.documentElement.dataset.theme).toBe('${other?.id}');
   expect(select.value).toBe('${other?.id}');
@@ -109,7 +112,7 @@ import svelteConfig from './svelte.config.js';
 
 export default defineConfig([
   // Library scripts are kept as they were designed.
-  globalIgnores(['dist', 'coverage', 'src/{templates,components}/*/*.js', 'src/library/page.js'${has('playwright') && ", 'playwright-report', 'test-results'"}]),
+  globalIgnores(['dist', 'coverage', 'src/{templates,components}/*/*.js', 'src/library/{page,site}.js'${has('playwright') && ", 'playwright-report', 'test-results'"}]),
   js.configs.recommended,
   ${ts && 'tseslint.configs.recommended,'}
   svelte.configs.recommended,

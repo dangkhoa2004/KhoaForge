@@ -4,11 +4,13 @@ import { iconSvg } from '../catalog/icons.ts'
 import { COMPONENTS, iconOf, pascal, TEMPLATES } from '../catalog/library.ts'
 import { FONTS, themeOf, themesOf } from '../catalog/themes.ts'
 import { CATALOG, SITE } from '../catalog/versions.ts'
+import { applyEdits } from './edits.ts'
 import { resolve } from './resolve.ts'
 import { json } from './text.ts'
 import { validate } from './validate.ts'
-import type { Add, Config, ConfigInput, LibraryItem, Plan, PlanBadge, PlanPage, Problem, Project, Resolution, Theme } from '../types.ts'
+import type { Add, Config, ConfigInput, LibraryItem, Plan, PlanBadge, PlanPage, Problem, Project, Resolution, SiteLanguage, Theme } from '../types.ts'
 import { VirtualFS } from './vfs.ts'
+import { pictureFile } from '../generators/site.ts'
 
 export class ConfigError extends Error {
   readonly errors: Problem[]
@@ -29,22 +31,41 @@ export function check(input: unknown): { config: Config | null; errors: Problem[
 // Everything the generators read. Project, preview and the separate downloads all start here.
 export type Draft = Omit<Plan, 'add'>
 // A preview also shows pages that are not finished, for example one without components.
-export async function createPlan(input: ConfigInput, { preview = false } = {}): Promise<Draft> {
+export async function createPlan(input: ConfigInput, { preview = false, language }: { preview?: boolean; language?: SiteLanguage } = {}): Promise<Draft> {
   const { config, errors: all, warnings, resolution } = check(input)
-  const errors = preview ? all.filter((e) => e.field !== 'pages' && e.code !== 'noThemeName') : all
+  const errors = preview ? all.filter((e) => e.field !== 'pages' && e.field !== 'siteUrl' && e.code !== 'noThemeName') : all
   if (errors.length || !config || !resolution) throw new ConfigError(errors)
+  // A preview shows one language at a time.
+  const languages = language && config.siteLanguages.includes(language) ? [language] : config.siteLanguages
+  const [main, other] = config.siteLanguages
+  const plainFiles = config.framework === 'html' && !preview
+  const edited = new Map<string, LibraryItem>()
+  const itemOf = (item: LibraryItem) => {
+    if (!edited.has(item.id)) edited.set(item.id, applyEdits(item, config.edits[item.id], {
+      languages,
+      // Every page is one step below the root, so these addresses also work below a folder.
+      pageAddress: (i) => config.pages[i] && (config.pages[i].path ? config.pages[i].path + (plainFiles ? '.html' : '') : plainFiles ? 'index.html' : './'),
+      picture: preview ? (id) => `var(--picture-${id})` : (id) => `url('./${pictureFile(config, id).path}')`,
+      linkTarget: config.framework === 'flutter-web' ? '_top' : undefined,
+    }))
+    return edited.get(item.id)!
+  }
   const icons = config.selectedIcons.map((id) => iconOf.get(id)!)
   const badges = config.selectedBadges.map((id): PlanBadge => {
     const options = config.badgeOptions[id]
     return { id, ...options, look: badgeOf(id).look, icon: icons.find((i) => i.name === options.icon) }
   })
-  const pages = config.pages.map(({ path, name, templateId, blocks }, i): PlanPage => {
-    const template = TEMPLATES[templateId]
-    return template ? { path, name, view: template.component, template, blocks: [] } : { path, name, view: pascal(i ? path : 'home') + 'View', blocks: blocks.map((id) => COMPONENTS[id]) }
+  const pages = config.pages.map(({ path, name: first, templateId, blocks, description = '', translation = first }, i): PlanPage => {
+    const template = templateId ? itemOf(TEMPLATES[templateId]) : undefined
+    const names: PlanPage['names'] = [[main, first], ...(other ? [[other, translation] as [SiteLanguage, string]] : [])]
+    const name = languages[0] === main ? first : translation
+    const about = { path, name, description, names: names.filter(([l]) => languages.includes(l)) }
+    return template ? { ...about, view: template.component, template, blocks: [] } : { ...about, view: pascal(i ? path : 'home') + 'View', blocks: blocks.map((id) => itemOf(COMPONENTS[id])) }
   })
   const templates = [...new Set(pages.flatMap((page) => page.template ?? []))]
   const themes = themesOf(config)
-  const components = config.selectedComponents.map((id) => COMPONENTS[id])
+  const components = config.selectedComponents.map((id) => itemOf(COMPONENTS[id]))
+  const items = [...new Set([...templates, ...pages.flatMap((page) => page.blocks), ...components])]
   const { selected, packages } = resolution
   const active = new Set(selected)
   const ts = config.language === 'typescript'
@@ -66,10 +87,13 @@ export async function createPlan(input: ConfigInput, { preview = false } = {}): 
     pages,
     home: pages[0],
     menu: pages.length > 1,
+    lang: languages[0],
+    lingual: languages.length > 1,
+    linked: items.some((item) => item.linked),
     shaped: themes.some((theme) => (theme.radius ?? 1) !== 1 || !!FONTS[theme.font ?? 'sans']),
     templates,
     components,
-    items: [...new Set([...templates, ...pages.flatMap((page) => page.blocks), ...components])],
+    items,
     // The library page shows everything that was selected next to the pages.
     showcase: components.length + icons.length + badges.length > 0,
   }
@@ -125,8 +149,8 @@ export async function generateBadges(input: ConfigInput) {
 }
 
 // A self-contained page for the live preview: a page by its place in the list, or the library page.
-export async function renderPreview(input: ConfigInput, options?: { themeId?: string; page?: number | 'library'; extra?: string }) {
-  const plan = await createPlan({ ...input, framework: 'html', language: 'javascript', version: undefined, packageManager: undefined, deps: [] }, { preview: true })
+export async function renderPreview(input: ConfigInput, { language, ...options }: { themeId?: string; page?: number | 'library'; extra?: string; edit?: boolean; language?: SiteLanguage } = {}) {
+  const plan = await createPlan({ ...input, framework: 'html', language: 'javascript', version: undefined, packageManager: undefined, deps: [] }, { preview: true, language: language ?? input.siteLanguages?.[0] })
   const { previewDocument } = await import('../generators/html.ts')
   return previewDocument({ ...plan, add: () => {} }, options)
 }

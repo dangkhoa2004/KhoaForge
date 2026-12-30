@@ -29,7 +29,10 @@ export function LookDialog({ id, block, index, page: first, onUse, onClose }: Lo
   const make = useEffectEvent(() => (item ? renderItem(item, theme) : renderPreview(previewConfig(config, errors), { themeId: shownTheme, page })))
   const failed = useEffectEvent(() => toast(t('previewFailed')))
   const follow = useEffectEvent(({ data, source }: MessageEvent) => {
-    if (!item && source === frame.current?.contentWindow && config.pages[data?.previewPage]) setPage(data.previewPage)
+    if (item || source !== frame.current?.contentWindow) return
+    // The menu of the page, or a link inside a library item.
+    const next = typeof data?.previewPath === 'string' ? config.pages.findIndex((p) => '/' + p.path === data.previewPath) : data?.previewPage
+    if (config.pages[next]) setPage(next)
   })
   useEffect(() => {
     const listen = (e: MessageEvent) => follow(e)

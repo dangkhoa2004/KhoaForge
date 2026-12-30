@@ -6,8 +6,9 @@ import { t, xml } from '../core/text.ts'
 import { entities } from '../core/markup.ts'
 import { svgAttributes } from './icons.ts'
 import { LEAD, titleOf, webFiles } from './library.ts'
-import { describe, FAVICON, plainReadme, plainWorkflow, themeScript } from './node.ts'
+import { describe, early, plainReadme, plainWorkflow, themeScript } from './node.ts'
 import { themeInterop } from './blazor.ts'
+import { aboutOf, faviconOf, label, metaTags, needsSite, publicFiles, word } from './site.ts'
 import { itemDir } from './styles.ts'
 
 // Java has no \u{...} form, and JSON strings are valid Java strings for everything used here.
@@ -112,15 +113,17 @@ public class Application implements AppShellConfigurator {
     @Override
     public void configurePage(AppShellSettings settings) {
         settings.setPageTitle(${string(config.name)});
-        settings.addMetaTag("description", ${string(describe(plan))});
-        settings.addLink("icon", "favicon.svg");
+        settings.addMetaTag("description", ${string(aboutOf(plan, plan.home))});
+        settings.addInlineWithContents(${string(metaTags(plan, plan.home))}, Inline.Wrapping.NONE);
+        settings.addLink("icon", "${faviconOf(plan).path}");
         for (String style : STYLES) {
             settings.addLink("stylesheet", style);
         }
-        ${multi && `// Applies the saved theme before the first paint.\nsettings.addInlineWithContents(${string(themeScript(plan))}, Inline.Wrapping.JAVASCRIPT);`}
+        ${`// Applies the language${early(plan) ? ' and what the visitor has chosen' : ''} before the first paint.\nsettings.addInlineWithContents(${string(`document.documentElement.lang='${plan.lang}';` + themeScript(plan))}, Inline.Wrapping.JAVASCRIPT);`}
+        ${needsSite(plan) && `settings.addInlineWithContents(${string("addEventListener('DOMContentLoaded',()=>import(new URL('library/site.js',document.baseURI).href).then(({startSite})=>startSite()))")}, Inline.Wrapping.JAVASCRIPT);`}
     }
 }
-`.replace(multi ? '\0' : 'import com.vaadin.flow.component.page.Inline;\n', ''))
+`)
   add(JAVA + 'MainLayout.java', t`
 package site;
 
@@ -141,6 +144,7 @@ public class MainLayout extends Div implements RouterLayout {
     add(`${JAVA}views/${viewOf(page.path)}.java`, t`
 package site.views;
 
+${menu && 'import com.vaadin.flow.component.UI;'}
 import com.vaadin.flow.component.html.${container};
 ${menu && 'import com.vaadin.flow.router.PageTitle;'}
 import com.vaadin.flow.router.Route;
@@ -153,6 +157,7 @@ public class ${viewOf(page.path)} extends ${container} {
     public ${viewOf(page.path)}() {
         ${!page.template && 'addClassName("page-blocks");'}
         ${shown.map((c) => `add(new ${c.component}());`).join('\n')}
+        ${menu && `UI.getCurrent().getPage().executeJs("document.querySelector('meta[name=description]').content = $0", ${string(aboutOf(plan, page))});`}
     }
 }
 `)
@@ -164,6 +169,7 @@ package site.ui;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.ListItem;
 import com.vaadin.flow.component.html.Nav;
+${plan.lingual && 'import com.vaadin.flow.component.html.Span;'}
 import com.vaadin.flow.component.html.UnorderedList;
 import com.vaadin.flow.router.HighlightConditions;
 import com.vaadin.flow.router.RouterLink;
@@ -175,13 +181,15 @@ public class SiteNav extends Nav {
 
     public SiteNav() {
         addClassNames("app", "site-nav");
-        getElement().setAttribute("aria-label", "Pages");
+        getElement().setAttribute("aria-label", ${string(word(plan, 'pages'))});
         add(list);
-        ${plan.pages.map((page) => `link(${string(page.name)}, ${viewOf(page.path)}.class);`).join('\n')}
+        ${plan.pages.map((page) => `link(${plan.lingual ? '' : string(page.name) + ', '}${viewOf(page.path)}.class${plan.lingual ? page.names.map(([lang, name]) => `, name("${lang}", ${string(name)})`).join('') : ''});`).join('\n')}
     }
 
-    private void link(String name, Class<? extends Component> view) {
-        RouterLink link = new RouterLink(name, view);
+    ${plan.lingual && `// The style sheet shows the name in the language of the page.\nprivate static Span name(String language, String text) {\n    Span name = new Span(text);\n    name.getElement().setAttribute("lang", language);\n    return name;\n}\n`}
+    private void link(${plan.lingual ? 'Class<? extends Component> view, Component... names' : 'String name, Class<? extends Component> view'}) {
+        RouterLink link = new RouterLink(${plan.lingual ? '""' : 'name'}, view);
+        ${plan.lingual && 'link.add(names);'}
         link.setHighlightCondition(HighlightConditions.sameLocation());
         link.setHighlightAction((target, current) -> {
             if (current) {
@@ -390,7 +398,7 @@ import com.vaadin.flow.component.dependency.JavaScript;
 public class ThemeSwitcher extends Html {
     public ThemeSwitcher() {
         super("""
-            <label class="app theme-switcher">Theme
+            <label class="app theme-switcher">${label(plan, 'theme')}
               <select class="input select">
                 ${themes.map((x) => `<option value="${x.id}">${x.name}</option>`).join('\n                ')}
               </select>
@@ -408,7 +416,7 @@ public class ThemeSwitcher extends Html {
 }
 `)
   }
-  add(WEB + 'favicon.svg', FAVICON)
+  publicFiles(plan, WEB)
   add('.gitignore', 'target/\nnode_modules/\nsrc/main/frontend/generated/\nsrc/main/bundles/\npackage.json\npackage-lock.json\nvite.generated.ts\nvite.config.ts\ntsconfig.json\ntypes.d.ts\n.idea/\n.vscode/\n*.log\n.DS_Store\n')
   plainWorkflow(plan, `- uses: ${ACTIONS.java}\n  with:\n    distribution: temurin\n    java-version: ${VAADIN.java}\n    cache: maven\n- run: mvn --batch-mode verify`)
   plainReadme(plan, {

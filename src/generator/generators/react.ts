@@ -6,6 +6,7 @@ import { badgeFile } from './badge.ts'
 import { iconFiles } from './icons.ts'
 import { blockImports, itemFiles, itemPath, markOf, navigationFile, pagePath, showcase, TAGS, themeFiles, viewFiles } from './library.ts'
 import { hasTasks, projectModule, tasks } from './node.ts'
+import { label, needsSite, word } from './site.ts'
 
 export function reactFiles(plan: Plan, { tasksUrl }: { tasksUrl: string }) {
   const { add, ts, T, x, multi } = plan
@@ -16,6 +17,25 @@ export function reactFiles(plan: Plan, { tasksUrl }: { tasksUrl: string }) {
   badgeFile(plan)
   themeFiles(plan)
   navigationFile(plan)
+  const names = plan.lingual ? `{Object.entries(names).map(([lang, text]) => (
+  <span lang={lang} key={lang}>
+    {text}
+  </span>
+))}` : '{name}'
+  const entry = plan.lingual ? '{ path, names }' : '{ path, name }'
+  if (next && needsSite(plan))
+    add(`src/components/ui/SiteStart.${x}x`, t`
+'use client';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { startSite } from '../../library/site.js';
+
+export function SiteStart() {
+  const router = useRouter();
+  useEffect(() => startSite((path) => router.push(path)), [router]);
+  return null;
+}
+`)
   if (plan.menu)
     add(`src/components/ui/SiteNav.${x}x`, next
       ? t`
@@ -27,12 +47,12 @@ import { pages } from '../../config/navigation';
 export function SiteNav() {
   const current = usePathname();
   return (
-    <nav className="app site-nav" aria-label="Pages">
+    <nav className="app site-nav" aria-label="${word(plan, 'pages')}">
       <ul>
-        {pages.map(({ path, name }) => (
+        {pages.map((${entry}) => (
           <li key={path}>
             <Link href={path} aria-current={path === current ? 'page' : undefined}>
-              {name}
+              ${names}
             </Link>
           </li>
         ))}
@@ -47,12 +67,12 @@ import { pages } from '../../config/navigation';
 
 export function SiteNav() {
   return (
-    <nav className="app site-nav" aria-label="Pages">
+    <nav className="app site-nav" aria-label="${word(plan, 'pages')}">
       <ul>
-        {pages.map(({ path, name }) => (
+        {pages.map((${entry}) => (
           <li key={path}>
             <NavLink to={path} end>
-              {name}
+              ${names}
             </NavLink>
           </li>
         ))}
@@ -106,7 +126,7 @@ export function ThemeSwitcher() {
   const { theme, setTheme } = useTheme();
   return (
     <label className="app theme-switcher">
-      Theme
+      ${label(plan, 'theme')}
       <select
         className="input select"
         value={theme}
@@ -473,9 +493,9 @@ ${multi && `test('switches the theme', () => {
       <ThemeSwitcher />
     </ThemeProvider>,
   );
-  fireEvent.change(screen.getByLabelText('Theme'), { target: { value: '${other?.id}' } });
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: '${other?.id}' } });
   expect(document.documentElement).toHaveAttribute('data-theme', '${other?.id}');
-  expect(screen.getByLabelText('Theme')).toHaveValue('${other?.id}');
+  expect(screen.getByRole('combobox')).toHaveValue('${other?.id}');
 });`}
 `)
 }

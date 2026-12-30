@@ -49,6 +49,23 @@ export interface LibraryItem {
   css: string
   js: string
   themed: boolean
+  // What applyEdits adds: the texts in the other language, pictures, and links.
+  words?: Record<string, Record<string, string>>
+  pictures?: string[]
+  linked?: boolean
+  // Links of buttons that the script creates, by their text.
+  madeLinks?: Record<string, string>
+}
+
+export type SiteLanguage = 'vi' | 'en'
+// Changes to one library item. core/edits.ts explains the keys.
+export interface ItemEdits {
+  // The checksum of the design that the keys count in.
+  sum?: string
+  texts?: Partial<Record<SiteLanguage, Record<string, string>>>
+  // An address, or "page:2" for the third page.
+  links?: Record<string, string>
+  pictures?: Record<string, { id: string; alt: string }>
 }
 
 export type Token =
@@ -81,6 +98,10 @@ export interface Page {
   name: string
   templateId: string
   blocks: string[]
+  // For search engines. Without one, the description of the project applies.
+  description?: string
+  // The name in the second language.
+  translation?: string
 }
 
 export type Tone = 'success' | 'warning' | 'error' | 'info' | 'accent' | 'text' | 'muted'
@@ -129,6 +150,15 @@ export interface Config {
   selectedBadges: string[]
   badgeOptions: Record<string, BadgeOptions>
   deps: string[]
+  // The first language is the one that the markup holds.
+  siteLanguages: SiteLanguage[]
+  // Where the project will be published, without a slash at the end.
+  siteUrl: string
+  // Pictures as data URLs. Edits, the favicon and the share image refer to them by ID.
+  images: Record<string, string>
+  favicon: string
+  shareImage: string
+  edits: Record<string, ItemEdits>
 }
 // What callers pass in. Validation accepts anything and reports what it cannot use.
 // `templateId` is short for a home page with that template. Older links and stored data use it.
@@ -166,8 +196,10 @@ export interface ProjectFile {
   content: string
   language: string
   executable: boolean
+  // The content of a picture is Base64.
+  binary?: boolean
 }
-export type Add = (path: string, content: string, options?: { executable?: boolean }) => void
+export type Add = (path: string, content: string, options?: { executable?: boolean; binary?: boolean }) => void
 
 export interface PlanPage {
   path: string
@@ -176,6 +208,9 @@ export interface PlanPage {
   view: string
   template?: LibraryItem
   blocks: LibraryItem[]
+  description: string
+  // The name in every language of the project.
+  names: [SiteLanguage, string][]
 }
 // Everything the generators read.
 export interface Plan {
@@ -196,6 +231,11 @@ export interface Plan {
   home: PlanPage
   // Whether the project has several pages, and with them a menu.
   menu: boolean
+  // The main language, and whether visitors can switch to another one.
+  lang: SiteLanguage
+  lingual: boolean
+  // Whether something inside a library item leads to a page or an address.
+  linked: boolean
   // Whether a theme changes corners or fonts, so that the styles have to leave them open.
   shaped: boolean
   templates: LibraryItem[]

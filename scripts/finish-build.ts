@@ -1,9 +1,11 @@
 // Finishes the build in out/: writes the service worker with the list of files that offline visits
 // need, and copies the documents that people and other sites link to.
 import { createHash } from 'node:crypto'
-import { copyFileSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { COMPONENTS, TEMPLATES } from '../src/generator/catalog/library.ts'
+import { BASE_NAME, registryBase, registryItem } from '../src/generator/core/item.ts'
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url))
 const OUT = join(ROOT, 'out')
@@ -21,6 +23,12 @@ const notices = NOTICES.map(([name, path]) => `${name}\n${'='.repeat(name.length
 writeFileSync(join(OUT, 'third-party-licenses.txt'), notices.join('\n\n'))
 // Without this file GitHub Pages would leave out every folder that starts with an underscore.
 writeFileSync(join(OUT, '.nojekyll'), '')
+
+// The entries that `npx shadcn add` reads, one for each design.
+mkdirSync(join(OUT, 'r'), { recursive: true })
+const entries = await Promise.all([registryBase(), ...[...Object.keys(COMPONENTS), ...Object.keys(TEMPLATES)].map(registryItem)])
+if (new Set(entries.map((entry) => entry.name)).size !== entries.length || entries[0].name !== BASE_NAME) throw Error('Two registry entries have the same name')
+for (const entry of entries) writeFileSync(join(OUT, 'r', entry.name + '.json'), JSON.stringify(entry))
 
 // On Windows, Next.js writes the data of a page to __next.icons/__PAGE__.txt, but pages ask for
 // __next.icons.__PAGE__.txt, the name it has on other systems.

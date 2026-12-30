@@ -4,7 +4,8 @@ import { itemClass } from '../core/library.ts'
 import { present, t, xml } from '../core/text.ts'
 import { svgAttributes } from './icons.ts'
 import { LEAD, webFiles } from './library.ts'
-import { describe, FAVICON, plainReadme, plainWorkflow, storageKey, themeScript } from './node.ts'
+import { describe, early, plainReadme, plainWorkflow, storageKey, themeScript } from './node.ts'
+import { aboutOf, deployFiles, iconLink, LANGUAGE_NAMES, languageKey, metaTags, publicFiles, word } from './site.ts'
 import { itemDir } from './styles.ts'
 
 const string = (value: string) => "'" + String(value).replace(/['\\$]/g, '\\$&').replace(/\n/g, '\\n') + "'"
@@ -15,7 +16,11 @@ const camel = (name: string) => name.replace(/-([a-z])/g, (_: string, c: string)
 export default function generate(plan: Plan) {
   const { add, multi, menu, config, pages, components, items, icons, badges, themes, defaultTheme } = plan
   const dart = config.name.replaceAll('-', '_').replace(/^(?=\d)/, 'app_')
+  const { lingual, linked } = plan
   const sheets = webFiles(plan, 'web/')
+  // One name, or the names by language.
+  const named = (list: PlanPage['names']) => (lingual ? `inLanguage(${string(list[0][1])}, ${string(list[1][1])})` : string(list[0][1]))
+  const switchers = [lingual && 'LanguageSwitcher()', multi && 'ThemeSwitcher()'].filter(Boolean) as string[]
   add('pubspec.yaml', t`
 name: ${/^(test|flutter|web|dart|assert|class|if|in|is|new|null|this|true|false|var|void|with)$/.test(dart) ? dart + '_app' : dart}
 description: ${JSON.stringify(describe(plan))}
@@ -134,6 +139,7 @@ const siteThemes = [
 import 'package:material_ui/material_ui.dart';
 import 'package:web/web.dart' as web;
 
+${lingual && "import 'site_language.dart';"}
 import 'site_theme.dart';
 
 const _key = '${storageKey(plan)}';
@@ -166,7 +172,7 @@ class ThemeSwitcher extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Theme',
+      label: ${lingual ? `inLanguage(${config.siteLanguages[0] === 'en' ? "'Theme', 'Giao diện'" : "'Giao diện', 'Theme'"})` : string(word(plan, 'theme'))},
       child: DropdownButton<SiteTheme>(
         value: currentTheme.value,
         onChanged: (theme) => setTheme(theme!),
@@ -178,6 +184,49 @@ class ThemeSwitcher extends StatelessWidget {
   }
 }
 `)
+  if (lingual) {
+    const [first, second] = config.siteLanguages
+    add('lib/site_language.dart', t`
+import 'package:material_ui/material_ui.dart';
+import 'package:web/web.dart' as web;
+
+const _key = '${languageKey(plan)}';
+
+/// The language of the visitor. The library items read the same entry of the local storage.
+final String siteLanguage = _saved();
+
+String _saved() {
+  try {
+    if (web.window.localStorage.getItem(_key) == '${second}') return '${second}';
+  } catch (_) {
+    // Storage can be blocked. The main language applies then.
+  }
+  return '${first}';
+}
+
+/// Picks the text for the visitor. The first one is in the main language.
+String inLanguage(String main, String other) => siteLanguage == '${first}' ? main : other;
+
+class LanguageSwitcher extends StatelessWidget {
+  const LanguageSwitcher({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: () {
+        try {
+          web.window.localStorage.setItem(_key, inLanguage('${second}', '${first}'));
+        } catch (_) {
+          // The language stays as it is.
+        }
+        web.window.location.reload();
+      },
+      child: Text(inLanguage('${LANGUAGE_NAMES[second]}', '${LANGUAGE_NAMES[first]}')),
+    );
+  }
+}
+`)
+  }
   add('lib/library_item.dart', t`
 import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
@@ -212,14 +261,15 @@ class LibraryItem extends StatelessWidget {
 import 'package:material_ui/material_ui.dart';
 
 import 'library_item.dart';
+${lingual && "import 'site_language.dart';"}
 import 'site_theme.dart';
 ${multi && "import 'theme_switcher.dart';"}
 
 typedef SitePageInfo = ({String route, String name, String path});
 
 /// The menu shows these pages in this order. A path is a file below web/.
-const List<SitePageInfo> sitePages = [
-  ${pages.map((page) => `(route: '/${page.path}', name: ${string(page.name)}, path: '${pathOf(page)}'),`).join('\n')}
+${lingual ? 'final' : 'const'} List<SitePageInfo> sitePages = [
+  ${pages.map((page) => `(route: '/${page.path}', name: ${named(page.names)}, path: '${pathOf(page)}'),`).join('\n')}
 ];
 
 class SitePage extends StatelessWidget {
@@ -272,7 +322,7 @@ class _SiteBar extends StatelessWidget {
               ),
             ),
           ),
-          ${multi && 'const ThemeSwitcher(),'}
+          ${switchers.map((x) => `const ${x},`).join('\n')}
         ],
       ),
     );
@@ -284,6 +334,7 @@ class _SiteBar extends StatelessWidget {
 import 'package:material_ui/material_ui.dart';
 
 import 'library_item.dart';
+${lingual && "import 'site_language.dart';"}
 ${multi && "import 'theme_switcher.dart';"}
 
 class HomePage extends StatelessWidget {
@@ -292,7 +343,7 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
-      ${multi && 'bottomNavigationBar: Padding(\n  padding: EdgeInsets.symmetric(horizontal: 16),\n  child: Align(alignment: Alignment.centerRight, heightFactor: 1, child: ThemeSwitcher()),\n),'}
+      ${switchers.length > 0 && `bottomNavigationBar: Padding(\n  padding: EdgeInsets.symmetric(horizontal: 16),\n  child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [${switchers.join(', ')}]),\n),`}
       body: SizedBox.expand(
         child: LibraryItem(path: '${pathOf(plan.home)}', name: ${string(plan.home.template?.name ?? plan.home.name)}),
       ),
@@ -499,19 +550,19 @@ void main() {
     const links = sheets.filter((sheet) => !isItem(sheet) || list.some((item) => sheet === base(item) + '.css'))
     const scripts = list.filter((item) => item.js)
     add(`web/${path}`, `<!doctype html>
-<html lang="en">
+<html lang="${plan.lang}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${xml(title)}</title>
 ${links.map((sheet) => `    <link rel="stylesheet" href="${up}${sheet}" />`).join('\n')}
-${multi ? `    <script>
+${early(plan) ? `    <script>
       ${themeScript(plan)}
-      // The theme switcher of the app writes to the same storage.
+${multi ? `      // The theme switcher of the app writes to the same storage.
       addEventListener('storage', (event) => {
         if (event.key === '${storageKey(plan)}' && event.newValue) document.documentElement.dataset.theme = event.newValue;
       });
-    </script>
+` : ''}    </script>
 ` : ''}  </head>
   <body>
 ${body(list.map((item) => `<div class="${itemClass(item)}">\n${item.html}\n</div>`).join('\n'))}
@@ -520,23 +571,34 @@ ${scripts.map((item, i) => `  import { mount as mount${i + 1} } from '${up}${bas
 
 ${scripts.map((item, i) => `  mount${i + 1}(document.querySelector('.kf-${item.id}'));`).join('\n')}
 </script>
+` : ''}${linked && list.some((item) => item.linked) ? `<script type="module">
+  import { startSite } from '${up}library/site.js';
+
+  // The app shows this document in a frame and keeps its page after the # of the address.
+  startSite((path) => {
+    window.parent.location.hash = path;
+  });
+</script>
 ` : ''}  </body>
 </html>
 `)
   }
   for (const item of items) webPage(`${itemDir(item).slice(4)}/index.html`, item.name, [item], '../../', (markup) => markup)
   for (const page of pages) if (!page.template) webPage(pathOf(page), page.name, page.blocks, '../', (markup) => `<main class="page-blocks">\n${markup}\n</main>`)
-  add('web/favicon.svg', FAVICON)
+  publicFiles(plan, 'web/')
+  deployFiles(plan)
   add('web/index.html', t`
 <!doctype html>
-<html lang="en">
+<html lang="${plan.lang}">
   <head>
     <base href="$FLUTTER_BASE_HREF" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="${xml(describe(plan))}" />
+    <meta name="description" content="${xml(aboutOf(plan, plan.home))}" />
+    ${metaTags(plan, plan.home)}
     <title>${xml(config.name)}</title>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    ${iconLink(plan, '')}
+    ${lingual && `<script>\n  ${themeScript(plan)}\n</script>`}
   </head>
   <body>
     <script src="flutter_bootstrap.js" async></script>

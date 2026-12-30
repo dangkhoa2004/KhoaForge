@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { bundle, PARTS, type Part } from '../lib/document'
 import { copy } from '../lib/feedback'
 import { useHydrated } from '../lib/store'
+import { isLocal } from '../lib/routes'
 import { useMode, type Mode } from '../lib/themes'
 import type { Card, Item } from '../lib/types'
 import { useUserData, type DeviceSize } from '../lib/user-data'
@@ -12,6 +13,7 @@ import { cameFromList } from '../lib/visited'
 import { Button, IconButton } from './button'
 import { Cards } from './cards'
 import { Entered } from './entered'
+import { FrameworkCode, FRAMEWORK_TABS, type ItemFramework } from './framework-code'
 import { Icon } from './icon'
 import { closeModal, Modal } from './modal'
 import { DevicePreview, DeviceTabs, Preview } from './preview'
@@ -36,6 +38,7 @@ export function Detail({ item, related }: { item: Item; related: Card[] }) {
   const [ownMode, setMode] = useState<Mode | null>(null)
   const [ownSize, setSize] = useState<DeviceSize | null>(null)
   const [tab, setTab] = useState<Part>('HTML')
+  const [framework, setFramework] = useState<ItemFramework | null>(null)
   const [run, setRun] = useState(0)
   const [expanded, setExpanded] = useState(false)
   const mode = ownMode ?? siteMode
@@ -137,7 +140,18 @@ export function Detail({ item, related }: { item: Item; related: Card[] }) {
               Copy All
             </Button>
           </div>
-          <div className="toolbar my-4">
+          {/* Designs that were made in this browser are not in the library. */}
+          {!isLocal(item.id) && (
+            <div className="flex flex-wrap gap-1 mt-4" role="group" aria-label="Framework">
+              {FRAMEWORK_TABS.map(([id, name]) => (
+                <Button className="chip" data-do={'framework-' + (id ?? 'none')} aria-pressed={id === framework} key={name} onClick={() => setFramework(id)}>
+                  {name}
+                </Button>
+              ))}
+            </div>
+          )}
+          {framework && <FrameworkCode id={item.id} framework={framework} key={framework} />}
+          <div className="toolbar my-4" hidden={!!framework}>
             <div className="flex flex-wrap gap-1">
               {PARTS.map((part) => (
                 <Button className="chip" data-do={'tab-' + part} aria-pressed={part === tab} key={part} onClick={() => setTab(part)}>
@@ -149,7 +163,7 @@ export function Detail({ item, related }: { item: Item; related: Card[] }) {
               Copy
             </Button>
           </div>
-          <pre tabIndex={0}>
+          <pre tabIndex={0} hidden={!!framework}>
             <code>{code}</code>
           </pre>
         </section>

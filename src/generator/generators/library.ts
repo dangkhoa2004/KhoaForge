@@ -1,6 +1,7 @@
 // Library items, the library page and the theme files, as far as frameworks share them.
 import type { LibraryItem, Plan, PlanBadge, PlanPage, StructureEntry } from '../types.ts'
 import type { IconRecord } from '../../lib/types.ts'
+import { deployFiles, needsSite, pictureFile, siteJs, aboutOf } from './site.ts'
 import { planBase, itemClass, itemCss, itemJs, pageJs } from '../core/library.ts'
 import { entities } from '../core/markup.ts'
 import { jsString, present, t } from '../core/text.ts'
@@ -11,12 +12,21 @@ import { itemDir, styleFiles } from './styles.ts'
 export function itemFiles(plan: Plan, component: (item: LibraryItem, dir: string, cls: string) => void) {
   const { add, items } = plan
   add('src/library/base.css', planBase(plan))
-  if (items.some((item) => item.js)) add('src/library/page.js', pageJs())
+  if (items.some((item) => item.js)) add('src/library/page.js', pageJs(plan))
+  if (needsSite(plan)) add('src/library/site.js', siteJs(plan))
   for (const item of items) {
     const dir = itemDir(item)
     add(`${dir}/${item.id}.css`, itemCss(item, plan.shaped))
     if (item.js) add(`${dir}/${item.id}.behavior.js`, itemJs(item))
+    itemPictures(plan, item, dir)
     component(item, dir, itemClass(item))
+  }
+}
+// The pictures of an item lie next to its style sheet.
+export function itemPictures({ add, config }: Plan, item: LibraryItem, dir: string) {
+  for (const id of item.pictures ?? []) {
+    const { path, content } = pictureFile(config, id)
+    add(`${dir}/${path}`, content, { binary: true })
   }
 }
 // The same files below the web root of a project without a bundler. Returns the style sheets in order.
@@ -24,11 +34,14 @@ export function webFiles(plan: Plan, root: string) {
   const { add, items } = plan
   const sheets = styleFiles(plan).map(([path, css]) => ['css/' + path.split('/').pop(), css])
   sheets.push(['library/base.css', planBase(plan)])
-  add(`${root}library/page.js`, pageJs())
+  add(`${root}library/page.js`, pageJs(plan))
+  const framed = plan.config.framework === 'flutter-web'
+  if (framed ? plan.linked : needsSite(plan)) add(`${root}library/site.js`, siteJs(plan, { framed }))
   for (const item of items) {
     const path = `${itemDir(item).slice(4)}/${item.id}`
     sheets.push([path + '.css', itemCss(item, plan.shaped)])
     if (item.js) add(`${root}${path}.js`, itemJs(item))
+    itemPictures(plan, item, root + itemDir(item).slice(4))
   }
   for (const [path, css] of sheets) add(root + path, css)
   return sheets.map(([path]) => path)
@@ -51,18 +64,26 @@ export function viewFiles(plan: Plan, extension: string, write: (page: PlanPage,
 export const blockImports = (page: PlanPage, line: (item: LibraryItem) => string) => page.blocks.map(line).sort().join('\n')
 // The pages as data. The menu and the titles read it, so a name is written once.
 export function navigationFile(plan: Plan, { titles = true } = {}) {
+  deployFiles(plan)
   if (!plan.menu) return
   plan.add(`src/config/navigation.${plan.x}`, `${titles ? "import { project } from './project';\n\n" : ''}// The menu shows these pages in this order.
 export const pages = [
-${plan.pages.map((page) => `  { path: '/${page.path}', name: ${jsString(page.name)} },`).join('\n')}
+${plan.pages.map((page) => `  {
+    path: '/${page.path}',
+    name: ${jsString(page.name)},${plan.lingual ? `
+    names: { ${page.names.map(([lang, name]) => `${lang}: ${jsString(name)}`).join(', ')} },` : ''}
+    description: ${jsString(aboutOf(plan, page))},
+  },`).join('\n')}
 ];
 ${titles ? `
+// Some hosts add a slash at the end.
+const find = (address${plan.T(': string')}) => pages.find(({ path }) => path === address.replace(/(.)\\/$/, '$1'));
+
 export function pageTitle(address${plan.T(': string')}) {
-  // Some hosts add a slash at the end.
-  const path = address.replace(/(.)\\/$/, '$1');
-  const page = pages.find((entry) => entry.path === path);
-  return page && path !== '/' ? \`\${page.name} · \${project.name}\` : project.name;
+  const page = find(address);
+  return page && page.path !== '/' ? \`\${page.name} · \${project.name}\` : project.name;
 }
+export const pageDescription = (address${plan.T(': string')}) => find(address)?.description ?? project.description;
 ` : ''}`)
 }
 
@@ -141,6 +162,7 @@ export const structureOf = (plan: Plan, entry: StructureEntry[]) => {
     (composed(plan).length || plan.showcase) && ['src/views', 'the pages that are made of components'],
     ['src/library', 'the defaults and the small runtime that library items share'],
     ['src/themes', multi ? 'colours, the selected themes and the code that switches them' : 'sizes and colours'],
+    needsSite(plan) && ['src/library/site.js', [plan.linked && 'links inside items', plan.lingual && 'the language button'].filter(Boolean).join(' and ')],
     (multi || menu || badges.length || icons.length) && ['src/components/ui', [menu && 'menu', badges.length && 'badge', multi && 'theme switcher', icons.length && 'icons'].filter(Boolean).join(', ')],
     plan.examples && ['src/examples', 'samples of the selected packages'],
   ])

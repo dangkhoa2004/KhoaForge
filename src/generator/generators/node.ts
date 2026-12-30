@@ -5,6 +5,7 @@ import { DEPENDENCIES, EXAMPLES } from '../catalog/dependencies.ts'
 import { FRAMEWORKS } from '../catalog/frameworks.ts'
 import { json, jsString, markdown, t, xml } from '../core/text.ts'
 import { markOf } from './library.ts'
+import { aboutOf, contentText, deployText, describePlan, iconLink, languageKey, metaTags, publicFiles } from './site.ts'
 import { itemDir } from './styles.ts'
 
 export const manager = (plan: Plan) => {
@@ -42,24 +43,23 @@ export function packageJson(plan: Plan, scripts: Record<string, string>) {
   }))
 }
 
-export const describe = (plan: Plan) => plan.config.description || 'A project generated with KhoaForge Generator.'
+export { describePlan as describe }
 // Name and description live in one module. No other source file contains them.
 export function projectModule(plan: Plan) {
-  const value = jsString(describe(plan))
+  const value = jsString(describePlan(plan))
   plan.add(`src/config/project.${plan.x}`, `export const project = {
   name: ${jsString(plan.config.name)},
-  description:${value.length <= 84 ? ' ' : '\n    '}${value},
+  description:${value.length <= 84 ? ' ' : '\n    '}${value},${plan.config.siteUrl ? `\n  url: '${plan.config.siteUrl}',` : ''}
 };
 `)
 }
 
-// Sets the saved theme before the first paint, so the page does not flash in the default one.
-export const themeScript = (plan: Plan) =>
+// Sets the saved theme and language before the first paint, so the page does not flash in the default ones.
+export const early = (plan: Plan) => plan.multi || plan.lingual
+export const themeScript = (plan: Plan) => (plan.multi ? savedTheme(plan) : '') + (plan.lingual ? `try{var l=localStorage.getItem(${jsString(languageKey(plan))});if([${plan.config.siteLanguages.map((x) => jsString(x)).join(',')}].includes(l))document.documentElement.lang=l}catch{}` : '')
+const savedTheme = (plan: Plan) =>
   `try{var t=localStorage.getItem(${jsString(storageKey(plan))});if([${plan.themes.map((x) => jsString(x.id)).join(',')}].includes(t))document.documentElement.dataset.theme=t}catch{}`
 export const storageKey = (plan: Plan) => plan.config.name + '-theme'
-
-export const FAVICON =
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#3b4252"/><path d="M10 8h4v7l6-7h5l-7 8 7 8h-5l-6-7v7h-4z" fill="#fff"/></svg>\n'
 
 export function gitignore(plan: Plan, extra: string[] = []) {
   plan.add('.gitignore', t`
@@ -149,6 +149,7 @@ const DESCRIBE: Record<string, string> = {
   build: 'Create the production build',
   start: 'Run the production build',
   preview: 'Serve the production build locally',
+  generate: 'Write every page as a file, for hosts without a server',
   typecheck: 'Check the types',
   test: 'Run the unit tests',
   'test:e2e': 'Run the browser tests',
@@ -185,13 +186,17 @@ ${showcase && `Open ${page} to see the selected components, icons and badges.`}
 
 Every item has its markup, its styles and its script side by side, for example in \`${item}\`. The styles use \`@scope\`, so they only apply inside the item. The script sees its own element as if it were a whole page and stops when the item leaves the page. \`@scope\` needs Chrome 118, Safari 17.4, Firefox 146 or newer.
 
-${menu && `## Pages\n\nThe menu in the corner links the pages. ${navigation} Buttons and links inside the library items are samples, so point them to your pages where you need them.`}
+${menu && `## Pages\n\nThe menu in the corner links the pages. ${navigation}${plan.linked ? '' : ' Buttons and links inside the library items are samples, so point them to your pages where you need them.'}`}
 
 ## Themes
 
 \`${themes}\` holds the colours. ${templates.some((x) => !x.themed) ? `${templates.filter((x) => !x.themed).map((x) => x.name).join(', ')} ${templates.filter((x) => !x.themed).length > 1 ? 'have palettes of their own' : 'has a palette of its own'}, so a theme only changes the parts around it. ` : ''}Items follow a theme where they use \`--canvas\`, \`--card\`, \`--soft\`, \`--text\`, \`--muted\` or \`--accent\`.
 
 ${multi && `Visitors pick a theme with the switcher. The choice is stored in \`localStorage\` as \`${storageKey(plan)}\` and applied before the first paint. To add a theme, copy a block in \`themes.css\` and add ${register}.`}
+
+${contentText(plan)}
+
+${deployText(plan)}
 
 ${(badges.length > 0 || icons.length > 0) && '## Icons and badges\n\n```\n' + [icons.length && icon.replace('ID', icons[0]?.name), badges.length && badge.replace('ID', badges[0]?.id).replace('TEXT', badges[0]?.text.replace(/[`\n]/g, ''))].filter(Boolean).join('\n') + '\n```'}
 `.trimEnd()
@@ -211,7 +216,7 @@ export function plainReadme(plan: Plan, { requirements, commands, url, structure
   plan.add('README.md', t`
 # ${markdown(config.name)}
 
-${markdown(describe(plan))}
+${markdown(describePlan(plan))}
 
 ${config.author && `Version ${config.projectVersion} by ${markdown(config.author)}`}
 
@@ -269,7 +274,7 @@ function readme(plan: Plan, { port, structure }: { port: number; structure: Stru
   plan.add('README.md', t`
 # ${markdown(config.name)}
 
-${markdown(describe(plan))}
+${markdown(describePlan(plan))}
 
 ${contents(plan)}
 
@@ -346,7 +351,7 @@ server {
   # Client-side routes all load the same page.
   location / {
     add_header Cache-Control "no-cache";
-    try_files $uri $uri/ /index.html;
+    try_files $uri $uri.html $uri/ /index.html;
   }
 }
 `
@@ -354,17 +359,18 @@ server {
 // ----- Vite -----
 export function viteHtml(plan: Plan, mount: string, entry: string) {
   const { config } = plan
-  const text = xml(describe(plan))
+  const text = xml(aboutOf(plan, plan.home))
   plan.add('index.html', t`
 <!doctype html>
-<html lang="en">
+<html lang="${plan.lang}">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    ${iconLink(plan)}
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     ${text.length <= 54 ? `<meta name="description" content="${text}" />` : `<meta\n  name="description"\n  content="${text}"\n/>`}
+    ${metaTags(plan, plan.home)}
     <title>${xml(config.name)}</title>
-    ${plan.multi && `<!-- Applies the saved theme before the first paint. -->\n<script>\n  ${themeScript(plan)}\n</script>`}
+    ${early(plan) && `<!-- Applies the saved ${plan.multi ? 'theme' : 'language'} before the first paint. -->\n<script>\n  ${themeScript(plan)}\n</script>`}
   </head>
   <body>
     <div id="${mount}"></div>
@@ -372,19 +378,22 @@ export function viteHtml(plan: Plan, mount: string, entry: string) {
   </body>
 </html>
 `)
-  plan.add('public/favicon.svg', FAVICON)
+  publicFiles(plan, 'public/')
 }
 
 export function viteFiles(plan: Plan, { imports, call, setup, testImports, testPlugins = [] }: { imports: string; call: string; setup?: string; testImports?: string; testPlugins?: string[] }) {
   const { has, x, add } = plan
-  const plugins = [call, has('tailwind') && 'tailwindcss()', ...(has('vitest') ? testPlugins : [])].filter(Boolean)
+  const plugins = [call, has('tailwind') && 'tailwindcss()', plan.menu && 'pageFiles()', ...(has('vitest') ? testPlugins : [])].filter(Boolean)
   add(`vite.config.${x}`, t`
 ${imports}
 ${has('tailwind') && "import tailwindcss from '@tailwindcss/vite';"}
 ${has('vitest') && testImports}
 import { defineConfig } from '${has('vitest') ? 'vitest/config' : 'vite'}';
+${plan.menu && "import { pageFiles } from './page-files." + x + "';"}
 
 export default defineConfig({
+  ${has('github-pages') && `// The folder that a host serves the site from. The workflow for GitHub Pages sets it.
+base: (process.env.BASE_PATH ?? '') + '/',`}
   plugins: [${plugins.join(', ')}],
   ${has('vitest') && t`
 test: {
@@ -394,6 +403,43 @@ test: {
 },
 `}
 });
+`)
+  if (plan.menu)
+    add(`page-files.${x}`, t`
+import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { ${plan.ts && 'type Plugin, '}runnerImport } from 'vite';
+
+const escape = (text${plan.T(': string')}) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
+
+// Writes an HTML file with its own title and description for every page. Search engines and link
+// previews read them without running the app, and static hosts find each address.
+export function pageFiles()${plan.T(': Plugin')} {
+  let folder = 'dist';
+  let navigation = '';
+  return {
+    name: 'page-files',
+    apply: 'build',
+    configResolved({ root, build }) {
+      folder = resolve(root, build.outDir);
+      navigation = resolve(root, 'src/config/navigation.${x}');
+    },
+    async closeBundle() {
+      const { module } = await runnerImport${plan.ts && "<typeof import('./src/config/navigation')>"}(navigation);
+      const { pageDescription, pages, pageTitle } = module;
+      const home = readFileSync(resolve(folder, 'index.html'), 'utf8');
+      for (const { path } of pages.slice(1)) {
+        const [title, description] = [pageTitle(path), pageDescription(path)].map(escape);
+        const html = home
+          .replace(/(<title>)[^<]*/, (_, tag) => tag + title)
+          .replace(/(property="og:title"\s+content=")[^"]*/, (_, tag) => tag + title)
+          .replace(/((?:name|property)="(?:og:)?description"\s+content=")[^"]*/g, (_, tag) => tag + description)
+          .replace(/(property="og:url"\s+content="[^"]*)\/(?=")/, (_, tag) => tag + path);
+        writeFileSync(resolve(folder, path.slice(1) + '.html'), html);
+      }
+    },
+  };
+}
 `)
   if (plan.ts) {
     add('tsconfig.json', t`
@@ -411,13 +457,14 @@ test: {
     "types": ["node"],
     "module": "esnext",
     "moduleResolution": "bundler",
+    ${plan.menu && '"allowImportingTsExtensions": true,'}
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "skipLibCheck": true,
     "strict": true,
     "noEmit": true
   },
-  "include": ["vite.config.ts"${has('playwright') ? ', "playwright.config.ts", "e2e"' : ''}]
+  "include": ["vite.config.ts"${plan.menu ? ', "page-files.ts"' : ''}${has('playwright') ? ', "playwright.config.ts", "e2e"' : ''}]
 }
 `)
   }

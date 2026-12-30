@@ -22,6 +22,6 @@ export function nest(files: ProjectFile[]) {
 // "src/ui/icons.ts" gives "src" and "src/ui".
 export const foldersOf = (path: string) => path.split('/').slice(0, -1).map((_, i, parts) => parts.slice(0, i + 1).join('/'))
 export function totalSize(files: ProjectFile[]) {
-  const bytes = files.reduce((sum, file) => sum + new TextEncoder().encode(file.content).length, 0)
+  const bytes = files.reduce((sum, file) => sum + (file.binary ? file.content.length * 0.75 : new TextEncoder().encode(file.content).length), 0)
   return bytes < 1024 ? bytes + ' B' : (bytes / 1024).toFixed(bytes < 10240 ? 1 : 0) + ' KB'
 }

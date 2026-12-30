@@ -36,7 +36,42 @@ Bản Flutter Web hiển thị component và template trong iframe. Icon, badge 
 - Từ hai trang, dự án có menu và route của chính framework. React + Vite và Vue + Vite tự thêm React Router hoặc Vue Router. Svelte + Vite đọc `location.pathname`, bản HTML có một tệp `.html` cho mỗi trang.
 - Tên và đường dẫn được kiểm tra trong `core/validate.ts`. Đường dẫn chỉ có một đoạn, và một số tên như `library`, `api` hay `con` đã có người dùng.
 - Trong trang ghép, component cao bằng nội dung của nó (`--item-height` trong `library/base.css`).
-- Nút và liên kết bên trong component là mẫu, chưa trỏ tới các trang của dự án.
+- Nút và liên kết bên trong component là mẫu cho tới khi bạn chọn nơi chúng mở (xem bên dưới).
+
+## Sửa nội dung
+
+`config.edits` giữ các thay đổi của từng mẫu: chữ theo ngôn ngữ, liên kết và ảnh. Không có gì được ghi vào HTML gốc.
+
+- `slotsOf` trong `core/edits.ts` đánh số chữ và phần tử của một mẫu: `3` là chữ thứ 4 trong HTML, `p7` là chữ gợi ý của phần tử 7, `s2` là câu thứ 3 trong JavaScript. `sum` là mã của mẫu lúc sửa. Mẫu đổi thì thay đổi cũ bị bỏ, vì số có thể chỉ sang chỗ khác.
+- `generators/preview-edit.ts` chạy trong bản xem trước và báo phần được nhấn. Giao diện tự kiểm tra lại mọi thứ nó nhận.
+- Chữ trong HTML hiện ngay trên bản xem trước. Chữ do JavaScript viết ra, liên kết và ảnh cần vẽ lại trang.
+- Mẫu dùng ở hai nơi có chung một nội dung.
+- Ảnh được thu nhỏ còn tối đa 1600 px và lưu dạng data URL trong `config.images`. Dự án tạo ra có tệp ảnh thật.
+- Phần hoàn toàn do JavaScript tạo ra, ví dụ số đếm, không sửa ở đây được.
+
+## Ngôn ngữ, SEO và triển khai
+
+- `config.siteLanguages` có một hoặc hai ngôn ngữ (`vi`, `en`), ngôn ngữ đầu là mặc định. Với hai ngôn ngữ, dự án có nút đổi và nhớ lựa chọn của người xem. Hai bản dùng chung một địa chỉ, nên máy tìm kiếm thấy ngôn ngữ mặc định.
+- Mỗi trang có mô tả riêng. Thẻ Open Graph, favicon và `robots.txt` luôn có. `sitemap.xml` và ảnh chia sẻ cần địa chỉ trang (`config.siteUrl`).
+- GitHub Pages, Vercel và Netlify nằm trong danh sách thư viện (`github-pages`, `vercel`, `netlify`) và thêm tệp cấu hình tương ứng (`generators/site.ts`). Generator không tự đưa gì lên web.
+
+## Hoàn tác và dự án đã lưu
+
+- `use-history.ts` giữ 100 bước gần nhất. Gõ liên tục là một bước.
+- Dự án đã lưu nằm trong IndexedDB (`src/lib/projects.ts`), vì ảnh quá lớn cho `localStorage`. Dự án đang mở tự lưu mọi thay đổi.
+- Tệp xuất ra có đuôi `.khoaforge.json` và chứa cả ảnh. Tệp nhập vào được kiểm tra như mọi cấu hình khác.
+
+## Một mẫu cho dự án có sẵn
+
+`core/item.ts` chạy generator của framework cho một mẫu rồi chỉ giữ các tệp của mẫu đó. Trang chi tiết dùng nó cho các tab framework. `library/base.css` ở đây có thêm bảng màu sáng và tối (theo `.dark` hoặc `data-theme="dark"`) và phần bỏ tác dụng của CSS reset như của Tailwind.
+
+`scripts/finish-build.ts` ghi cùng các tệp đó vào `out/r/<id>.json` theo [định dạng registry của shadcn](https://ui.shadcn.com/docs/registry/registry-item-json):
+
+```bash
+npx shadcn@latest add https://dangkhoa2004.github.io/KhoaForge/r/sky-toggle.json
+```
+
+Tệp được chép vào `components/khoaforge/`. Mọi mẫu dùng chung `r/base.json`.
 
 ## Theme riêng
 
@@ -89,7 +124,7 @@ Các lệnh trình duyệt cần Chromium của Playwright: `npx playwright inst
 
 ## Liên kết và lưu trữ
 
-Liên kết chia sẻ có dạng `/generator/#…` và chỉ chứa phần khác mặc định. Phần sau dấu `#` không được gửi tới máy chủ. Liên kết cũ dạng `#/generator?…` vẫn mở được. Dữ liệu hỏng hoặc lạ được thay bằng giá trị hợp lệ. `generator.html` là địa chỉ cũ và chuyển tới `/generator/`, giữ nguyên tham số. Cấu hình gần nhất nằm trong `localStorage` (`khoaforge:generator`), không có trong bản sao lưu ở Cài đặt.
+Liên kết chia sẻ có dạng `/generator/#…` và chỉ chứa phần khác mặc định. Phần sau dấu `#` không được gửi tới máy chủ. Liên kết cũ dạng `#/generator?…` vẫn mở được. Dữ liệu hỏng hoặc lạ được thay bằng giá trị hợp lệ. `generator.html` là địa chỉ cũ và chuyển tới `/generator/`, giữ nguyên tham số. Liên kết không chứa ảnh. Cấu hình gần nhất nằm trong `localStorage` (`khoaforge:generator`), ảnh của nó trong IndexedDB. Cả hai không có trong bản sao lưu ở Cài đặt.
 
 ## Giới hạn
 

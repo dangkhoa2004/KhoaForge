@@ -1,11 +1,11 @@
 'use client'
-import { useCallback, useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { TEMPLATES } from '../../generator/catalog/library'
 import { PRESETS } from '../../generator/catalog/presets'
 import { themeOf } from '../../generator/catalog/themes'
 import { check, generateBadges, generateIcons, generateProject } from '../../generator/core/generate'
-import { fromParams, toParams } from '../../generator/core/share'
+import { fromParams, hasPictures, toParams } from '../../generator/core/share'
 import * as storage from '../../generator/core/storage'
 import { defaultConfig, validate } from '../../generator/core/validate'
 import { buildZip } from '../../generator/core/zip'
@@ -15,7 +15,9 @@ import { toggle } from '../../generator/search'
 import type { Config, Page, Project, ProjectFile } from '../../generator/types'
 import { saveFile } from '../../lib/backup'
 import { ask, copy, toast } from '../../lib/feedback'
+import { loadImages, saveImages, updateProject } from '../../lib/projects'
 import { Button, IconButton } from '../button'
+import { closeModal } from '../modal'
 import { Entered } from '../entered'
 import { BadgeSection } from './badge-section'
 import { GeneratorContext, type Change } from './context'
@@ -28,7 +30,10 @@ import { LookDialog } from './look-dialog'
 import { PagesSection } from './pages-section'
 import { Panel } from './panel'
 import { ProjectSection } from './project-section'
+import { ProjectsDialog } from './projects-dialog'
+import { SiteSection } from './site-section'
 import { ThemeSection } from './theme-section'
+import { useHistory } from './use-history'
 
 const UI_KEY = 'khoaforge:generator-ui'
 function readLang(): Lang {
@@ -59,9 +64,11 @@ export default function Generator() {
 function start(lang: Lang) {
   const shared = readLink()
   const t = translator(lang)
+  // A shared link wins over the stored configuration.
+  const saved = shared?.config ? null : storage.load()
   return {
-    // A shared link wins over the stored configuration.
-    config: shared?.config ?? storage.load() ?? defaultConfig(),
+    work: { config: shared?.config ?? saved?.config ?? defaultConfig(), project: saved?.project ?? null },
+    waiting: saved?.waiting ?? null,
     notice: !shared ? '' : !shared.config ? t('badLink') : shared.ignored.length ? t('ignored', { ids: shared.ignored.join(', ') }) : '',
   }
 }
@@ -83,8 +90,10 @@ const SECTION_OF: Record<string, string> = { pages: 'g-s2', selectedComponents: 
 function Workspace() {
   const [lang, setLang] = useState(readLang)
   const t = useMemo(() => translator(lang), [lang])
-  const [{ config: initial, notice }] = useState(() => start(lang))
-  const [config, setConfig] = useState(initial)
+  const [{ work, waiting, notice }] = useState(() => start(lang))
+  const { config, project, change: commit, amend, undo, redo, canUndo, canRedo } = useHistory(() => work)
+  const ready = usePictures(waiting, amend)
+  const [managing, setManaging] = useState(false)
   const [lookTheme, showTheme] = useState<string | null>(null)
   const [wantedPage, setPage] = useState<PreviewPage>(0)
   // The page in the form. The library page has none, so the last one stays open there.
@@ -94,6 +103,9 @@ function Workspace() {
   const result = useMemo(() => check(config), [config])
   const { errors } = result
   const { files, failed } = useFiles(config, errors.length > 0)
+  useStorage({ config, project }, ready, () => {
+    amend({ project: null })
+  })
   const badgeOptions = result.config?.badgeOptions ?? {}
   const shownTheme = lookTheme ?? config.defaultThemeId
   const showcase = config.selectedComponents.length + config.selectedIcons.length + config.selectedBadges.length > 0
@@ -101,21 +113,24 @@ function Workspace() {
   const page = showcase && wantedPage === 'library' ? 'library' : index
   const theme = useMemo(() => themeOf(shownTheme, config.customThemes), [shownTheme, config.customThemes])
 
-  const change = useCallback<Change>((patch) => {
+  const change = useCallback<Change>((patch, options) => {
     // An edited configuration no longer matches the link, and a reload must not undo the edit.
     if (location.hash) history.replaceState(null, '', location.pathname)
-    setConfig((c) => ({ ...c, ...(typeof patch === 'function' ? patch(c) : patch) }))
-  }, [])
+    commit(patch, options)
+  }, [commit])
   const look = useCallback((id: string, block?: boolean) => setLooking({ id, block }), [])
   const goTo = useCallback((next: PreviewPage) => {
     setPage(next)
     if (next !== 'library') setEdited(next)
   }, [])
-  function replace(next: Config) {
+  // Something else to work on. It belongs to no saved project, unless one is given.
+  function replace(next: Config, project: string | null = null) {
     showTheme(null)
     goTo(0)
-    change(next)
+    if (location.hash) history.replaceState(null, '', location.pathname)
+    commit(next, { project, whole: true })
   }
+  useShortcuts(undo, redo)
   function use(id: string) {
     const design = (patch: (page: Page) => Partial<Page>) => {
       goTo(index)
@@ -138,7 +153,6 @@ function Workspace() {
   }
   async function reset() {
     if (!(await ask(t('resetAsk'), { detail: t('resetDetail'), yes: t('reset'), no: t('cancel'), danger: true }))) return
-    storage.clear()
     replace(defaultConfig())
     toast(t('wasReset'))
   }
@@ -212,6 +226,10 @@ function Workspace() {
               <div id="g-project">
                 <ProjectSection />
               </div>
+              <details className="g-more" open={errors.some((e) => e.field === 'siteUrl') || undefined}>
+                <summary>{t('siteSettings')}</summary>
+                <SiteSection />
+              </details>
             </Section>
             <Section n={2} title={t('s2')} lead={t('s2d')}>
               <PagesSection index={index} onIndex={goTo} />
@@ -232,7 +250,7 @@ function Workspace() {
               <DependencySection />
             </Section>
           </form>
-          <Panel files={files} page={page} showcase={showcase} onPage={goTo} />
+          <Panel files={files} page={page} showcase={showcase} onPage={goTo} onUndo={undo} onRedo={redo} />
         </div>
         <div className="g-bar" id="g-bar">
           <div>
@@ -241,13 +259,16 @@ function Workspace() {
               {status}
             </span>
           </div>
+          <IconButton icon="undo" size={18} data-g="undo" label={t('undo')} aria-keyshortcuts="Control+Z" aria-disabled={!canUndo} onClick={undo} />
+          <IconButton icon="redo" size={18} data-g="redo" label={t('redo')} aria-keyshortcuts="Control+Shift+Z" aria-disabled={!canRedo} onClick={redo} />
+          <IconButton icon="folder" size={18} data-g="projects" label={t('projects')} aria-haspopup="dialog" onClick={() => setManaging(true)} />
           <IconButton icon="reset" size={18} data-g="reset" label={t('reset')} onClick={reset} />
           <IconButton
             icon="share"
             size={18}
             data-g="share"
             label={t('share')}
-            onClick={() => copy(`${location.origin}${location.pathname}#${toParams(config)}`, t('linkCopied'))}
+            onClick={() => copy(`${location.origin}${location.pathname}#${toParams(config)}`, t(hasPictures(config) ? 'linkCopiedNoPictures' : 'linkCopied'))}
           />
           <Button
             icon="download"
@@ -262,19 +283,90 @@ function Workspace() {
         </div>
       </div>
       {looking !== null && <LookDialog {...looking} index={index} page={page} onUse={use} onClose={() => setLooking(null)} />}
+      {managing && (
+        <ProjectsDialog
+          open={project}
+          onOpen={(next, id) => {
+            replace(next ?? defaultConfig(), id)
+            closeModal()
+          }}
+          onProject={(id) => amend({ project: id })}
+          onClose={() => setManaging(false)}
+        />
+      )}
       <Entered />
     </GeneratorContext>
   )
 }
 
-// The files of the project, a moment after the last change. The configuration is stored as well.
+// The pictures of the stored configuration arrive later. Until then nothing may be stored.
+function usePictures(waiting: unknown, amend: ReturnType<typeof useHistory>['amend']) {
+  const [ready, setReady] = useState(!waiting)
+  useEffect(() => {
+    if (!waiting) return
+    let current = true
+    loadImages()
+      .catch(() => ({}))
+      .then((images) => {
+        if (!current) return
+        const full = storage.revive({ ...(waiting as Config), images })
+        if (full) amend((work) => ({ config: { ...work.config, images: full.images, favicon: full.favicon, shareImage: full.shareImage, edits: full.edits } }))
+        setReady(true)
+      })
+    return () => {
+      current = false
+    }
+  }, [waiting, amend])
+  return ready
+}
+// Keeps the configuration in this browser, and in the saved project that it belongs to.
+function useStorage({ config, project }: { config: Config; project: string | null }, ready: boolean, onGone: () => void) {
+  const stored = useRef<Config['images'] | null>(null)
+  const last = useRef<Config | null>(null)
+  const keep = useEffectEvent(() => {
+    if (!ready) return
+    storage.store(config, project)
+    if (stored.current !== config.images) {
+      // Nothing to write when there never was a picture.
+      if (stored.current || Object.keys(config.images).length) saveImages(config.images).catch(console.error)
+      stored.current = config.images
+    }
+    // Opening a project is no change to it.
+    const changed = last.current !== null && last.current !== config
+    last.current = config
+    if (project && changed) updateProject(project, { config, saved: Date.now() }).then((found) => found || onGone(), console.error)
+  })
+  useEffect(() => {
+    const timer = setTimeout(keep, 200)
+    return () => clearTimeout(timer)
+  }, [config, project, ready])
+  // Leaving the page right after a change keeps the change.
+  useEffect(() => () => void keep(), [])
+}
+// Text fields have their own history.
+function useShortcuts(undo: () => void, redo: () => void) {
+  useEffect(() => {
+    const listen = (e: KeyboardEvent) => {
+      const key = e.key.toLowerCase()
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || (key !== 'z' && key !== 'y') || document.querySelector('dialog[open]')) return
+      // In the edit bar, a text is part of the project's history.
+      if (e.target instanceof Element && !e.target.matches('.g-edit textarea') && e.target.closest('textarea, [contenteditable], input:not([type=radio], [type=checkbox], [type=range], [type=color])')) return
+      e.preventDefault()
+      if (key === 'y' || e.shiftKey) redo()
+      else undo()
+    }
+    addEventListener('keydown', listen)
+    return () => removeEventListener('keydown', listen)
+  }, [undo, redo])
+}
+
+// The files of the project, a moment after the last change.
 function useFiles(config: Config, invalid: boolean) {
   const [files, setFiles] = useState<ProjectFile[] | null>(null)
   const [failed, setFailed] = useState(false)
   useEffect(() => {
     let current = true
     const timer = setTimeout(async () => {
-      storage.store(config)
       let project: Project | null = null
       let broken = false
       try {
@@ -292,8 +384,5 @@ function useFiles(config: Config, invalid: boolean) {
       clearTimeout(timer)
     }
   }, [config, invalid])
-  // Leaving the page right after a change keeps the change.
-  const keep = useEffectEvent(() => storage.store(config))
-  useEffect(() => () => void keep(), [])
   return { files, failed }
 }

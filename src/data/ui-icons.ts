@@ -1,6 +1,9 @@
 // The icons of the site's own interface, so pages do not load all 500. tests/data.test.ts compares
 // them with icons.json.
 export const UI_ICONS = {
+  undo: 'M9 4 4 9l5 5M4 9h10a6 6 0 0 1 0 12H9',
+  redo: 'm15 4 5 5-5 5M20 9H10a6 6 0 0 0 0 12h5',
+  edit: 'M3 21l1-5L17 3l4 4L8 20zM14 6l4 4',
   arrow: 'M4 12h16m-7-7 7 7-7 7',
   back: 'M20 12H4m7-7-7 7 7 7',
   bell: 'M3 18h18l-2-4v-4a7 7 0 1 0-14 0v4zM10 21q2 2 4 0M12 1v2',

@@ -15,12 +15,24 @@ const some: ConfigInput = { selectedComponents: ['holo-card', 'invoice-table', '
 // Several pages, two of them made of components, and a theme of its own.
 const site: ConfigInput = {
   pages: [
-    { path: '', name: 'Trang chủ', templateId: '', blocks: ['mega-navbar', 'aurora-mesh', 'pro-pricing', 'studio-footer'] },
-    { path: 'bang-gia', name: `Giá "A" & <b>'s {x} @y $z`, templateId: '', blocks: ['plan-comparison', 'faq-stack'] },
+    { path: '', name: 'Trang chủ', translation: 'Home', description: 'Trang đầu của "cửa hàng"', templateId: '', blocks: ['mega-navbar', 'aurora-mesh', 'pro-pricing', 'studio-footer'] },
+    { path: 'bang-gia', name: `Giá "A" & <b>'s {x} @y $z`, translation: 'Pricing', templateId: '', blocks: ['plan-comparison', 'faq-stack'] },
     { path: 'blog', name: 'Blog', templateId: 'field-notes', blocks: [] },
-    { path: 'dang-nhap', name: 'Đăng nhập', templateId: 'curtain-auth', blocks: [] },
+    { path: 'dang-nhap', name: 'Đăng nhập', translation: 'Sign in', description: 'Vào <tài khoản>', templateId: 'curtain-auth', blocks: [] },
   ],
   customThemes: [{ ...newTheme(themeOf('light'), [], 'Biển Đêm')!, radius: 0.5, font: 'serif' }], themeIds: ['dark', 'custom-1'],
+  siteLanguages: ['vi', 'en'], siteUrl: 'https://example.com/shop',
+  // A picture of one pixel.
+  images: { a1b2c3d4: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' }, favicon: 'a1b2c3d4', shareImage: 'a1b2c3d4',
+  edits: {
+    // A text and a link on something that is no button, in both languages.
+    'aurora-mesh': { texts: { vi: { 0: `Cực "quang" & 's {x} $y` }, en: { 0: 'Northern lights' } }, links: { 0: 'page:1' } },
+    // The script writes this button and the price as well.
+    'pro-pricing': { texts: { vi: { 7: 'Chọn gói', s1: '590.000 ₫', 2: '590.000 ₫' }, en: { 7: 'Pick this' } }, links: { 11: 'page:3', 0: 'https://example.com/' } },
+    'mega-navbar': { texts: { vi: { 1: 'Sản phẩm', s1: 'Ghi chép ngoài trời' } }, links: { 5: 'page:2' } },
+    'plan-comparison': { links: { 6: 'page:0' } },
+    'field-notes': { texts: { vi: { 3: 'Mặt yên tĩnh', 4: 'của thiết kế.' } }, pictures: { 9: { id: 'a1b2c3d4', alt: 'Một trang "giấy"' } } },
+  },
 }
 
 export const MATRIX: Record<string, ConfigInput> = {
@@ -50,18 +62,18 @@ export const MATRIX: Record<string, ConfigInput> = {
   'vaadin-minimal': { framework: 'vaadin', templateId: 'saas-landing' },
   'flutter-full': { framework: 'flutter-web', ...full, templateId: 'bento-app', deps: ['github-actions'] },
   'flutter-minimal': { framework: 'flutter-web', templateId: 'deep-ocean' },
-  'react-site': { framework: 'react-vite', ...site, deps: ['eslint', 'vitest'] },
-  'vue-site': { framework: 'vue-vite', ...site, deps: ['eslint', 'vitest'] },
-  'svelte-site': { framework: 'svelte-vite', ...site, deps: ['eslint', 'vitest'] },
-  'next-site': { framework: 'nextjs', ...site, deps: ['eslint', 'vitest'] },
-  'angular-site': { framework: 'angular', ...site, deps: ['eslint', 'vitest'] },
-  'nuxt-site': { framework: 'nuxt', ...site, deps: ['eslint'] },
-  'sveltekit-site': { framework: 'sveltekit', ...site, deps: ['eslint'] },
-  'astro-site': { framework: 'astro', ...site, deps: ['eslint'] },
-  'html-site': { framework: 'html', ...site },
-  'blazor-site': { framework: 'blazor', ...site },
+  'react-site': { framework: 'react-vite', ...site, deps: ['eslint', 'vitest', 'vercel', 'github-pages'] },
+  'vue-site': { framework: 'vue-vite', ...site, deps: ['eslint', 'vitest', 'netlify', 'github-pages'] },
+  'svelte-site': { framework: 'svelte-vite', ...site, deps: ['eslint', 'vitest', 'github-pages'] },
+  'next-site': { framework: 'nextjs', ...site, deps: ['eslint', 'vitest', 'github-pages'] },
+  'angular-site': { framework: 'angular', ...site, deps: ['eslint', 'vitest', 'github-pages'] },
+  'nuxt-site': { framework: 'nuxt', ...site, deps: ['eslint', 'github-pages'] },
+  'sveltekit-site': { framework: 'sveltekit', ...site, deps: ['eslint', 'github-pages'] },
+  'astro-site': { framework: 'astro', ...site, deps: ['eslint', 'github-pages'] },
+  'html-site': { framework: 'html', ...site, deps: ['github-pages'] },
+  'blazor-site': { framework: 'blazor', ...site, deps: ['github-pages'] },
   'vaadin-site': { framework: 'vaadin', ...site },
-  'flutter-site': { framework: 'flutter-web', ...site },
+  'flutter-site': { framework: 'flutter-web', ...site, deps: ['github-pages'] },
 }
 
 export function configOf(id: string, templateId?: string) {

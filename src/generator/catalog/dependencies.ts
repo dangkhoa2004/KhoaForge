@@ -198,6 +198,30 @@ export const DEPENDENCIES: Record<string, Dependency> = {
     keywords: 'ci workflow',
     text: ['Workflow chạy kiểm tra và build khi push.', 'A workflow that checks and builds on push.'],
   },
+  'github-pages': {
+    name: 'GitHub Pages',
+    category: 'devops',
+    kind: 'tool',
+    frameworks: [...ALL, 'blazor', 'flutter-web'],
+    keywords: 'deploy host publish',
+    text: ['Workflow tự đưa dự án lên GitHub Pages mỗi lần push.', 'A workflow that publishes the project to GitHub Pages on every push.'],
+  },
+  vercel: {
+    name: 'Vercel',
+    category: 'devops',
+    kind: 'tool',
+    frameworks: ALL,
+    keywords: 'deploy host publish',
+    text: ['vercel.json với lệnh build, thư mục và điều hướng.', 'A vercel.json with the build, the folder and the redirects.'],
+  },
+  netlify: {
+    name: 'Netlify',
+    category: 'devops',
+    kind: 'tool',
+    frameworks: ALL,
+    keywords: 'deploy host publish',
+    text: ['netlify.toml với lệnh build, thư mục và điều hướng.', 'A netlify.toml with the build, the folder and the redirects.'],
+  },
 }
 
 // Packages that only make sense for a combination of choices.

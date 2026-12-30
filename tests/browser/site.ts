@@ -404,3 +404,23 @@ test('no page is wider than the screen, and every control has a name', async (op
     await page.context().close()
   }
 })
+test('a design as code for one framework, as files and as a command', async (open) => {
+  const page = await open({}, 'component/sky-toggle/')
+  for (const [framework, name] of [['react-vite', 'SkyToggle.tsx'], ['vue-vite', 'SkyToggle.vue'], ['angular', 'SkyToggle.ts'], ['flutter-web', 'library_item.dart']]) {
+    await page.click(`[data-do=framework-${framework}]`)
+    await page.locator('#framework-code [data-file]').filter({ hasText: new RegExp(`^${name.replace('.', '\\.')}$`) }).waitFor()
+    assert.equal(await page.locator('[data-do=copy-command]').count(), framework === 'react-vite' ? 1 : 0)
+  }
+  await page.click('[data-do=framework-react-vite]')
+  await page.click('[data-do=copy-command]')
+  const command = await page.evaluate(() => navigator.clipboard.readText())
+  const path = /^npx shadcn@latest add https:\/\/dangkhoa2004\.github\.io\/KhoaForge\/(r\/sky-toggle\.json)$/.exec(command)?.[1]
+  assert(path, command)
+  const entry = await (await page.request.get(ADDRESS + path)).json()
+  assert.equal(entry.name, 'sky-toggle')
+  assert.equal((await page.request.get(ADDRESS + 'r/base.json')).status(), 200)
+  await page.setViewportSize({ width: 390, height: 800 })
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+  await page.click('[data-do=framework-none]')
+  await page.waitForSelector('[data-do=tab-CSS]')
+})

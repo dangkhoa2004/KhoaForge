@@ -2,7 +2,7 @@
 
 KhoaForge hiện là ứng dụng phía trình duyệt. Hồ sơ hiển thị, tùy chọn, lượt thích, bookmark, lịch sử và thông báo được lưu trong localStorage của trình duyệt trên thiết bị với tiền tố `khoaforge:`. Service worker có thể lưu tài nguyên website để dùng ngoại tuyến. Dự án không cung cấp tài khoản hay đồng bộ qua máy chủ.
 
-Generator tạo tệp ZIP ngay trong trình duyệt, không gửi lựa chọn của bạn đi đâu. Cấu hình gần nhất nằm trong localStorage. Liên kết chia sẻ chứa cấu hình, gồm tên dự án và tác giả bạn đã nhập, trong phần sau dấu `#`, phần này trình duyệt không gửi tới máy chủ.
+Generator tạo tệp ZIP ngay trong trình duyệt, không gửi lựa chọn của bạn đi đâu. Cấu hình gần nhất nằm trong localStorage. Dự án bạn lưu và ảnh bạn chọn nằm trong IndexedDB của trình duyệt, không được tải lên đâu cả. Liên kết chia sẻ chứa cấu hình, gồm tên dự án và tác giả bạn đã nhập, trong phần sau dấu `#`, phần này trình duyệt không gửi tới máy chủ.
 
 Bạn có thể xóa dữ liệu bằng phần Cài đặt hoặc xóa dữ liệu website trong trình duyệt. Xóa dữ liệu trình duyệt có thể làm mất các mục đã lưu. Bản sao lưu đã tải xuống vẫn nằm trên thiết bị cho đến khi bạn xóa.
 

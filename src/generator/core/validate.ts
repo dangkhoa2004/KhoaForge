@@ -1,11 +1,17 @@
 import { BADGES, SHAPES, SIZES, TONES, badgeOf } from '../catalog/badges.ts'
 import { FRAMEWORKS } from '../catalog/frameworks.ts'
 import { ICON_COLORS, ICON_SIZES, ICON_STROKES } from '../catalog/icons.ts'
-import { COMPONENT_IDS, ICON_IDS, TEMPLATE_IDS } from '../catalog/library.ts'
+import { COMPONENT_IDS, COMPONENTS, ICON_IDS, TEMPLATE_IDS, TEMPLATES } from '../catalog/library.ts'
 import { CUSTOM_COLORS, CUSTOM_IDS, FONTS, RADII, THEME_IDS } from '../catalog/themes.ts'
-import type { BadgeOptions, Config, CustomTheme, FontId, FrameworkId, PackageManager, Page, Problem } from '../types.ts'
+import type { BadgeOptions, Config, CustomTheme, FontId, FrameworkId, ItemEdits, PackageManager, Page, Problem, SiteLanguage } from '../types.ts'
+import { isPage, originalText, slotsOf } from './edits.ts'
 
-export const LIMITS = { name: 64, description: 200, author: 100, version: 40, badge: 30, pages: 12, path: 40, pageName: 40, themeName: 30 }
+export const LIMITS = { name: 64, description: 200, author: 100, version: 40, badge: 30, pages: 12, path: 40, pageName: 40, themeName: 30, about: 200, text: 2000, link: 300, alt: 150, images: 40, imageSize: 1_600_000 }
+export const SITE_LANGUAGES: SiteLanguage[] = ['en', 'vi']
+export const IMAGE = /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/
+// An address that a button may open. Anything else, above all javascript:, stays out.
+export const LINK = /^(https?:\/\/[^\s"'<>\\`{}]+|mailto:[^\s"'<>\\`{}]+@[^\s"'<>\\`{}]+|tel:\+?[\d ().-]+)$/i
+const SITE_URL = /^https?:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*(:\d+)?(\/[\w.~-]+)*$/i
 export const HOME = 'Home'
 // Addresses that the frameworks, the project itself or Windows need.
 const RESERVED = /^(home|index|library|examples|assets|css|js|components|templates|themes|api|public|static|src|error|icon|favicon|con|prn|aux|nul|com\d|lpt\d)$/
@@ -56,7 +62,39 @@ export function defaultConfig(framework: FrameworkId = 'react-vite'): Config {
     selectedBadges: [],
     badgeOptions: {},
     deps: [],
+    siteLanguages: ['en'],
+    siteUrl: '',
+    images: {},
+    favicon: '',
+    shareImage: '',
+    edits: {},
   }
+}
+
+// Unknown items, keys and addresses are left out, because the form has no field that could show them.
+function cleanEdits(raw: unknown, pages: number, images: Record<string, string>) {
+  const edits: Record<string, ItemEdits> = {}
+  const entries = (value: unknown) => (value && typeof value === 'object' && !Array.isArray(value) ? Object.entries(value as Record<string, unknown>) : [])
+  for (const [id, given] of entries(raw)) {
+    const item = Object.hasOwn(TEMPLATES, id) ? TEMPLATES[id] : Object.hasOwn(COMPONENTS, id) ? COMPONENTS[id] : null
+    if (!item || !given || typeof given !== 'object') continue
+    const slots = slotsOf(item)
+    const isElement = (key: string) => /^\d+$/.test(key) && +key < slots.elements.length
+    const own: ItemEdits = {}
+    const from = given as Record<string, unknown>
+    // The design has changed since, so its texts may have other numbers now.
+    if (from.sum !== undefined && from.sum !== slots.sum) continue
+    const texts = entries(from.texts).filter(([language]) => SITE_LANGUAGES.includes(language as SiteLanguage)).map(([language, list]) => [language, Object.fromEntries(
+      entries(list).filter(([key, text]) => /^[ps]?\d+$/.test(key) && typeof text === 'string' && originalText(slots, key) !== undefined).map(([key, text]) => [key, clean(text, LIMITS.text)]),
+    )] as const).filter(([, list]) => Object.keys(list).length)
+    if (texts.length) own.texts = Object.fromEntries(texts)
+    const links = entries(from.links).filter(([key, link]) => (isElement(key) || (/^s\d+$/.test(key) && originalText(slots, key) !== undefined)) && typeof link === 'string' && link.length <= LIMITS.link && (isPage(link) ? /^page:\d+$/.test(link) && +link.slice(5) < pages : LINK.test(link)))
+    if (links.length) own.links = Object.fromEntries(links) as Record<string, string>
+    const pictures = entries(from.pictures).filter(([key, picture]) => isElement(key) && Object.hasOwn(images, String((picture as { id?: unknown } | null)?.id)))
+    if (pictures.length) own.pictures = Object.fromEntries(pictures.map(([key, picture]) => [key, { id: String((picture as { id: string }).id), alt: clean((picture as { alt?: unknown }).alt, LIMITS.alt) }]))
+    if (Object.keys(own).length) edits[id] = { sum: slots.sum, ...own }
+  }
+  return edits
 }
 
 // Moves a configuration to another framework, keeping what still applies.
@@ -147,7 +185,9 @@ export function validate(input: unknown): { config: Config | null; errors: Probl
     const blocks = list.filter((id): id is string => typeof id === 'string' && COMPONENT_IDS.includes(id))
     if (blocks.length !== list.length) wrong('unknownIds', { ids: list.filter((id) => !blocks.includes(id as string)).slice(0, 5).map((id) => String(id).slice(0, 40)).join(', ') })
     if (templateId === '' && !blocks.length) wrong('emptyPage')
-    return { path, name, templateId: known ? templateId : '', blocks }
+    const description = clean(given.description, LIMITS.about)
+    const translation = clean(given.translation, LIMITS.pageName)
+    return { path, name, templateId: known ? templateId : '', blocks, ...(description && { description }), ...(translation && { translation }) }
   })
 
   // ----- Components, themes and icons -----
@@ -209,6 +249,19 @@ export function validate(input: unknown): { config: Config | null; errors: Probl
       icon: config.selectedIcons.includes(icon) ? icon : '',
     }
   }
+
+  // ----- Content and publishing -----
+  if (raw.siteLanguages !== undefined) {
+    const list = Array.isArray(raw.siteLanguages) ? [...new Set(raw.siteLanguages)].filter((x): x is SiteLanguage => SITE_LANGUAGES.includes(x as SiteLanguage)) : []
+    if (list.length) config.siteLanguages = list
+    else fail('siteLanguages', 'choice')
+  }
+  config.siteUrl = String(raw.siteUrl ?? '').trim().replace(/\/+$/, '').slice(0, LIMITS.link)
+  if (config.siteUrl && !SITE_URL.test(config.siteUrl)) fail('siteUrl', 'url')
+  const images = raw.images && typeof raw.images === 'object' ? Object.entries(raw.images) : []
+  config.images = Object.fromEntries(images.filter(([id, data]) => /^[\da-f]{8}$/.test(id) && typeof data === 'string' && data.length <= LIMITS.imageSize && IMAGE.test(data)).slice(0, LIMITS.images))
+  for (const key of ['favicon', 'shareImage'] as const) config[key] = Object.hasOwn(config.images, String(raw[key])) ? String(raw[key]) : ''
+  config.edits = cleanEdits(raw.edits, config.pages.length, config.images)
 
   // Unknown IDs stay in the list so that the resolver can name them.
   config.deps = Array.isArray(raw.deps)

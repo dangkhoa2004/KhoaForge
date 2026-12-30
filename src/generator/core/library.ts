@@ -26,7 +26,7 @@ const units = (css: string) =>
     .replace(/(?<![\w.-])(\d*\.?\d+)[sld]?vw\b/g, '$1cqw')
 
 const indent = (css: string) => css.replace(/^(?=.)/gm, '  ')
-export const itemClass = (item: LibraryItem) => `kf${item.kind === 'component' ? ' kf-component' : ''} kf-${item.id}`
+export const itemClass = (item: LibraryItem) => `kf${item.kind === 'component' ? ' kf-component' : ''} kf-${item.id}${item.words ? ' kf-words' : ''}`
 // An item with a background and palette of its own was drawn for one set of colours. It keeps
 // them under every theme, or its texts could end up in the colour of what is behind them.
 const PINNED = PREVIEW_BASE.match(/:root \{([^}]*)\}/)![1].trim() + '\n  --on-accent: #120d21;'
@@ -78,14 +78,14 @@ const BASE = units(selectors(
     .replaceAll('#120d21', 'var(--on-accent)'),
 )).replace('min-height: var(--view-height, 100vh)', 'min-height: var(--item-height, var(--view-height, 100vh))')
 // `blocks` are the items that share a page with others.
-export function baseCss(items: LibraryItem[], { shaped = false, blocks = [] }: { shaped?: boolean; blocks?: LibraryItem[] } = {}) {
+export function baseCss(items: LibraryItem[], { shaped = false, blocks = [], lang = '', utilities: every = false }: { shaped?: boolean; blocks?: LibraryItem[]; lang?: string; utilities?: boolean } = {}) {
   const used = new Set(items.flatMap((item: LibraryItem) => [...classesOf(item)]))
-  const utilities = Object.entries(UTILITIES).filter(([name]) => used.has(name)).map(([name, css]) => `.${name} {\n  ${css}\n}`)
+  const utilities = Object.entries(UTILITIES).filter(([name]) => every || used.has(name)).map(([name, css]) => `.${name} {\n  ${css}\n}`)
   return `/* Defaults that every library item is designed on. They stop at the edge of the item. */
 @scope (.kf) {
 ${indent([':scope {\n  isolation: isolate;\n}', ...utilities, shaped ? shapeable(BASE) : BASE].join('\n'))}
 }
-${items.some((i: LibraryItem) => i.kind === 'component') ? `
+${every || items.some((i: LibraryItem) => i.kind === 'component') ? `
 /* Fixed parts and full-width units of a component stay inside its own box. */
 .kf-component {
   position: relative;
@@ -105,34 +105,44 @@ ${items.some((i: LibraryItem) => i.kind === 'component') ? `
 .page-blocks .kf-component:is(:hover, :focus-within) {
   z-index: 1;
 }
-${blocks.filter((i) => i.category === 'Background').map((i) => `/* Drawn behind its content, so it needs a height of its own. */\n.page-blocks .kf-${i.id} {\n  --item-height: var(--view-height);\n}\n`).join('')}` : ''}`
+${blocks.filter((i) => i.category === 'Background').map((i) => `/* Drawn behind its content, so it needs a height of its own. */\n.page-blocks .kf-${i.id} {\n  --item-height: var(--view-height);\n}\n`).join('')}` : ''}${items.some((i) => i.words) && lang ? `
+/* Until the script has put in the other language. */
+html:not([lang='${lang}']) .kf-words:not([data-language]) {
+  visibility: hidden;
 }
-export const planBase = ({ items, shaped, pages }: Pick<Plan, 'items' | 'shaped' | 'pages'>) => baseCss(items, { shaped, blocks: [...new Set(pages.flatMap((page) => page.blocks))] })
+` : ''}${items.some((i) => /\srole="link"/.test(i.html)) ? `
+/* Parts that lead to a page. */
+.kf [data-to] {
+  cursor: pointer;
+}
+` : ''}`
+}
+export const planBase = ({ items, shaped, pages, lang }: Pick<Plan, 'items' | 'shaped' | 'pages' | 'lang'>) => baseCss(items, { shaped, lang, blocks: [...new Set(pages.flatMap((page) => page.blocks))] })
 
 // ----- Behaviour -----
-const PROVIDED = ['document', 'view', 'addEventListener', 'removeEventListener', 'setTimeout', 'setInterval', 'requestAnimationFrame']
+const PROVIDED = ['document', 'view', 'addEventListener', 'removeEventListener', 'setTimeout', 'setInterval', 'requestAnimationFrame', 'siteText']
 export function itemJs(item: LibraryItem, { classic = false } = {}) {
   let code = item.js.replace(/^on(?=[a-z]+ = )/gm, 'view.on')
   if (item.kind === 'component')
     code = code.replace(/(?<![.\w$])innerWidth\b/g, 'document.body.clientWidth').replace(/(?<![.\w$])innerHeight\b/g, 'document.body.clientHeight')
   const used = PROVIDED.filter((name) => new RegExp(`(?<![.\\w$-])${name}\\b`).test(code))
   // The code keeps its own indentation, because some of its strings span several lines.
-  const run = `createPage(element, (${used.length ? `{ ${used.join(', ')} }` : ''}) => {\n${code}\n});\n`
+  const run = `createPage(element, (${used.length ? `{ ${used.join(', ')} }` : ''}) => {\n${code}\n}${item.words ? `, ${classic ? JSON.stringify(item.words) : 'words'}` : ''});\n`
   return classic
     ? `KhoaForge['${item.id}'] = (element) => ${run}`
-    : `import { createPage } from '../../library/page.js';\n\n// Starts the behaviour and returns a function that stops it.\nexport const mount = (element) => ${run}`
+    : `import { createPage } from '../../library/page.js';\n\n${item.words ? `// The same texts in the other language, by their place in the markup or in the script.\nconst words = ${JSON.stringify(item.words, null, 2)};\n\n` : ''}// Starts the behaviour and returns a function that stops it.\nexport const mount = (element) => ${run}`
 }
 
-export const pageJs = ({ classic = false } = {}) => `${classic ? '// The library items register themselves here.\nconst KhoaForge = {};\n\n' : ''}/**
+export const pageJs = ({ classic = false, lingual = false } = {}) => `${classic ? '// The library items register themselves here.\nconst KhoaForge = {};\n\n' : ''}/**
  * Runs the script of a library item as if its element were a whole page: document.querySelector
  * searches only inside the element, and document.body is the element. Every timer and listener
  * ends with the returned function, or when the element has left the page.
  *
  * @param {any} root
  * @param {(page: any) => void} run
- * @returns {() => void}
+${lingual ? ' * @param {Record<string, Record<string, string>>} [words]\n' : ''} * @returns {() => void}
  */
-${classic ? '' : 'export '}function createPage(root, run) {
+${classic ? '' : 'export '}function createPage(root, run${lingual ? ', words' : ''}) {
   // Without a layout engine, for example in a unit test, the markup alone is enough.
   if (!('IntersectionObserver' in globalThis)) return () => {};
 
@@ -142,19 +152,22 @@ ${classic ? '' : 'export '}function createPage(root, run) {
   const timers = new Set();
   const handlers = new Map();
   let started = false;
-
+${lingual ? `  // The texts in the language of the visitor, unless the markup already holds them.
+  const texts = words?.[document.documentElement.lang];
+  if (texts) translate(root, texts);
+` : ''}
   function stop() {
     if (signal.aborted) return;
     controller.abort();
     observer.disconnect();
     timers.forEach((id) => clearInterval(id));
-    if (!started) return;
+    if (!started${lingual ? ' && !texts' : ''}) return;
     // Back to the original markup, so that the item can start again.
     root.innerHTML = initial.html;
     root.className = initial.class;
     if (initial.style === null) root.removeAttribute('style');
     else root.setAttribute('style', initial.style);
-  }
+${lingual ? "    delete root.dataset.language;\n" : ''}  }
   const alive = () => {
     if (!root.isConnected) stop();
     return !signal.aborted;
@@ -223,7 +236,7 @@ ${classic ? '' : 'export '}function createPage(root, run) {
       return id;
     },
     requestAnimationFrame: (callback) => requestAnimationFrame((time) => alive() && callback(time)),
-  };
+${lingual ? '    siteText: (key, text) => texts?.[key] ?? text,\n' : ''}  };
 
   function start() {
     started = true;
@@ -242,4 +255,17 @@ ${classic ? '' : 'export '}function createPage(root, run) {
   else start();
   return stop;
 }
-`
+${lingual ? `
+// A number is the place of a text in the markup, and p with a number a placeholder.
+function translate(root, texts) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) if (walker.currentNode.nodeValue.trim()) nodes.push(walker.currentNode);
+  const elements = root.querySelectorAll('*');
+  for (const [key, text] of Object.entries(texts)) {
+    if (key[0] === 'p') elements[key.slice(1)].placeholder = text;
+    else if (nodes[key]) nodes[key].nodeValue = nodes[key].nodeValue.replace(nodes[key].nodeValue.trim(), () => text);
+  }
+  root.dataset.language = document.documentElement.lang;
+}
+` : ''}`

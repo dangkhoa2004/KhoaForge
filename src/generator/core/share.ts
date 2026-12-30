@@ -1,16 +1,16 @@
 import { FRAMEWORKS } from '../catalog/frameworks.ts'
 import { DEPENDENCIES } from '../catalog/dependencies.ts'
 import { BADGES } from '../catalog/badges.ts'
-import { COMPONENT_IDS, ICON_IDS, TEMPLATE_IDS } from '../catalog/library.ts'
+import { COMPONENT_IDS, COMPONENTS, ICON_IDS, TEMPLATE_IDS, TEMPLATES } from '../catalog/library.ts'
 import { CUSTOM_COLORS, THEME_IDS } from '../catalog/themes.ts'
-import type { BadgeOptions, Config, CustomTheme, FrameworkId, Page } from '../types.ts'
+import type { BadgeOptions, Config, CustomTheme, FrameworkId, ItemEdits, Page, SiteLanguage } from '../types.ts'
 import { defaultConfig, HOME, validate } from './validate.ts'
 
 export const SCHEMA = 2
 const TEXT: Record<string, keyof Config> = {
   framework: 'framework', version: 'version', language: 'language', pm: 'packageManager', name: 'name',
   description: 'description', v: 'projectVersion', author: 'author',
-  theme: 'defaultThemeId', color: 'iconColor',
+  theme: 'defaultThemeId', color: 'iconColor', site: 'siteUrl',
 }
 const NUMBERS: Record<string, keyof Config> = { size: 'iconSize', stroke: 'iconStroke' }
 type ListField = 'selectedComponents' | 'themeIds' | 'selectedIcons' | 'selectedBadges' | 'deps'
@@ -35,6 +35,8 @@ function readTheme(text: string) {
   return { id, colors: Object.fromEntries(CUSTOM_COLORS.map((c, i) => [c, '#' + codes[i]])), radius: Number(radius), font, name: name.join('|') } as CustomTheme
 }
 
+// Pictures are too large for a link.
+export const hasPictures = (config: Config) => !!config.favicon || !!config.shareImage || Object.values(config.edits).some((edits) => edits.pictures)
 // Only values that differ from the defaults, so links stay short.
 export function toParams(config: Config) {
   const defaults = defaultConfig(config.framework)
@@ -55,6 +57,16 @@ export function toParams(config: Config) {
     const changed = BADGE_KEYS.filter((k) => options?.[k] !== undefined && options[k] !== plain?.badgeOptions[id]?.[k])
     for (const key of changed) params.set(`badge.${id}.${key}`, options[key])
   }
+  if (config.siteLanguages.join() !== defaults.siteLanguages.join()) params.set('lang', config.siteLanguages.join())
+  config.pages.forEach(({ description, translation }, i) => {
+    if (description) params.set('about.' + i, description)
+    if (translation) params.set('alt.' + i, translation)
+  })
+  for (const [id, { sum, texts = {}, links = {} }] of Object.entries(config.edits)) {
+    const changes = [...Object.entries(texts).flatMap(([lang, list]) => Object.entries(list).map(([key, text]) => [`t.${id}.${lang}.${key}`, text])), ...Object.entries(links).map(([key, link]) => [`l.${id}.${key}`, link])]
+    if (changes.length && sum) params.set('s.' + id, sum)
+    for (const [key, value] of changes) params.set(key, value)
+  }
   return params
 }
 
@@ -74,7 +86,7 @@ export function fromParams(params: URLSearchParams): { config: Config | null; ig
   }
   const list = (short: string) => (params.get(short) === 'all' && [...(ALL[short] ?? [])]) || [...new Set((params.get(short) || '').split(',').filter(Boolean))].slice(0, 600)
 
-  for (const short of ['version', 'language', 'pm', 'name', 'description', 'v', 'author'])
+  for (const short of ['version', 'language', 'pm', 'name', 'description', 'v', 'author', 'site'])
     if (params.has(short)) {
       if (short === 'pm' && !raw.packageManager) ignored.add(short)
       else attempt(short, { [TEXT[short]]: params.get(short) })
@@ -86,6 +98,7 @@ export function fromParams(params: URLSearchParams): { config: Config | null; ig
   if (params.has('home')) page('home', ([home]) => [{ ...home, name: params.get('home')! }])
   for (const text of params.getAll('page').slice(0, 40)) page('page', (pages) => [...pages, readPage(text)])
   for (const text of params.getAll('own').slice(0, 10)) attempt('own', { customThemes: [...raw.customThemes, readTheme(text)] })
+  if (params.has('lang')) attempt('lang', { siteLanguages: params.get('lang')!.split(',') })
   // One unknown name does not discard the rest of a list.
   for (const short of ['components', 'themes', 'icons', 'badges'])
     if (params.has(short)) {
@@ -98,12 +111,24 @@ export function fromParams(params: URLSearchParams): { config: Config | null; ig
   for (const [short, key] of Object.entries(NUMBERS))
     if (params.has(short)) attempt(short, { [key]: Number(params.get(short)) })
   if (params.has('color')) attempt('color', { iconColor: params.get('color') })
-  for (const [key, value] of params) {
-    const [head, id, option] = key.split('.')
+  const edits: Record<string, ItemEdits> = {}
+  const wanted: [key: string, found: (kept: Config) => unknown][] = []
+  for (const [key, value] of [...params].slice(0, 3000)) {
+    const [head, id, option, last] = key.split('.')
     if (head === 'badge') {
       if (!raw.selectedBadges.includes(id) || !BADGE_KEYS.includes(option as keyof BadgeOptions)) ignored.add(key.slice(0, 40))
       else attempt(key, { badgeOptions: { ...raw.badgeOptions, [id]: { ...raw.badgeOptions[id], [option]: value } } })
-    } else if (!['schema', 'template', 'blocks', 'home', 'page', 'own'].includes(key) && !(key in TEXT) && !(key in NUMBERS) && !(key in LISTS)) ignored.add(key.slice(0, 40))
+    } else if (head === 'about' || head === 'alt') {
+      const field = head === 'about' ? 'description' : 'translation'
+      if (!raw.pages[+id]) ignored.add(key.slice(0, 40))
+      else raw.pages = raw.pages.map((x, i) => (i === +id ? { ...x, [field]: value } : x))
+    } else if (['t', 'l', 's'].includes(head) && id && Object.hasOwn(COMPONENTS, id) !== Object.hasOwn(TEMPLATES, id)) {
+      const own = (edits[id] ??= {})
+      if (head === 's') own.sum = value
+      else if (head === 'l') (own.links ??= {})[option] = value
+      else ((own.texts ??= {})[option as SiteLanguage] ??= {})[last] = value
+      if (head !== 's') wanted.push([key, ({ edits: kept }) => (head === 'l' ? kept[id]?.links?.[option] : kept[id]?.texts?.[option as SiteLanguage]?.[last]) !== undefined])
+    } else if (!['schema', 'lang', 'template', 'blocks', 'home', 'page', 'own'].includes(key) && !(key in TEXT) && !(key in NUMBERS) && !(key in LISTS)) ignored.add(key.slice(0, 40))
   }
   // Conflicting choices stay, because the form explains them. Impossible ones do not.
   raw.deps = list('deps').filter((id: string) => {
@@ -111,5 +136,8 @@ export function fromParams(params: URLSearchParams): { config: Config | null; ig
     if (!fine) ignored.add(id.slice(0, 40))
     return fine
   })
-  return { config: validate(raw).config, ignored: [...ignored] }
+  raw.edits = edits
+  const { config } = validate(raw)
+  for (const [key, found] of wanted) if (config && !found(config)) ignored.add(key.slice(0, 40))
+  return { config, ignored: [...ignored] }
 }

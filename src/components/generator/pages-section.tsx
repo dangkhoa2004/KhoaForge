@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState, type PointerEvent } from 'react'
 import { COMPONENTS, TEMPLATES } from '../../generator/catalog/library'
+import { movePages } from '../../generator/core/edits'
 import { LIMITS, slugify } from '../../generator/core/validate'
+import { LANGUAGE_NAMES } from '../../generator/generators/site'
 import { findItems, toggle } from '../../generator/search'
 import type { Page } from '../../generator/types'
 import { ask } from '../../lib/feedback'
@@ -34,11 +36,12 @@ export function PagesSection({ index, onIndex }: { index: number; onIndex: (inde
   }
   async function remove() {
     if (!(await ask(t('removePageAsk', page), { detail: t('removePageDetail'), yes: t('removePage'), no: t('cancel'), danger: true }))) return
-    change({ pages: pages.toSpliced(index, 1) })
+    change((c) => ({ pages: c.pages.toSpliced(index, 1), edits: movePages(c.edits, (i) => (i === index ? null : i > index ? i - 1 : i)) }), { whole: true })
     onIndex(index - 1)
   }
   function move(to: number) {
-    change({ pages: moved(pages, index, to) })
+    const order = moved([...pages.keys()], index, to)
+    change((c) => ({ pages: moved(c.pages, index, to), edits: movePages(c.edits, (i) => order.indexOf(i)) }), { whole: true })
     onIndex(to)
   }
   function rename(name: string) {
@@ -72,6 +75,16 @@ export function PagesSection({ index, onIndex }: { index: number; onIndex: (inde
             <input name="page.path" value={page.path} maxLength={LIMITS.path} autoComplete="off" spellCheck={false} aria-describedby="g-error-pages" aria-invalid={wrong(/path$/i)} onChange={(e) => edit({ path: e.target.value.replace(/^\/+/, '') })} />
           </label>
         )}
+        {config.siteLanguages.length > 1 && (
+          <label className="field">
+            {t('pageTranslation', { language: LANGUAGE_NAMES[config.siteLanguages[1]] })}
+            <input name="page.translation" value={page.translation ?? ''} placeholder={page.name} maxLength={LIMITS.pageName} autoComplete="off" onChange={(e) => edit({ translation: e.target.value })} />
+          </label>
+        )}
+        <label className="field g-wide">
+          {t('pageDescription')}
+          <input name="page.description" value={page.description ?? ''} placeholder={config.description} maxLength={LIMITS.about} autoComplete="off" onChange={(e) => edit({ description: e.target.value })} />
+        </label>
       </div>
       {index > 0 && (
         <div className="g-get">

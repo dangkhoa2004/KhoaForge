@@ -5,7 +5,8 @@ import { json, jsString, t, xml } from '../core/text.ts'
 import { badgeFile } from './badge.ts'
 import { iconFiles } from './icons.ts'
 import { blockImports, composed, itemFiles, itemPath, LEAD, markOf, navigationFile, pagePath, showcase, structureOf, themeFiles, titleOf, viewFiles } from './library.ts'
-import { commonFiles, describe, dockerStatic, FAVICON, packageJson, playwright, themeScript } from './node.ts'
+import { commonFiles, dockerStatic, early, packageJson, playwright, themeScript } from './node.ts'
+import { aboutOf, iconLink, label, metaTags, needsSite, publicFiles, word } from './site.ts'
 import { itemDir, writeStyles } from './styles.ts'
 
 const selector = (item: LibraryItem) => 'app-' + item.id
@@ -55,18 +56,19 @@ export default function generate(plan: Plan) {
   add('tsconfig.app.json', json({ extends: './tsconfig.json', compilerOptions: { outDir: './node_modules/.tmp/app', rootDir: './src', types: [] }, include: ['src/**/*.ts'], exclude: ['src/**/*.spec.ts'] }))
   if (has('vitest')) add('tsconfig.spec.json', json({ extends: './tsconfig.json', compilerOptions: { outDir: './node_modules/.tmp/spec', types: ['vitest/globals'] }, include: ['src/**/*.d.ts', 'src/**/*.spec.ts'] }))
   if (has('tailwind')) add('.postcssrc.json', json({ plugins: { '@tailwindcss/postcss': {} } }))
-  add('public/favicon.svg', FAVICON)
+  publicFiles(plan, 'public/')
   add('src/index.html', t`
 <!doctype html>
-<html lang="en">
+<html lang="${plan.lang}">
   <head>
     <meta charset="utf-8" />
     <title>${xml(config.name)}</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="${xml(describe(plan))}" />
-    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    ${multi && `<!-- Applies the saved theme before the first paint. -->\n<script>\n  ${themeScript(plan)}\n</script>`}
+    <meta name="description" content="${xml(aboutOf(plan, home))}" />
+    ${metaTags(plan, home)}
+    ${iconLink(plan, '')}
+    ${early(plan) && `<!-- Applies the saved ${multi ? 'theme' : 'language'} before the first paint. -->\n<script>\n  ${themeScript(plan)}\n</script>`}
   </head>
   <body>
     <app-root></app-root>
@@ -121,7 +123,7 @@ import { readTheme, setTheme, subscribe } from '../../themes/theme-store';
   selector: 'app-theme-switcher',
   template: \`
     <label class="app theme-switcher">
-      Theme
+      ${label(plan, 'theme')}
       <select class="input select" (change)="change($event)">
         @for (option of themes; track option.id) {
           <option [value]="option.id" [selected]="option.id === theme()">{{ option.name }}</option>
@@ -155,11 +157,11 @@ import { pages } from '../../config/navigation';
   selector: 'app-site-nav',
   imports: [RouterLink, RouterLinkActive],
   template: \`
-    <nav class="app site-nav" aria-label="Pages">
+    <nav class="app site-nav" aria-label="${word(plan, 'pages')}">
       <ul>
         @for (page of pages; track page.path) {
           <li>
-            <a [routerLink]="page.path" routerLinkActive ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">{{ page.name }}</a>
+            <a [routerLink]="page.path" routerLinkActive ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">${plan.lingual ? plan.config.siteLanguages.map((lang) => `<span lang="${lang}">{{ page.names.${lang} }}</span>`).join('') : '{{ page.name }}'}</a>
           </li>
         }
       </ul>
@@ -217,18 +219,32 @@ export const routes: Routes = [
   { path: '**', redirectTo: '' },
 ];
 `)
+  const site = needsSite(plan)
   add('src/app/app.ts', t`
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component${(menu || site) && ', inject'} } from '@angular/core';
+${menu && "import { Meta } from '@angular/platform-browser';"}
+import { ${menu && 'NavigationEnd, '}${(menu || site) && 'Router, '}RouterOutlet } from '@angular/router';
 ${menu && "import { SiteNav } from '../components/ui/site-nav';"}
 ${multi && "import { ThemeSwitcher } from '../components/ui/theme-switcher';"}
+${menu && "import { pages } from '../config/navigation';"}
+${site && "import { startSite } from '../library/site.js';"}
 
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet${menu && ', SiteNav'}${multi && ', ThemeSwitcher'}],
   template: \`<router-outlet />${menu && '<app-site-nav />'}${multi && '<app-theme-switcher />'}\`,
 })
-export class App {}
+export class App {${(menu || site) ? `
+  constructor() {
+    const router = inject(Router);${menu ? `
+    const meta = inject(Meta);
+    router.events.subscribe((event) => {
+      if (!(event instanceof NavigationEnd)) return;
+      const page = pages.find(({ path }) => path === event.urlAfterRedirects.replace(/[?#].*/, ''));
+      if (page) meta.updateTag({ name: 'description', content: page.description });
+    });` : ''}${site ? '\n    startSite((path: string) => router.navigateByUrl(path));' : ''}
+  }
+}` : '}'}
 `)
   add('src/main.ts', t`
 import { provideBrowserGlobalErrorListeners } from '@angular/core';
@@ -274,7 +290,7 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig([
   // Library scripts and markup are kept as they were designed.
-  globalIgnores(['dist', '.angular', 'src/{templates,components}/*/*.{js,html}', 'src/library/page.js'${has('playwright') && ", 'playwright-report', 'test-results'"}]),
+  globalIgnores(['dist', '.angular', 'src/{templates,components}/*/*.{js,html}', 'src/library/{page,site}.js'${has('playwright') && ", 'playwright-report', 'test-results'"}]),
   {
     files: ['**/*.ts'],
     extends: [js.configs.recommended, tseslint.configs.recommended, angular.configs.tsRecommended],

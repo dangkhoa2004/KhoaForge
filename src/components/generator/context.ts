@@ -2,7 +2,8 @@ import { createContext, use } from 'react'
 import type { Lang, Translate } from '../../generator/i18n'
 import type { BadgeOptions, Config, Problem, Resolution, Theme } from '../../generator/types'
 
-export type Change = (patch: Partial<Config> | ((config: Config) => Partial<Config>)) => void
+// `whole` keeps a change from joining the one before it in the history.
+export type Change = (patch: Partial<Config> | ((config: Config) => Partial<Config>), options?: { whole?: boolean }) => void
 export interface GeneratorState {
   lang: Lang
   t: Translate

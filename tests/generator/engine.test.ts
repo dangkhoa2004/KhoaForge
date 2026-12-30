@@ -4,19 +4,22 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { Script } from 'node:vm'
 import { BADGES } from '../../src/generator/catalog/badges.ts'
 import { DEPENDENCIES, dependenciesOf } from '../../src/generator/catalog/dependencies.ts'
 import { FRAMEWORKS } from '../../src/generator/catalog/frameworks.ts'
 import { PRESETS } from '../../src/generator/catalog/presets.ts'
 import { check, ConfigError, generateBadges, generateIcons, generateProject, renderItem, renderPreview } from '../../src/generator/core/generate.ts'
 import { fromParams, toParams } from '../../src/generator/core/share.ts'
-import { load, store } from '../../src/generator/core/storage.ts'
+import { applyEdits, currentText, movePages, pictureOf, setLink, setPicture, setText, slotsOf, textKeys } from '../../src/generator/core/edits.ts'
+import { generateItem, registryBase, registryItem } from '../../src/generator/core/item.ts'
+import { fromFile, load, store, toFile } from '../../src/generator/core/storage.ts'
 import { defaultConfig, slugify, switchFramework, validate } from '../../src/generator/core/validate.ts'
 import { safePath } from '../../src/generator/core/vfs.ts'
 import { buildZip, crc32 } from '../../src/generator/core/zip.ts'
 import { COMPONENT_IDS, COMPONENTS, ICON_IDS, iconOf, ICONS, TEMPLATE_IDS, TEMPLATES } from '../../src/generator/catalog/library.ts'
 import { newTheme, THEME_IDS, themeOf } from '../../src/generator/catalog/themes.ts'
-import { classesOf, itemCss, UTILITIES } from '../../src/generator/core/library.ts'
+import { classesOf, itemCss, itemJs, UTILITIES } from '../../src/generator/core/library.ts'
 import type { Config, CustomTheme, FrameworkId, PackageManager, Page, ProjectFile } from '../../src/generator/types.ts'
 
 type Result = { files: ProjectFile[] }
@@ -69,7 +72,7 @@ function assertPackages(result: Result) {
   const used = new Set<string>()
   for (const file of result.files.filter((f) => /\.(m?jsx?|m?tsx?|vue|svelte|astro|css)$/.test(f.path)))
     for (const [, name] of file.content.matchAll(/(?:from |import )'((?:@[^/']+\/)?[a-z][^/']*)/g)) {
-      if (name.startsWith('astro:')) continue
+      if (/^(astro|node):/.test(name)) continue
       used.add(name)
       assert(declared[name], `${file.path} imports ${name}`)
     }
@@ -415,13 +418,13 @@ test('storage keeps a valid configuration and ignores the rest', () => {
   const data: Record<string, string> = {}
   const storage = { getItem: (k: string) => data[k] ?? null, setItem: (k: string, v: string) => void (data[k] = v), removeItem: (k: string) => void delete data[k] }
   const config = valid(make('vue-vite', FULL))
-  assert(store(config, storage))
-  assert.deepEqual(load(storage), config)
+  assert(store(config, null, storage))
+  assert.deepEqual(load(storage), { config, project: null, waiting: null })
   data['khoaforge:generator'] = '{"schema":99}'
   assert.equal(load(storage), null)
   data['khoaforge:generator'] = '{oops'
   assert.equal(load(storage), null)
-  assert.equal(store(config, { ...storage, setItem() { throw Error('full') } }), false)
+  assert.equal(store(config, null, { ...storage, setItem() { throw Error('full') } }), false)
 })
 
 test('switching the framework keeps what still applies', () => {
@@ -445,4 +448,146 @@ test('the archive opens in an independent reader', async (t) => {
   const { stdout } = spawnSync(python, ['-I', '-c', code, zip], { encoding: 'utf8', maxBuffer: 1e8 })
   assert.deepEqual(JSON.parse(stdout), Object.fromEntries(result.files.map((f) => ['my-awesome-app/' + f.path, f.content])))
   assert.throws(() => buildZip('../x', []))
+})
+
+// ----- Content, languages, search engines, deployment -----
+const PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+const landing = TEMPLATES['saas-landing']
+const placeOf = (text: string) => String(slotsOf(landing).texts.findIndex((slot) => slot.value === text))
+const button = (() => {
+  const slots = slotsOf(landing)
+  return String(slots.elements.findIndex((e) => /^(a|button)$/.test(e.tag)))
+})()
+const EDITED = (() => {
+  let edits: Config['edits'] = {}
+  edits = setText(edits, landing, 'en', placeOf('Ship'), 'Deliver <b>"now"</b> {x}')
+  edits = setText(edits, landing, 'vi', placeOf('Ship'), 'Giao hàng')
+  edits = setLink(edits, landing, button, 'page:1')
+  return edits
+})()
+const CONTENT = {
+  pages: [{ ...page('', 'Home', 'saas-landing'), description: 'The first page', translation: 'Trang chủ' }, { ...page('about', 'About', ['faq-stack']), translation: 'Giới thiệu' }],
+  siteLanguages: ['en', 'vi'], siteUrl: 'https://example.com', edits: EDITED,
+}
+
+test('edited texts and links arrive in every framework, and markup in them stays text', async () => {
+  for (const id of IDS) {
+    const result = await generateProject(make(id, CONTENT))
+    assert.deepEqual(codes(make(id, CONTENT)), [], id)
+    const code = all(result)
+    assert(code.includes('Deliver') && code.includes('Giao hàng'), id)
+    assert(!code.includes('<b>"now"</b>'), id + ' keeps markup out')
+    assert(/data-to="[^"]*about(\.html)?"/.test(code), id + ' links to the page')
+    assertImports(result)
+  }
+})
+test('changes can be taken back, and follow their pages', () => {
+  const key = placeOf('Ship')
+  assert.deepEqual(setText({}, landing, 'en', key, 'Ship'), {}, 'the original text is no change')
+  const once = setText({}, landing, 'en', key, 'Send')
+  assert.equal(currentText(once[landing.id], slotsOf(landing), 'en', key), 'Send')
+  assert.deepEqual(setText(once, landing, 'en', key, null), {})
+  const linked = setLink({}, landing, button, 'page:2')
+  assert.equal(movePages(linked, (i) => i - 1)[landing.id].links![button], 'page:1')
+  assert.deepEqual(movePages(linked, (i) => (i === 2 ? null : i)), {}, 'the link goes with its page')
+  // Changes of a design that is different now would end up in the wrong places.
+  assert.deepEqual(valid(make('html', { edits: { [landing.id]: { ...once[landing.id], sum: 'old' } } })).edits, {})
+  assert.deepEqual(valid(make('html', { edits: { [landing.id]: { ...linked[landing.id], links: { [button]: 'javascript:alert(1)' } } } })).edits, {})
+})
+test('pictures become files, and an unknown one is left out', async () => {
+  const slots = slotsOf(TEMPLATES['aurum-watch'])
+  const area = slots.elements.findIndex((_, i) => pictureOf(slots, i) === i)
+  const id = crc32(new TextEncoder().encode(PIXEL)).toString(16).padStart(8, '0')
+  const watch = { pages: [page('', 'Home', 'aurum-watch')], images: { [id]: PIXEL }, favicon: id, shareImage: id, edits: setPicture({}, TEMPLATES['aurum-watch'], String(area), { id, alt: 'A watch' }) }
+  for (const framework of IDS) {
+    const result = await generateProject(make(framework, watch))
+    const pictures = result.files.filter((f) => f.binary)
+    assert(pictures.length >= 2, framework)
+    assert(all(result).includes('A watch'), framework)
+    // The archive holds the bytes of the picture and not its text.
+    const zip = Buffer.from(buildZip('x', pictures))
+    assert(zip.includes(Buffer.from(PIXEL.split(',')[1], 'base64')), framework)
+  }
+  assert.deepEqual(valid(make('html', { ...watch, images: {} })).edits, {})
+  assert.equal(valid(make('html', { ...watch, images: { [id]: 'data:text/html;base64,PGI+' } })).favicon, '')
+})
+test('two languages bring a switch, and one language brings nothing', async () => {
+  for (const id of IDS) {
+    const two = all(await generateProject(make(id, CONTENT)))
+    assert(two.includes('Tiếng Việt') && two.includes('Trang chủ'), id)
+    const one = all(await generateProject(make(id, { ...CONTENT, siteLanguages: ['en'] })))
+    assert(!one.includes('Tiếng Việt') && !one.includes('Giao hàng'), id)
+  }
+})
+test('search engines find every page, once the address is known', async () => {
+  for (const id of IDS) {
+    const result = await generateProject(make(id, CONTENT))
+    const find = (name: string) => result.files.find((f) => f.path.endsWith('/' + name) || f.path === name)
+    const map = find('sitemap.xml')
+    // Flutter keeps the address of a page after the #.
+    assert.equal(map?.content.includes('https://example.com/about'), id !== 'flutter-web', id)
+    assert(find('robots.txt')!.content.includes('Sitemap: https://example.com/sitemap.xml'), id)
+    assert(all(result).includes('The first page'), id)
+    const without = await generateProject(make(id, { ...CONTENT, siteUrl: '' }))
+    assert(!without.files.some((f) => f.path.endsWith('sitemap.xml')) && without.files.some((f) => f.path.endsWith('robots.txt')), id)
+  }
+  assert(codes(make('html', { siteUrl: 'example' })).includes('url'))
+})
+test('deployment files belong to the chosen hosts', async () => {
+  const hosts = { 'github-pages': '.github/workflows/pages.yml', vercel: 'vercel.json', netlify: 'netlify.toml' }
+  for (const id of IDS)
+    for (const [host, path] of Object.entries(hosts)) {
+      if (!dependenciesOf(id).includes(host)) continue
+      const result = await generateProject(make(id, { deps: [host] }))
+      assert.deepEqual(paths(result).filter((p) => Object.values(hosts).includes(p)), [path], id)
+      if (path.endsWith('.json')) JSON.parse(text(result, path))
+    }
+  assert(IDS.filter((id) => dependenciesOf(id).includes('github-pages')).length >= 9)
+})
+test('links and files bring content back', () => {
+  const config = valid(make('react-vite', CONTENT))
+  assert.deepEqual(valid(fromParams(toParams(config))!.config as Config), config)
+  assert.deepEqual(fromFile(toFile('My site', config)), { title: 'My site', config })
+  for (const broken of ['', '{}', '[]', 'null', '{"type":"khoaforge-project"}']) assert.equal(fromFile(broken), null, broken)
+})
+test('text of any kind does not break the scripts of an item', async () => {
+  for (const item of [...Object.values(COMPONENTS), ...Object.values(TEMPLATES)]) {
+    const slots = slotsOf(item)
+    const texts = Object.fromEntries([...textKeys(slots), ...slots.phrases.map((_, i) => 's' + i)].map((key) => [key, `'"\`\${x}\\</script>{y} ${key}`]))
+    const edited = applyEdits(item, { texts: { en: texts } }, { languages: ['en'], pageAddress: () => './', picture: () => '' })
+    if (edited.js) assert.doesNotThrow(() => new Script(itemJs(edited, { classic: true })), item.id)
+  }
+})
+
+// ----- One item on its own -----
+test('every item comes on its own for every framework', async () => {
+  for (const id of IDS)
+    for (const name of ['holo-card', 'saas-landing', ...COMPONENT_IDS.filter((c) => !COMPONENTS[c].js).slice(0, 1)])
+      for (const language of FRAMEWORKS[id].languages.length > 1 ? (['typescript', 'javascript'] as const) : (['typescript'] as const)) {
+        const code = await generateItem(name, id, language)
+        assertImports(code)
+        assert(code.files.some((f) => f.path === code.main && f.path.includes(id === 'html' ? 'index.html' : '')), `${id} ${name}`)
+        // Nothing of the project around it, and none of the page that it was generated with.
+        assert(!code.files.some((f) => /package\.json|README|themes?\.css|app\.css|favicon/.test(f.path)), `${id} ${name}`)
+        if (name !== 'saas-landing') assert(!all(code).includes('saas-landing') && !all(code).includes('SaasLanding'), `${id} ${name}`)
+        assert(id === 'html' || code.usage, id)
+      }
+})
+test('the registry has one entry for each design, as shadcn expects it', async () => {
+  const base = await registryBase()
+  const shared = new Set(base.files.map((f) => f.target))
+  assert(shared.has('components/khoaforge/library/base.css'))
+  for (const id of [...COMPONENT_IDS, ...TEMPLATE_IDS]) {
+    const entry = await registryItem(id)
+    assert.equal(entry.name, id)
+    assert.deepEqual(entry.registryDependencies, ['https://dangkhoa2004.github.io/KhoaForge/r/base.json'])
+    const own = new Set(entry.files.map((f) => f.target))
+    for (const file of entry.files) {
+      assert(file.target.startsWith(`components/khoaforge/${id}/`) && file.content, file.target)
+      for (const [, target] of file.content.matchAll(/(?:from |import )'(\.[^']+)'/g)) {
+        const at = new URL(target, 'http://x/' + file.target).pathname.slice(1)
+        assert(['', '.ts', '.tsx'].some((end) => own.has(at + end) || shared.has(at + end)), `${file.target} imports ${target}`)
+      }
+    }
+  }
 })

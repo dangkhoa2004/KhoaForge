@@ -47,7 +47,7 @@ Hai lệnh cuối cần `npx playwright install chromium`, hoặc đặt `CHANNE
 | Khu vực | Thao tác |
 | --- | --- |
 | `/components/` | Lọc theo danh mục, tag, từ khóa và thứ tự. Ctrl/Cmd + K mở tìm kiếm toàn thư viện. |
-| `/component/glass-dashboard/` | Thử đổi tuần, kích thước, nền preview. Copy Code lấy tài liệu HTML hoàn chỉnh. Copy All kèm thông tin và hướng dẫn. |
+| `/component/glass-dashboard/` | Thử đổi tuần, kích thước, nền preview. Copy Code lấy tài liệu HTML hoàn chỉnh. Copy All kèm thông tin và hướng dẫn. Các tab React, Vue, Svelte, Angular… lấy riêng mẫu này cho dự án có sẵn, kèm lệnh `npx shadcn add` cho React. |
 | `/icons/` | Rê chuột hoặc nhấn để xem hoạt ảnh, chọn kiểu hoạt ảnh. Copy động lấy SVG kèm CSS chuyển động. |
 | `/badges/` | Tìm theo tên trong 500 badge, xem trước và nhấn vào thẻ để sao chép Markdown. |
 | `/generator/` | Tạo dự án frontend hoàn chỉnh và tải về dạng ZIP. |
@@ -61,8 +61,12 @@ Mở `/generator/` để tạo dự án frontend chạy được ngay. Mọi th�
 
 1. Đặt tên dự án, chọn framework, ngôn ngữ và trình quản lý gói.
 2. Tạo một hoặc nhiều trang. Mỗi trang dùng một template hoặc được ghép từ component. Nếu cần, chọn thêm component, theme, icon, badge và dependency.
-3. Xem trước giao diện và mã nguồn, rồi nhấn **Generate ZIP**.
-4. Giải nén và làm theo README trong dự án, ví dụ `npm install` rồi `npm run dev`.
+3. Nhấn **Sửa nội dung** rồi nhấn vào chữ, hình hoặc nút trong bản xem trước để đổi chữ, thay ảnh, chọn trang mà nút sẽ mở.
+4. Nếu cần, thêm ngôn ngữ thứ hai, mô tả trang, favicon, ảnh chia sẻ và cấu hình GitHub Pages, Vercel hoặc Netlify.
+5. Xem mã nguồn, rồi nhấn **Generate ZIP**.
+6. Giải nén và làm theo README trong dự án, ví dụ `npm install` rồi `npm run dev`.
+
+Ctrl+Z hoàn tác, Ctrl+Shift+Z làm lại. **Dự án của tôi** lưu nhiều dự án trong trình duyệt, nhân bản, xuất và nhập tệp.
 
 | Nhóm | Framework |
 | --- | --- |

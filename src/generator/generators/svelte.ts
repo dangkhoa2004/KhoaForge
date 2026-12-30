@@ -6,12 +6,13 @@ import { badgeFile } from './badge.ts'
 import { iconFiles } from './icons.ts'
 import { blockImports, itemFiles, itemPath, navigationFile, showcase, TAGS, themeFiles, viewFiles } from './library.ts'
 import { projectModule, tasks, VITE_URL } from './node.ts'
+import { label, word } from './site.ts'
 
 export function svelteFiles(plan: Plan) {
   const { add, has, ts, T, multi } = plan
   const kit = plan.config.framework === 'sveltekit'
   const lang = ts ? ' lang="ts"' : ''
-  const home = kit ? '<a href="/">Back to the page</a>' : '<a href={import.meta.env.BASE_URL}>Back to the page</a>'
+  const home = kit ? '<a href="./">Back to the page</a>' : '<a href={import.meta.env.BASE_URL}>Back to the page</a>'
   projectModule(plan)
   iconFiles(plan)
   badgeFile(plan)
@@ -25,11 +26,11 @@ export function svelteFiles(plan: Plan) {
   ${!kit && '\nconst base = import.meta.env.BASE_URL.slice(0, -1);\nconst current = window.location.pathname.slice(base.length);'}
 </script>
 
-<nav class="app site-nav" aria-label="Pages">
+<nav class="app site-nav" aria-label="${word(plan, 'pages')}">
   <ul>
-    {#each pages as { path, name } (path)}
+    {#each pages as { path, ${plan.lingual ? 'names' : 'name'} } (path)}
       <li>
-        <a href={${kit ? 'path' : 'base + path'}} aria-current={path === ${kit ? 'page.url.pathname' : 'current'} ? 'page' : undefined}>{name}</a>
+        <a href={${kit ? "path.slice(1) || './'" : 'base + path'}} aria-current={path === ${kit ? 'page.route.id' : 'current'} ? 'page' : undefined}>${plan.lingual ? '{#each Object.entries(names) as [lang, text] (lang)}<span {lang}>{text}</span>{/each}' : '{name}'}</a>
       </li>
     {/each}
   </ul>
@@ -60,7 +61,7 @@ export function svelteFiles(plan: Plan) {
 </script>
 
 <label class="app theme-switcher">
-  Theme
+  ${label(plan, 'theme')}
   <select
     class="input select"
     value={theme}

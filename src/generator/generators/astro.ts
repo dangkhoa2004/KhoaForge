@@ -1,10 +1,11 @@
 import type { LibraryItem, Plan } from '../types.ts'
-import { templateHtml } from '../core/markup.ts'
+import { entities, templateHtml } from '../core/markup.ts'
 import { t } from '../core/text.ts'
 import { badgeFile } from './badge.ts'
 import { iconFiles } from './icons.ts'
 import { blockImports, itemFiles, itemPath, navigationFile, pagePath, showcase, structureOf, TAGS, viewFiles } from './library.ts'
-import { commonFiles, dockerStatic, FAVICON, packageJson, playwright, projectModule, themeConfig, themeScript } from './node.ts'
+import { commonFiles, dockerStatic, early, packageJson, playwright, projectModule, themeConfig, themeScript } from './node.ts'
+import { aboutOf, iconLink, label, metaTags, needsSite, publicFiles, word } from './site.ts'
 import { itemDir, writeStyles } from './styles.ts'
 
 export default function generate(plan: Plan) {
@@ -19,6 +20,9 @@ export default defineConfig({
   // Library markup relies on the white space between inline elements.
   compressHTML: false,
   ${has('tailwind') && 'vite: { plugins: [tailwindcss()] },'}
+  ${has('github-pages') && "// The workflow for GitHub Pages sets the folder that the site is served from.\nbase: process.env.BASE_PATH || '/',"}
+  // Files such as blog.html, so that an address needs no slash at the end.
+  build: { format: 'file' },
 });
 `)
   if (ts) add('tsconfig.json', t`
@@ -29,7 +33,7 @@ export default defineConfig({
   "exclude": ["dist"]
 }
 `)
-  add('public/favicon.svg', FAVICON)
+  publicFiles(plan, 'public/')
   writeStyles(plan, 'src/style.css')
   projectModule(plan)
   iconFiles(plan)
@@ -58,7 +62,7 @@ import { defaultTheme, themes } from '../../themes/theme-config';
 ---
 
 <label class="app theme-switcher">
-  Theme
+  ${label(plan, 'theme')}
   <select class="input select" data-theme-select>
     {themes.map(({ id, name }) => <option value={id} selected={id === defaultTheme}>{name}</option>)}
   </select>
@@ -90,13 +94,13 @@ import { defaultTheme, themes } from '../../themes/theme-config';
 ---
 import { pages } from '../../config/navigation';
 
-// Depending on the host, an address ends with a slash.
-const current = Astro.url.pathname.replace(/(.)\/$/, '$1');
+${plan.ts && 'interface Props {\n  path: string;\n}\n'}
+const { path: current } = Astro.props;
 ---
 
-<nav class="app site-nav" aria-label="Pages">
+<nav class="app site-nav" aria-label="${word(plan, 'pages')}">
   <ul>
-    {pages.map(({ path, name }) => <li><a href={path} aria-current={path === current ? 'page' : undefined}>{name}</a></li>)}
+    {pages.map(({ path, ${plan.lingual ? 'names' : 'name'} }) => <li><a href={path.slice(1) || './'} aria-current={path === current ? 'page' : undefined}>${plan.lingual ? '{Object.entries(names).map(([lang, text]) => <span lang={lang}>{text}</span>)}' : '{name}'}</a></li>)}
   </ul>
 </nav>
 `)
@@ -114,38 +118,45 @@ ${blockImports(page, (c) => `import ${c.component} from '${itemPath(c, '../', '.
 import '../style.css';
 ${menu && "import SiteNav from '../components/ui/SiteNav.astro';"}
 ${multi && "import ThemeSwitcher from '../components/ui/ThemeSwitcher.astro';"}
-${menu && "import { pageTitle } from '../config/navigation';"}
-import { project } from '../config/project';
-${multi && `\n// Applies the saved theme before the first paint.\nconst themeScript = \`${themeScript(plan)}\`;`}
+${menu && "import { pageDescription, pageTitle } from '../config/navigation';"}
+${!menu && "import { project } from '../config/project';"}
+${menu && `\n${plan.ts ? 'interface Props {\n  path: string;\n}\n\n' : ''}const { path } = Astro.props;`}
+${early(plan) && `\n// Applies the saved ${multi ? 'theme' : 'language'} before the first paint.\nconst themeScript = \`${themeScript(plan)}\`;`}
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="${plan.lang}">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    ${iconLink(plan, '')}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={project.description} />
-    <title>{${menu ? 'pageTitle(Astro.url.pathname)' : 'project.name'}}</title>
-    ${multi && '<script is:inline set:html={themeScript} />'}
+    ${menu
+    ? `<meta name="description" content={pageDescription(path)} />
+<meta property="og:title" content={pageTitle(path)} />
+<meta property="og:description" content={pageDescription(path)} />${plan.config.siteUrl ? `\n<meta property="og:url" content={'${plan.config.siteUrl}' + path} />` : ''}
+${metaTags(plan, plan.home).split('\n').filter((line) => !/og:(title|description|url)/.test(line)).join('\n')}`
+    : `<meta name="description" content="${entities(aboutOf(plan, plan.home))}" />\n${metaTags(plan, plan.home).replace(/[{}]/g, (c) => `&#${c.charCodeAt(0)};`)}`}
+    <title>{${menu ? 'pageTitle(path)' : 'project.name'}}</title>
+    ${early(plan) && '<script is:inline set:html={themeScript} />'}
   </head>
   <body>
     <slot />
-    ${menu && '<SiteNav />'}
+    ${menu && '<SiteNav path={path} />'}
     ${multi && '<ThemeSwitcher />'}
+    ${needsSite(plan) && "<script>\n  import { startSite } from '../library/site.js';\n\n  startSite();\n</script>"}
   </body>
 </html>
 `)
-  const page = (path: string, imports: (string | false)[], body: string) => add(`src/pages/${path}.astro`, `---\n${imports.filter(Boolean).join('\n')}\n---\n\n<Layout>\n${body.replace(/^(?=.)/gm, '  ')}\n</Layout>\n`)
+  const page = (path: string, address: string, imports: (string | false)[], body: string) => add(`src/pages/${path}.astro`, `---\n${imports.filter(Boolean).join('\n')}\n---\n\n<Layout${menu ? ` path="${address}"` : ''}>\n${body.replace(/^(?=.)/gm, '  ')}\n</Layout>\n`)
   const layout = "import Layout from '../layouts/Layout.astro';"
-  for (const p of plan.pages) page(p.path || 'index', [layout, `import ${p.view} from '${pagePath(p, '../', '.astro')}';`], `<${p.view} />`)
+  for (const p of plan.pages) page(p.path || 'index', '/' + p.path, [layout, `import ${p.view} from '${pagePath(p, '../', '.astro')}';`], `<${p.view} />`)
   if (plan.showcase)
-    page('library', [
+    page('library', '/library', [
       badges.length > 0 && "import Badge from '../components/ui/Badge.astro';",
       icons.length > 0 && "import Icon from '../components/ui/Icon.astro';",
       ...components.map((c) => `import ${c.component} from '${itemPath(c, '../', '.astro')}';`),
       layout,
-    ], showcase(plan, { ...TAGS, home: '<a href="/">Back to the page</a>' }))
+    ], showcase(plan, { ...TAGS, home: '<a href="./">Back to the page</a>' }))
   if (has('eslint'))
     add('eslint.config.js', t`
 import js from '@eslint/js';
@@ -156,7 +167,7 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig([
   // Library scripts are kept as they were designed.
-  globalIgnores(['dist', '.astro', 'src/{templates,components}/*/*.js', 'src/library/page.js'${has('playwright') && ", 'playwright-report', 'test-results'"}]),
+  globalIgnores(['dist', '.astro', 'src/{templates,components}/*/*.js', 'src/library/{page,site}.js'${has('playwright') && ", 'playwright-report', 'test-results'"}]),
   js.configs.recommended,
   tseslint.configs.recommended,
   astro.configs.recommended,

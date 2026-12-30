@@ -4,6 +4,7 @@ import { markOf, pagePath, structureOf } from './library.ts'
 import { commonFiles, hasExamples, packageJson, viteFiles, viteHtml } from './node.ts'
 import { writeStyles } from './styles.ts'
 import { vueFiles } from './vue.ts'
+import { needsSite, word } from './site.ts'
 
 export default function generate(plan: Plan) {
   const { add, has, ts, x, multi, menu, home, themes, defaultTheme, showcase } = plan
@@ -48,7 +49,7 @@ createApp(App)${has('pinia') && '.use(createPinia())'}${has('tanstack-query') &&
   if (router) {
     add(`src/router.${x}`, t`
 import { createRouter, createWebHistory } from 'vue-router';
-${menu && "import { pageTitle } from './config/navigation';"}
+${menu && "import { pageDescription, pageTitle } from './config/navigation';"}
 import ${home.view} from '${pagePath(home, './', '.vue')}';
 
 export const router = createRouter({
@@ -64,27 +65,37 @@ export const router = createRouter({
   scrollBehavior: (to, _from, saved) => saved ?? (to.hash ? { el: to.hash } : { top: 0 }),
 });
 
-${menu && 'router.afterEach((to) => {\n  document.title = pageTitle(to.path);\n});'}
+${menu && 'router.afterEach((to) => {\n  document.title = pageTitle(to.path);\n  document.querySelector(\'meta[name="description"]\')?.setAttribute(\'content\', pageDescription(to.path));\n});'}
 `)
     add('src/NotFound.vue', t`
 <template>
   <main class="app wrap">
-    <h1>Page not found</h1>
-    <RouterLink to="/">Back to the page</RouterLink>
+    <h1>${word(plan, 'missing')}</h1>
+    <RouterLink to="/">${word(plan, 'back')}</RouterLink>
   </main>
 </template>
 `)
   }
   const pages = present([showcase && ['library', 'Library'], plan.examples && ['examples', 'Examples']])
+  const site = needsSite(plan)
   add('src/App.vue', t`
-${(!router || multi || menu) && t`
+${(!router || multi || menu || site) && t`
 <script setup${lang}>
+${site && "import { onMounted, onScopeDispose } from 'vue';"}
+${site && router && "import { useRouter } from 'vue-router';"}
 ${menu && "import SiteNav from './components/ui/SiteNav.vue';"}
 ${multi && "import ThemeSwitcher from './components/ui/ThemeSwitcher.vue';"}
 ${!router && plan.examples && "import Examples from './examples/Examples.vue';"}
 ${!router && `import ${home.view} from '${pagePath(home, './', '.vue')}';`}
+${site && "import { startSite } from './library/site.js';"}
 ${!router && showcase && "import Library from './views/Library.vue';"}
 ${!router && pages.length > 0 && '\nconst path = window.location.pathname.slice(import.meta.env.BASE_URL.length);'}
+${site && `
+${router ? 'const router = useRouter();\n' : ''}let stop${plan.T(': (() => void) | undefined')};
+onMounted(() => {
+  stop = startSite(${router ? '(path) => router.push(path)' : ''});
+});
+onScopeDispose(() => stop?.());`}
 </script>
 `}
 
@@ -124,7 +135,7 @@ ${ts && "import tseslint from 'typescript-eslint';"}
 
 export default defineConfig([
   // Library scripts are kept as they were designed.
-  globalIgnores(['dist', 'coverage', 'src/{templates,components}/*/*.js', 'src/library/page.js'${has('playwright') && ", 'playwright-report', 'test-results'"}]),
+  globalIgnores(['dist', 'coverage', 'src/{templates,components}/*/*.js', 'src/library/{page,site}.js'${has('playwright') && ", 'playwright-report', 'test-results'"}]),
   js.configs.recommended,
   ${ts && 'tseslint.configs.recommended,'}
   pluginVue.configs['flat/essential'],

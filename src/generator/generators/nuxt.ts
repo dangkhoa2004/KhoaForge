@@ -1,7 +1,8 @@
 import type { Plan } from '../types.ts'
 import { t } from '../core/text.ts'
 import { pagePath, structureOf } from './library.ts'
-import { commonFiles, describe, dockerBuild, dockerIgnore, FAVICON, hasExamples, packageJson, playwright, themeScript } from './node.ts'
+import { aboutOf, faviconOf, metaOf, needsSite, publicFiles } from './site.ts'
+import { commonFiles, dockerBuild, dockerIgnore, early, hasExamples, packageJson, playwright, themeScript } from './node.ts'
 import { CATALOG } from '../catalog/versions.ts'
 import { jsString } from '../core/text.ts'
 import { writeStyles } from './styles.ts'
@@ -12,9 +13,10 @@ export default function generate(plan: Plan) {
   const lang = ts ? ' lang="ts"' : ''
   plan.examples = hasExamples(plan)
   packageJson(plan, {
-    dev: 'nuxt dev', build: 'nuxt build', preview: 'nuxt preview', postinstall: 'nuxt prepare',
+    dev: 'nuxt dev', build: 'nuxt build', ...(has('github-pages') && { generate: 'nuxt generate' }), preview: 'nuxt preview', postinstall: 'nuxt prepare',
     ...(ts && { typecheck: 'nuxt typecheck' }),
   })
+  const icon = faviconOf(plan)
   const modules = [has('pinia') && "'@pinia/nuxt'", has('eslint') && "'@nuxt/eslint'"].filter(Boolean)
   add(`nuxt.config.${plan.x}`, t`
 ${has('tailwind') && "import tailwindcss from '@tailwindcss/vite';\n"}
@@ -30,13 +32,17 @@ export default defineNuxtConfig({
   vue: { compilerOptions: { whitespace: 'preserve' } },
   ${ts && 'typescript: { tsConfig: { compilerOptions: { allowJs: true } } },'}
   ${has('tailwind') && 'vite: { plugins: [tailwindcss()] },'}
+  ${has('github-pages') ? '// One page at a time, because Windows locks files that are written twice. Files such as blog.html,\n// so that an address needs no slash at the end.\nnitro: { prerender: { concurrency: 1, autoSubfolderIndex: false } },' : '// One page at a time, because Windows locks files that are written twice.\nnitro: { prerender: { concurrency: 1 } },'}
   app: {
     head: {
-      htmlAttrs: { lang: 'en' },
+      ${!plan.lingual && `htmlAttrs: { lang: '${plan.lang}' },`}
       title: ${jsString(config.name)},
-      meta: [{ name: 'description', content: ${jsString(describe(plan))} }],
-      link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
-      ${multi && `// Applies the saved theme before the first paint.\nscript: [{ innerHTML: \`${themeScript(plan)}\` }],`}
+      meta: [
+        { name: 'description', content: ${jsString(aboutOf(plan, plan.home))} },
+        ${metaOf(plan, plan.home).map(([kind, name, content]) => `{ ${kind}: '${name}', content: ${jsString(content)} },`).join('\n')}
+      ],
+      link: [{ rel: 'icon', type: '${icon.type}', href: ${has('github-pages') ? "`${process.env.NUXT_APP_BASE_URL ?? '/'}" + icon.path + '`' : `'/${icon.path}'`} }],
+      ${early(plan) && `// Applies the saved ${multi ? 'theme' : 'language'} before the first paint.\nscript: [{ innerHTML: \`${themeScript(plan)}\` }],`}
     },
   },
 });
@@ -53,15 +59,31 @@ export default defineNuxtConfig({
   ]
 }
 `)
-  add('public/favicon.svg', FAVICON)
+  publicFiles(plan, 'public/')
   writeStyles(plan, 'src/style.css')
   vueFiles(plan)
   add('src/app.vue', t`
-${(multi || menu) && t`
+${(multi || menu || needsSite(plan)) && t`
 <script setup${lang}>
 ${menu && "import SiteNav from './components/ui/SiteNav.vue';"}
 ${multi && "import ThemeSwitcher from './components/ui/ThemeSwitcher.vue';"}
-${menu && "import { pageTitle } from './config/navigation';\n\nconst route = useRoute();\nuseHead({ title: () => pageTitle(route.path) });"}
+${menu && "import { pageDescription, pageTitle } from './config/navigation';"}
+${needsSite(plan) && "import { startSite } from './library/site.js';"}
+
+${menu && `const route = useRoute();
+useHead({ title: () => pageTitle(route.path) });
+useSeoMeta({
+  description: () => pageDescription(route.path),
+  ogTitle: () => pageTitle(route.path),
+  ogDescription: () => pageDescription(route.path),${plan.config.siteUrl ? `\n  ogUrl: () => '${plan.config.siteUrl}' + route.path,` : ''}
+});`}
+${plan.lingual && `// The browser may have applied another language already.
+useHead({ htmlAttrs: { lang: import.meta.client ? document.documentElement.lang : '${plan.lang}' } });`}
+${needsSite(plan) && `let stop${plan.T(': (() => void) | undefined')};
+onMounted(() => {
+  stop = startSite((path) => navigateTo(path));
+});
+onScopeDispose(() => stop?.());`}
 </script>
 `}
 
@@ -81,7 +103,7 @@ import withNuxt from './.nuxt/eslint.config.mjs';
 
 export default withNuxt(
   // Library scripts and markup are kept as they were designed.
-  { ignores: ['src/{templates,components}/*/*.js', 'src/library/page.js'${has('playwright') && ", 'playwright-report/**', 'test-results/**'"}] },
+  { ignores: ['src/{templates,components}/*/*.js', 'src/library/{page,site}.js'${has('playwright') && ", 'playwright-report/**', 'test-results/**'"}] },
   {
     files: ['src/{templates,components}/*/*.vue'],
     rules: { 'vue/attributes-order': 'off', 'vue/html-self-closing': 'off', 'vue/multi-word-component-names': 'off' },

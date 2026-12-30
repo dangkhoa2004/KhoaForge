@@ -117,7 +117,7 @@ export const badgesCss = () => t`
 `
 
 // The project's own pages. Scoped, so that nothing leaks into the library items and back.
-const appRules = ({ badges, multi, menu, showcase, examples }: Plan) => t`
+const appRules = ({ badges, multi, menu, showcase, examples, lingual }: Plan) => t`
 * {
   box-sizing: border-box;
 }
@@ -202,7 +202,7 @@ ${badges.length > 0 && `.badge-row {
   gap: var(--space-3);
 }`}
 ${examples && EXAMPLES_CSS}
-${menu && MENU_CSS(multi)}
+${menu && MENU_CSS(multi || lingual)}
 ${multi && `:scope.theme-switcher {
   position: fixed;
   z-index: 50;
@@ -224,6 +224,31 @@ ${multi && `:scope.theme-switcher {
   border: 0;
   border-radius: 999px;
 }`}
+${lingual && `:scope.language-switcher {
+  position: fixed;
+  z-index: 50;
+  right: var(--space-4);
+  bottom: calc(var(--space-4)${multi ? ' + 3.5rem' : ''});
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+:scope.language-switcher:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}${multi ? `
+/* Opposite the theme switcher. */
+@media (width < 48rem) {
+  :scope.language-switcher {
+    right: auto;
+    bottom: var(--space-4);
+    left: var(--space-4);
+  }
+}` : ''}`}
 `
 export const appCss = (plan: Plan) => `body {
   margin: 0;
@@ -240,6 +265,11 @@ ${plan.icons.length ? `
   height: var(--icon-size);
   color: var(--icon-color);
   stroke-width: var(--icon-stroke);
+}
+` : ''}${plan.lingual ? `
+/* Names that are written in every language show the one of the page. */
+${plan.config.siteLanguages.map((lang) => `html:not([lang='${lang}']) .app span[lang='${lang}']`).join(',\n')} {
+  display: none;
 }
 ` : ''}`
 

@@ -10,6 +10,7 @@ import { delimiter, dirname, join, resolve } from 'node:path'
 import { PACKAGE_MANAGERS } from '../src/generator/catalog/versions.ts'
 import { generateProject } from '../src/generator/core/generate.ts'
 import { TEMPLATE_IDS } from '../src/generator/catalog/library.ts'
+import { bytesOf } from '../src/generator/core/zip.ts'
 import type { Config, FrameworkId, ProjectFile } from '../src/generator/types.ts'
 import { configOf, MATRIX } from './matrix.ts'
 
@@ -21,7 +22,7 @@ async function writeFiles(files: ProjectFile[], dir: string) {
   for (const file of files) {
     const path = join(dir, file.path)
     await mkdir(dirname(path), { recursive: true })
-    await writeFile(path, file.content)
+    await writeFile(path, file.binary ? bytesOf(file.content) : file.content)
   }
 }
 
