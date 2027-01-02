@@ -13,7 +13,7 @@ import { Logo } from './logo'
 import { Notifications } from './notifications'
 import { Search } from './search'
 
-const MAIN = [['/templates/', 'Templates'], ['/components/', 'Components'], ['/themes/', 'Themes'], ['/icons/', 'Icons'], ['/badges/', 'Badges'], ['/generator/', 'Generator'], ['/docs/', 'Docs']] as const
+const MAIN = [['/templates/', 'Templates'], ['/components/', 'Components'], ['/themes/', 'Themes'], ['/icons/', 'Icons'], ['/logos/', 'Logos'], ['/badges/', 'Badges'], ['/generator/', 'Generator'], ['/docs/', 'Docs']] as const
 const OWN = [['/profile/', 'Hồ sơ & cài đặt'], ['/bookmarks/', 'Đã lưu']] as const
 
 // The page a visitor is on, as the header names it: a single design belongs to its list.

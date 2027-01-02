@@ -5,7 +5,7 @@ import { pageURL } from '../lib/site'
 
 export const dynamic = 'force-static'
 // Without the pages that need an account.
-const PAGES = ['/', '/templates/', '/components/', '/themes/', '/icons/', '/badges/', '/docs/', '/privacy/', '/terms/', '/licenses/']
+const PAGES = ['/', '/templates/', '/components/', '/themes/', '/icons/', '/logos/', '/badges/', '/docs/', '/privacy/', '/terms/', '/licenses/']
 export default function sitemap(): MetadataRoute.Sitemap {
   return [...PAGES, ...CATEGORIES.map(categoryPath), ...ALL.map(itemPath)].map((path) => ({ url: pageURL(path) }))
 }

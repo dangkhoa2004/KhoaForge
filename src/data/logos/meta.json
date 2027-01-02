@@ -1,0 +1,128 @@
+{
+  "version": "0.15.0",
+  "counts": {
+    "brands": 903,
+    "banks": 78,
+    "dev": 1898,
+    "flags": 263,
+    "total": 3142
+  },
+  "techCategories": [
+    {
+      "slug": "ai",
+      "name": "AI"
+    },
+    {
+      "slug": "frameworks",
+      "name": "Frameworks"
+    },
+    {
+      "slug": "libraries",
+      "name": "Libraries"
+    },
+    {
+      "slug": "ui",
+      "name": "UI & CSS"
+    },
+    {
+      "slug": "languages",
+      "name": "Languages"
+    },
+    {
+      "slug": "runtimes",
+      "name": "Runtimes"
+    },
+    {
+      "slug": "databases",
+      "name": "Databases"
+    },
+    {
+      "slug": "cloud",
+      "name": "Cloud & hosting"
+    },
+    {
+      "slug": "devops",
+      "name": "DevOps"
+    },
+    {
+      "slug": "devtools",
+      "name": "Developer tools"
+    },
+    {
+      "slug": "learning",
+      "name": "Learning"
+    },
+    {
+      "slug": "editors",
+      "name": "Editors & IDEs"
+    },
+    {
+      "slug": "testing",
+      "name": "Testing"
+    },
+    {
+      "slug": "build",
+      "name": "Build tools"
+    },
+    {
+      "slug": "design",
+      "name": "Design"
+    },
+    {
+      "slug": "payments",
+      "name": "Payments"
+    },
+    {
+      "slug": "auth",
+      "name": "Auth & security"
+    },
+    {
+      "slug": "monitoring",
+      "name": "Monitoring"
+    },
+    {
+      "slug": "analytics",
+      "name": "Analytics"
+    },
+    {
+      "slug": "communication",
+      "name": "Communication"
+    },
+    {
+      "slug": "productivity",
+      "name": "Productivity"
+    },
+    {
+      "slug": "cms",
+      "name": "CMS & e-commerce"
+    },
+    {
+      "slug": "platforms",
+      "name": "OS & hardware"
+    },
+    {
+      "slug": "browsers",
+      "name": "Browsers"
+    },
+    {
+      "slug": "social",
+      "name": "Social"
+    },
+    {
+      "slug": "gaming",
+      "name": "Gaming"
+    },
+    {
+      "slug": "media",
+      "name": "Media & music"
+    },
+    {
+      "slug": "commerce",
+      "name": "Commerce"
+    },
+    {
+      "slug": "web3",
+      "name": "Web3"
+    }
+  ]
+}

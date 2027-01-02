@@ -9,6 +9,11 @@ import groups from '../src/data/categories.json' with { type: 'json' }
 import components from '../src/data/components.json' with { type: 'json' }
 import featured from '../src/data/featured-badges.json' with { type: 'json' }
 import icons from '../src/data/icons.json' with { type: 'json' }
+import banks from '../src/data/logos/banks.json' with { type: 'json' }
+import brands from '../src/data/logos/brands.json' with { type: 'json' }
+import devLogos from '../src/data/logos/dev.json' with { type: 'json' }
+import flags from '../src/data/logos/flags.json' with { type: 'json' }
+import { LOGOS_COUNTS, logoURL, svgToJsx } from '../src/lib/logos.ts'
 import { PREVIEW_UTILITIES } from '../src/data/preview-css.ts'
 import templates from '../src/data/templates.json' with { type: 'json' }
 import themes from '../src/data/themes.json' with { type: 'json' }
@@ -117,7 +122,7 @@ test('manifest, fonts and documents exist', () => {
   const css = readFileSync(ROOT + 'src/fonts/be-vietnam-pro.css', 'utf8')
   const files = [...css.matchAll(/url\(["']?\.\/([^"')]+)/g)].map((m) => m[1])
   assert.equal(files.length, 16)
-  for (const file of [...files.map((f) => 'src/fonts/' + f), 'LICENSE', 'OFL.txt', 'PRIVACY.md', 'TERMS.md', 'THIRD_PARTY.md', 'src/data/badges.LICENSE']) assert(existsSync(ROOT + file), file)
+  for (const file of [...files.map((f) => 'src/fonts/' + f), 'LICENSE', 'OFL.txt', 'PRIVACY.md', 'TERMS.md', 'THIRD_PARTY.md', 'src/data/badges.LICENSE', 'src/data/logos.LICENSE']) assert(existsSync(ROOT + file), file)
 })
 
 test('the legal documents say what the code does', () => {
@@ -135,4 +140,26 @@ test('addresses of the old site lead to the new pages', () => {
     ['#/', '/'], ['#/components', '/components/'], ['#/component/holo-card', '/component/holo-card/'], ['#/components?q=nut', '/components/?q=nut'],
     ['#/component/local-abc', '/local/?id=local-abc'], ['#/generator?framework=html', '/generator/#framework=html'],
   ]) assert.equal(fromHash(hash), path)
+})
+
+test('logo catalogs are complete, unique and produce valid JSX', () => {
+  assert.deepEqual(
+    [brands.length, banks.length, devLogos.length, flags.length],
+    [LOGOS_COUNTS.brands, LOGOS_COUNTS.banks, LOGOS_COUNTS.dev, LOGOS_COUNTS.flags],
+  )
+  assert.equal(brands.length, 903)
+  assert.equal(banks.length, 78)
+  assert(devLogos.length >= 1898)
+  assert(flags.length >= 260)
+  unique(brands.map((v) => v.id), 'brand logo')
+  unique(banks.map((v) => v.id), 'bank logo')
+  unique(devLogos.map((v) => v.id), 'dev logo')
+  unique(flags.map((v) => v.id), 'flag logo')
+  for (const b of brands) assert(b.name && logoURL(b.file).startsWith('https://cdn.jsdelivr.net/npm/vnlogos@'), b.id)
+  for (const b of banks) assert(b.name && Object.keys(b.files).length > 0, b.id)
+  for (const t of devLogos) assert(t.name && Object.keys(t.files).length > 0, t.id)
+  for (const f of flags) assert(f.vi && f.code && Object.keys(f.files).length > 0, f.id)
+  const jsx = svgToJsx('<svg viewBox="0 0 24 24" class="a"><path fill-rule="evenodd" stroke-width="2" d="M0 0"/></svg>', '0x-protocol')
+  assert(jsx.includes('export function Logo0xProtocolIcon'))
+  assert(jsx.includes('className="a"') && jsx.includes('fillRule="evenodd"') && jsx.includes('strokeWidth="2"') && jsx.includes('{...props}'))
 })

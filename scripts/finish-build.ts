@@ -22,6 +22,7 @@ const NOTICES: [name: string, path: string][] = [
   // Firebase names its license but does not ship the text. TypeScript has the same one.
   ['Firebase JavaScript SDK, Copyright Google LLC', 'node_modules/typescript/LICENSE.txt'],
   ['Badge data', 'src/data/badges.LICENSE'],
+  ['vnlogos', 'src/data/logos.LICENSE'],
 ]
 const notices = NOTICES.map(([name, path]) => `${name}\n${'='.repeat(name.length)}\n\n${readFileSync(join(ROOT, path), 'utf8').trim()}\n`)
 writeFileSync(join(OUT, 'third-party-licenses.txt'), notices.join('\n\n'))

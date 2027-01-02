@@ -2,6 +2,7 @@ import badges from '../data/badges.json'
 import icons from '../data/icons.json'
 import themes from '../data/themes.json'
 import { COMPONENTS, TEMPLATES } from '../lib/catalog'
+import { LOGOS_COUNTS } from '../lib/logos'
 import { REPOSITORY } from '../lib/site'
 import { Members } from './account/members'
 import { Link } from './link'
@@ -12,6 +13,7 @@ const LIBRARY = [
   ['/components/', 'Components', COMPONENTS.length],
   ['/themes/', 'Themes', themes.length],
   ['/icons/', 'Icons', icons.length],
+  ['/logos/', 'Logos', LOGOS_COUNTS.total],
   ['/badges/', 'Badges', badges.length],
 ] as const
 const TOOLS = [

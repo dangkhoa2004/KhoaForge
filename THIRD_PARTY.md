@@ -14,12 +14,13 @@ Mã, component, template, theme, icon và biểu tượng ứng dụng của Kho
 | [idb](https://github.com/jakearchibald/idb) | ISC | Đi cùng Firebase |
 | [Badge Preview Service](https://github.com/dangkhoa2004/badge-preview-service) | MIT | Dữ liệu của 381 badge |
 | [Simple Icons](https://github.com/simple-icons/simple-icons) | CC0-1.0 | Tên và mã màu của 119 badge. Logo của từng thương hiệu có thể có điều kiện riêng, xem [lưu ý của dự án](https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md) |
+| [vnlogos](https://github.com/RinNguyens/vnlogos) | MIT | Danh mục 903 thương hiệu, 78 ngân hàng, 1.898 logo lập trình và 263 quốc kỳ trên trang Logos. Logo của từng thương hiệu và tổ chức thuộc chủ sở hữu tương ứng |
 
 Toàn văn các giấy phép nằm trong [third-party-licenses.txt](https://dangkhoa2004.github.io/KhoaForge/third-party-licenses.txt).
 
 ## Dịch vụ bên ngoài
 
-Ảnh badge do [Shields.io](https://shields.io/) tạo khi hiển thị. Đăng nhập dùng Firebase, thống kê dùng Google Analytics. Dữ liệu các dịch vụ này nhận có trong [Chính sách quyền riêng tư](PRIVACY.md).
+Ảnh badge do [Shields.io](https://shields.io/) tạo khi hiển thị, ảnh logo trên trang Logos tải từ [jsDelivr](https://www.jsdelivr.com/) (gói `vnlogos`). Đăng nhập dùng Firebase, thống kê dùng Google Analytics. Dữ liệu các dịch vụ này nhận có trong [Chính sách quyền riêng tư](PRIVACY.md).
 
 ## Chỉ dùng khi phát triển
 

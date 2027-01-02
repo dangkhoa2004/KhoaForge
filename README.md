@@ -52,6 +52,7 @@ Ba lệnh cuối cần `npx playwright install chromium`, hoặc đặt `CHANNEL
 | `/component/glass-dashboard/` | Thử đổi tuần, kích thước, nền preview. Copy Code lấy tài liệu HTML hoàn chỉnh. Copy All kèm thông tin và hướng dẫn. Các tab React, Vue, Svelte, Angular… lấy riêng mẫu này cho dự án có sẵn, kèm lệnh `npx shadcn add` cho React. |
 | `/components/?page=2` | Components, Templates, Themes, Icons và Badges chia trang, số trang nằm trong địa chỉ. |
 | `/icons/` | Rê chuột hoặc nhấn để xem hoạt ảnh, chọn kiểu hoạt ảnh. Copy động lấy SVG kèm CSS chuyển động. |
+| `/logos/` | 903 thương hiệu, 78 ngân hàng (kèm mã BIN VietQR), 1.898 logo lập trình và 263 quốc kỳ. Lọc theo danh mục, biến thể và sao chép SVG, React JSX, HTML hoặc URL. |
 | `/badges/` | Tìm theo tên trong 500 badge, xem trước và nhấn vào thẻ để sao chép Markdown. |
 | `/generator/` | Tạo dự án frontend hoàn chỉnh và tải về dạng ZIP. Cần đăng nhập. |
 | `/profile/` | Hồ sơ, tài khoản, giao diện, hiệu năng và dữ liệu trên một trang. Cần đăng nhập. Địa chỉ cũ `/settings/` chuyển tới đây. |

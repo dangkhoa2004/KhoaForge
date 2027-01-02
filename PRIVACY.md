@@ -16,6 +16,7 @@ Các bên khác nhận hoặc xử lý dữ liệu:
 | Google (Firebase) | Đăng nhập và lưu dữ liệu đồng bộ, theo yêu cầu của KhoaForge | Khi bạn mở trang đăng nhập hoặc có tài khoản |
 | Google (Google Analytics) | Thống kê truy cập | Chỉ khi bạn đồng ý |
 | Shields.io | Cung cấp ảnh badge, nhận địa chỉ IP và thông tin kết nối | Khi badge hiện trên màn hình |
+| jsDelivr | Cung cấp tệp ảnh/SVG cho trang Logos, nhận địa chỉ IP và thông tin kết nối | Khi mở trang Logos và hiển thị hoặc sao chép logo |
 
 KhoaForge không bán dữ liệu, không hiển thị quảng cáo, không chấm điểm hay ra quyết định tự động về bạn.
 
@@ -65,7 +66,7 @@ Bạn đổi lựa chọn bất cứ lúc nào bằng công tắc ở cuối tra
 
 ## 5. Dữ liệu được chuyển ra nước ngoài
 
-GitHub, Google và Shields.io xử lý dữ liệu trên máy chủ ngoài Việt Nam. Firebase Authentication xử lý thông tin đăng nhập tại Hoa Kỳ. Dữ liệu đồng bộ nằm trên Google Cloud, cũng ngoài Việt Nam. Dữ liệu được mã hóa khi truyền và khi lưu trên Firebase. Xem [quyền riêng tư và bảo mật của Firebase](https://firebase.google.com/support/privacy) và [chính sách quyền riêng tư của GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+GitHub, Google, Shields.io và jsDelivr xử lý dữ liệu trên máy chủ ngoài Việt Nam. Firebase Authentication xử lý thông tin đăng nhập tại Hoa Kỳ. Dữ liệu đồng bộ nằm trên Google Cloud, cũng ngoài Việt Nam. Dữ liệu được mã hóa khi truyền và khi lưu trên Firebase. Xem [quyền riêng tư và bảo mật của Firebase](https://firebase.google.com/support/privacy) và [chính sách quyền riêng tư của GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
 ## 6. Quyền của bạn
 
