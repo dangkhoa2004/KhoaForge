@@ -4,6 +4,7 @@ import { templateHtml, entities } from '../core/markup.ts'
 import { json, jsString, t, xml } from '../core/text.ts'
 import { badgeFile } from './badge.ts'
 import { iconFiles } from './icons.ts'
+import { logoFiles } from './logos.ts'
 import { blockImports, composed, itemFiles, itemPath, LEAD, markOf, navigationFile, pagePath, showcase, structureOf, themeFiles, titleOf, viewFiles } from './library.ts'
 import { commonFiles, dockerStatic, early, packageJson, playwright, themeScript } from './node.ts'
 import { aboutOf, iconLink, label, metaTags, needsSite, publicFiles, word } from './site.ts'
@@ -78,6 +79,7 @@ export default function generate(plan: Plan) {
   writeStyles(plan, 'src/styles.css')
   iconFiles(plan)
   badgeFile(plan)
+  logoFiles(plan)
   themeFiles(plan)
   itemFiles(plan, (item: LibraryItem, dir: string, cls: string) => {
     add(`${dir}/${item.id}.html`, `<div class="${cls}">\n${templateHtml(item.html, 2)}\n</div>\n`)

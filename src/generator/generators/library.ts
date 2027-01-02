@@ -2,6 +2,7 @@
 import type { LibraryItem, Plan, PlanBadge, PlanPage, StructureEntry } from '../types.ts'
 import type { IconRecord } from '../../lib/types.ts'
 import { deployFiles, needsSite, pictureFile, siteJs, aboutOf } from './site.ts'
+import { htmlLogo } from './logos.ts'
 import { planBase, itemClass, itemCss, itemJs, pageJs } from '../core/library.ts'
 import { entities } from '../core/markup.ts'
 import { jsString, present, t } from '../core/text.ts'
@@ -98,7 +99,7 @@ interface Parts {
   item: (item: LibraryItem) => string
   home: string
 }
-export function showcase({ icons, badges, components }: Plan, { cls = 'class', icon, badge, item, home }: Parts) {
+export function showcase({ icons, badges, logos, components }: Plan, { cls = 'class', icon, badge, item, home }: Parts) {
   return t`
 <main ${cls}="app wrap">
   <h1>Library</h1>
@@ -107,6 +108,7 @@ export function showcase({ icons, badges, components }: Plan, { cls = 'class', i
   ${components.length > 0 && `<section>\n  <h2>Components</h2>\n${components.map((c: LibraryItem) => `  <article ${cls}="sample">\n    <h3>${entities(c.name)}</h3>\n    <div ${cls}="stage">\n      ${item(c)}\n    </div>\n  </article>`).join('\n')}\n</section>`}
   ${icons.length > 0 && `<section>\n  <h2>Icons</h2>\n  <ul ${cls}="icon-grid">\n${icons.map((i: IconRecord) => `    <li>\n      ${icon(i)}\n      ${i.name}\n    </li>`).join('\n')}\n  </ul>\n</section>`}
   ${badges.length > 0 && `<section>\n  <h2>Badges</h2>\n  <div ${cls}="badge-row">\n${badges.map((b: PlanBadge) => '    ' + badge(b)).join('\n')}\n  </div>\n</section>`}
+  ${logos.length > 0 && `<section>\n  <h2>Logos</h2>\n  <ul ${cls}="logo-grid">\n${logos.map((l) => `    <li>\n      ${htmlLogo(l, cls)}\n      <span>${entities(l.name)}</span>\n    </li>`).join('\n')}\n  </ul>\n</section>`}
 </main>
 `.trimEnd()
 }
@@ -153,7 +155,7 @@ export function subscribe(listener${T(': () => void')}) {
 }
 
 export const structureOf = (plan: Plan, entry: StructureEntry[]) => {
-  const { multi, badges, icons, templates, items, menu, x } = plan
+  const { multi, badges, icons, logos, templates, items, menu, x } = plan
   return present<StructureEntry>([
     ...entry,
     menu && [`src/config/navigation.${x}`, 'the pages in the menu'],
@@ -163,7 +165,7 @@ export const structureOf = (plan: Plan, entry: StructureEntry[]) => {
     ['src/library', 'the defaults and the small runtime that library items share'],
     ['src/themes', multi ? 'colours, the selected themes and the code that switches them' : 'sizes and colours'],
     needsSite(plan) && ['src/library/site.js', [plan.linked && 'links inside items', plan.lingual && 'the language button'].filter(Boolean).join(' and ')],
-    (multi || menu || badges.length || icons.length) && ['src/components/ui', [menu && 'menu', badges.length && 'badge', multi && 'theme switcher', icons.length && 'icons'].filter(Boolean).join(', ')],
+    (multi || menu || badges.length || icons.length || logos.length) && ['src/components/ui', [menu && 'menu', badges.length && 'badge', multi && 'theme switcher', icons.length && 'icons', logos.length && 'logos'].filter(Boolean).join(', ')],
     plan.examples && ['src/examples', 'samples of the selected packages'],
   ])
 }

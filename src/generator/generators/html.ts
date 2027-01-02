@@ -119,12 +119,12 @@ Generated with [KhoaForge Generator](${SITE}generator/), catalog ${CATALOG.versi
 // Documents for sandboxed frames. They hold every theme, so another theme is one message away.
 const ALL_THEMES = themesCss({ themes: THEMES, defaultTheme: THEMES[0], multi: true })
 const script = (code: string) => `<script>${code.replaceAll('</script', '<\\/script').replaceAll('<!--', '<\\!--')}</script>`
-const frame = ({ title, themeId, css, own, body, js, lang = 'en', pictures = '' }: Record<'title' | 'themeId' | 'css' | 'own' | 'body' | 'js', string> & { lang?: string; pictures?: string }) => `<!doctype html>
+const frame = ({ title, themeId, css, own, body, js, lang = 'en', pictures = '', imgSrc = 'data: blob:' }: Record<'title' | 'themeId' | 'css' | 'own' | 'body' | 'js', string> & { lang?: string; pictures?: string; imgSrc?: string }) => `<!doctype html>
 <html lang="${lang}" data-theme="${themeId}">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src ${imgSrc}; base-uri 'none'; form-action 'none'" />
 <title>${entities(title)}</title>
 <style>${css}</style>
 <style id="own-themes">${own}</style>
@@ -145,6 +145,7 @@ export function previewDocument(plan: Plan, { themeId = plan.defaultTheme.id, pa
     css: [tokensCss({ ...plan, shaped: true }), ALL_THEMES, appCss({ ...plan, showcase: true }), badgesCss(), baseCss(list, { shaped: true, blocks: current?.blocks }), ...list.map((item) => itemCss(item, true))].join('\n'),
     own: ownThemesCss(plan.config.customThemes),
     lang: plan.lang,
+    imgSrc: plan.logos.length ? 'data: blob: https://cdn.jsdelivr.net' : 'data: blob:',
     pictures: [...new Set(list.flatMap((item) => item.pictures ?? []))].map((id) => `:root{--picture-${id}:url('${plan.config.images[id]}')}`).join('\n'),
     body: (current ? pageBody(current) : library(plan, '')) + (plan.menu ? siteNav(plan, current) : '') + (plan.multi ? switcher(plan) : ''),
     js: (edit ? script(EDIT_SCRIPT) : '') + scripts(list) + (plan.linked ? script(siteJs(plan, { classic: true, preview: true }) + "startSite((path) => parent.postMessage({ previewPath: path }, '*'));") : '') + script(PREVIEW_SCRIPT) + extra,

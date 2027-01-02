@@ -2,6 +2,7 @@ import { FRAMEWORKS } from '../catalog/frameworks.ts'
 import { DEPENDENCIES } from '../catalog/dependencies.ts'
 import { BADGES } from '../catalog/badges.ts'
 import { COMPONENT_IDS, COMPONENTS, ICON_IDS, TEMPLATE_IDS, TEMPLATES } from '../catalog/library.ts'
+import { LOGO_KEYS } from '../catalog/logos.ts'
 import { CUSTOM_COLORS, THEME_IDS } from '../catalog/themes.ts'
 import type { BadgeOptions, Config, CustomTheme, FrameworkId, ItemEdits, Page, SiteLanguage } from '../types.ts'
 import { defaultConfig, HOME, validate } from './validate.ts'
@@ -13,10 +14,10 @@ const TEXT: Record<string, keyof Config> = {
   theme: 'defaultThemeId', color: 'iconColor', site: 'siteUrl',
 }
 const NUMBERS: Record<string, keyof Config> = { size: 'iconSize', stroke: 'iconStroke' }
-type ListField = 'selectedComponents' | 'themeIds' | 'selectedIcons' | 'selectedBadges' | 'deps'
-const LISTS: Record<string, ListField> = { components: 'selectedComponents', themes: 'themeIds', icons: 'selectedIcons', badges: 'selectedBadges', deps: 'deps' }
+type ListField = 'selectedComponents' | 'themeIds' | 'selectedIcons' | 'selectedBadges' | 'selectedLogos' | 'deps'
+const LISTS: Record<string, ListField> = { components: 'selectedComponents', themes: 'themeIds', icons: 'selectedIcons', badges: 'selectedBadges', logos: 'selectedLogos', deps: 'deps' }
 // A complete list is written as "all", because 500 names would make a very long link.
-const ALL: Record<string, string[] | undefined> = { components: COMPONENT_IDS, themes: THEME_IDS, icons: ICON_IDS, badges: BADGES.map((b) => b.id) }
+const ALL: Record<string, string[] | undefined> = { components: COMPONENT_IDS, themes: THEME_IDS, icons: ICON_IDS, badges: BADGES.map((b) => b.id), logos: LOGO_KEYS }
 const BADGE_KEYS: (keyof BadgeOptions)[] = ['text', 'tone', 'size', 'shape', 'icon']
 
 // A page is its path, its template or its components, and its name. A theme is its ID, colours,
@@ -100,7 +101,7 @@ export function fromParams(params: URLSearchParams): { config: Config | null; ig
   for (const text of params.getAll('own').slice(0, 10)) attempt('own', { customThemes: [...raw.customThemes, readTheme(text)] })
   if (params.has('lang')) attempt('lang', { siteLanguages: params.get('lang')!.split(',') })
   // One unknown name does not discard the rest of a list.
-  for (const short of ['components', 'themes', 'icons', 'badges'])
+  for (const short of ['components', 'themes', 'icons', 'badges', 'logos'])
     if (params.has(short)) {
       const good = list(short).filter((id) => ALL[short]!.includes(id) || (short === 'themes' && raw.customThemes.some((x) => x.id === id)))
       if (good.length !== list(short).length) ignored.add(short)

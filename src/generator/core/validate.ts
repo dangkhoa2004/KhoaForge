@@ -2,6 +2,7 @@ import { BADGES, SHAPES, SIZES, TONES, badgeOf } from '../catalog/badges.ts'
 import { FRAMEWORKS } from '../catalog/frameworks.ts'
 import { ICON_COLORS, ICON_SIZES, ICON_STROKES } from '../catalog/icons.ts'
 import { COMPONENT_IDS, COMPONENTS, ICON_IDS, TEMPLATE_IDS, TEMPLATES } from '../catalog/library.ts'
+import { LOGO_KEYS } from '../catalog/logos.ts'
 import { CUSTOM_COLORS, CUSTOM_IDS, FONTS, RADII, THEME_IDS } from '../catalog/themes.ts'
 import type { BadgeOptions, Config, CustomTheme, FontId, FrameworkId, ItemEdits, PackageManager, Page, Problem, SiteLanguage } from '../types.ts'
 import { isPage, originalText, slotsOf } from './edits.ts'
@@ -61,6 +62,7 @@ export function defaultConfig(framework: FrameworkId = 'react-vite'): Config {
     iconColor: 'currentColor',
     selectedBadges: [],
     badgeOptions: {},
+    selectedLogos: [],
     deps: [],
     siteLanguages: ['en'],
     siteUrl: '',
@@ -127,7 +129,7 @@ export function validate(input: unknown): { config: Config | null; errors: Probl
     else fail(field, 'choice', { allowed: allowed.join(', ') })
   }
   // A list of catalog IDs without repeats. Unknown entries are reported and left out.
-  const ids = (field: 'selectedComponents' | 'themeIds' | 'selectedIcons' | 'selectedBadges', catalog: string[]) => {
+  const ids = (field: 'selectedComponents' | 'themeIds' | 'selectedIcons' | 'selectedBadges' | 'selectedLogos', catalog: string[]) => {
     const all = new Set(catalog)
     const known = (id: string) => all.has(id)
     const given = raw[field]
@@ -249,6 +251,9 @@ export function validate(input: unknown): { config: Config | null; errors: Probl
       icon: config.selectedIcons.includes(icon) ? icon : '',
     }
   }
+
+  // ----- Logos -----
+  ids('selectedLogos', LOGO_KEYS)
 
   // ----- Content and publishing -----
   if (raw.siteLanguages !== undefined) {

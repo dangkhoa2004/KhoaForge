@@ -3,6 +3,7 @@ import { badgeOf } from '../catalog/badges.ts'
 import { FRAMEWORKS } from '../catalog/frameworks.ts'
 import { iconSvg } from '../catalog/icons.ts'
 import { COMPONENTS, iconOf, pascal, TEMPLATES } from '../catalog/library.ts'
+import { logoOf } from '../catalog/logos.ts'
 import { FONTS, themeOf, themesOf } from '../catalog/themes.ts'
 import { CATALOG, SITE } from '../catalog/versions.ts'
 import { applyEdits } from './edits.ts'
@@ -56,6 +57,7 @@ export async function createPlan(input: ConfigInput, { preview = false, language
     const options = config.badgeOptions[id]
     return { id, ...options, look: badgeOf(id).look, icon: icons.find((i) => i.name === options.icon) }
   })
+  const logos = config.selectedLogos.map((key) => logoOf.get(key)!)
   const pages = config.pages.map(({ path, name: first, templateId, blocks, description = '', translation = first }, i): PlanPage => {
     const template = templateId ? itemOf(TEMPLATES[templateId]) : undefined
     const names: PlanPage['names'] = [[main, first], ...(other ? [[other, translation] as [SiteLanguage, string]] : [])]
@@ -85,6 +87,7 @@ export async function createPlan(input: ConfigInput, { preview = false, language
     multi: config.themeIds.length > 1,
     icons,
     badges,
+    logos,
     pages,
     home: pages[0],
     menu: pages.length > 1,
@@ -96,7 +99,7 @@ export async function createPlan(input: ConfigInput, { preview = false, language
     components,
     items,
     // The library page shows everything that was selected next to the pages.
-    showcase: components.length + icons.length + badges.length > 0,
+    showcase: components.length + icons.length + badges.length + logos.length > 0,
   }
 }
 // A single SVG file cannot read the project's tokens, so token names become their light colour.
@@ -148,6 +151,15 @@ export async function generateBadges(input: ConfigInput) {
   const { badgeKit } = await import('../generators/badge.ts')
   const result = await collect(plan, (add) => badgeKit({ ...plan, add }))
   return { ...result, metadata: { ...result.metadata, root: `${plan.config.name}-badges` } }
+}
+
+// Download D: the selected logos, framework component and an example page.
+export async function generateLogos(input: ConfigInput) {
+  const plan = await createPlan({ ...input, deps: [] })
+  if (!plan.logos.length) throw new ConfigError([{ field: 'selectedLogos', code: 'required' }])
+  const { logoKit } = await import('../generators/logos.ts')
+  const result = await collect(plan, (add) => logoKit({ ...plan, add }))
+  return { ...result, metadata: { ...result.metadata, root: `${plan.config.name}-logos` } }
 }
 
 // A self-contained page for the live preview: a page by its place in the list, or the library page.

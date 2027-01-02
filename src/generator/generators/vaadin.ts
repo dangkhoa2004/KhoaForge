@@ -213,11 +213,12 @@ ${badges.length + components.length > 0 && 'import com.vaadin.flow.component.htm
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
 ${components.length > 0 && 'import com.vaadin.flow.component.html.H3;'}
-${icons.length > 0 && 'import com.vaadin.flow.component.html.ListItem;'}
+${plan.logos.length > 0 && 'import com.vaadin.flow.component.html.Image;'}
+${icons.length + plan.logos.length > 0 && 'import com.vaadin.flow.component.html.ListItem;'}
 import com.vaadin.flow.component.html.Main;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Section;
-${icons.length > 0 && 'import com.vaadin.flow.component.html.Span;\nimport com.vaadin.flow.component.html.UnorderedList;'}
+${icons.length + plan.logos.length > 0 && 'import com.vaadin.flow.component.html.Span;\nimport com.vaadin.flow.component.html.UnorderedList;'}
 import com.vaadin.flow.router.Route;
 import site.MainLayout;
 ${components.length > 0 && 'import site.library.*;'}
@@ -231,7 +232,7 @@ public class LibraryView extends Main {
         Paragraph lead = new Paragraph(${string(LEAD)});
         lead.addClassName("lead");
         add(new H1("Library"), lead, new Anchor("/", "Back to the page"));
-        ${[components.length && 'components', icons.length && 'icons', badges.length && 'badges'].filter(Boolean).map((x) => `add(${x}());`).join('\n')}
+        ${[components.length && 'components', icons.length && 'icons', badges.length && 'badges', plan.logos.length && 'logos'].filter(Boolean).map((x) => `add(${x}());`).join('\n')}
     }
     ${components.length > 0 && `
     private static Section components() {
@@ -255,6 +256,13 @@ public class LibraryView extends Main {
             list.add(new ListItem(new SiteIcon(name), new Span(name)));
         }
         return new Section(new H2("Icons"), list);
+    }`}
+    ${plan.logos.length > 0 && `
+    private static Section logos() {
+        UnorderedList list = new UnorderedList();
+        list.addClassName("logo-grid");
+        ${plan.logos.map((l) => `{ Image img = new Image(${string(l.url)}, ${string(l.name)}); img.addClassName("logo-img"); list.add(new ListItem(img, new Span(${string(l.name)}))); }`).join('\n        ')}
+        return new Section(new H2("Logos"), list);
     }`}
     ${badges.length > 0 && `
     private static Section badges() {

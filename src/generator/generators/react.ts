@@ -4,6 +4,7 @@ import { jsx } from '../core/markup.ts'
 import { t } from '../core/text.ts'
 import { badgeFile } from './badge.ts'
 import { iconFiles } from './icons.ts'
+import { logoFiles } from './logos.ts'
 import { blockImports, itemFiles, itemPath, markOf, navigationFile, pagePath, showcase, TAGS, themeFiles, viewFiles } from './library.ts'
 import { hasTasks, projectModule, tasks } from './node.ts'
 import { label, needsSite, word } from './site.ts'
@@ -15,6 +16,7 @@ export function reactFiles(plan: Plan, { tasksUrl }: { tasksUrl: string }) {
   projectModule(plan)
   iconFiles(plan)
   badgeFile(plan)
+  logoFiles(plan)
   themeFiles(plan)
   navigationFile(plan)
   const names = plan.lingual ? `{Object.entries(names).map(([lang, text]) => (

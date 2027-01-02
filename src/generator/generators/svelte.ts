@@ -4,6 +4,7 @@ import { templateHtml } from '../core/markup.ts'
 import { t } from '../core/text.ts'
 import { badgeFile } from './badge.ts'
 import { iconFiles } from './icons.ts'
+import { logoFiles } from './logos.ts'
 import { blockImports, itemFiles, itemPath, navigationFile, showcase, TAGS, themeFiles, viewFiles } from './library.ts'
 import { projectModule, tasks, VITE_URL } from './node.ts'
 import { label, word } from './site.ts'
@@ -16,6 +17,7 @@ export function svelteFiles(plan: Plan) {
   projectModule(plan)
   iconFiles(plan)
   badgeFile(plan)
+  logoFiles(plan)
   themeFiles(plan)
   navigationFile(plan)
   if (plan.menu)

@@ -3,6 +3,7 @@ import { entities, templateHtml } from '../core/markup.ts'
 import { t } from '../core/text.ts'
 import { badgeFile } from './badge.ts'
 import { iconFiles } from './icons.ts'
+import { logoFiles } from './logos.ts'
 import { blockImports, itemFiles, itemPath, navigationFile, pagePath, showcase, structureOf, TAGS, viewFiles } from './library.ts'
 import { commonFiles, dockerStatic, early, packageJson, playwright, projectModule, themeConfig, themeScript } from './node.ts'
 import { aboutOf, iconLink, label, metaTags, needsSite, publicFiles, word } from './site.ts'
@@ -38,6 +39,7 @@ export default defineConfig({
   projectModule(plan)
   iconFiles(plan)
   badgeFile(plan)
+  logoFiles(plan)
   itemFiles(plan, (item: LibraryItem, dir: string, cls: string) =>
     add(`${dir}/${item.component}.astro`, `---
 import '../../library/base.css';

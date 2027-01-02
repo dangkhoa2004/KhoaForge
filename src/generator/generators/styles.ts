@@ -117,7 +117,7 @@ export const badgesCss = () => t`
 `
 
 // The project's own pages. Scoped, so that nothing leaks into the library items and back.
-const appRules = ({ badges, multi, menu, showcase, examples, lingual }: Plan) => t`
+const appRules = ({ badges, logos, multi, menu, showcase, examples, lingual }: Plan) => t`
 * {
   box-sizing: border-box;
 }
@@ -200,6 +200,31 @@ ${badges.length > 0 && `.badge-row {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
+}`}
+${logos.length > 0 && `.logo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  text-align: center;
+}
+.logo-grid li {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--text);
+}
+.logo-img {
+  max-width: 100%;
+  height: 2.5rem;
+  object-fit: contain;
 }`}
 ${examples && EXAMPLES_CSS}
 ${menu && MENU_CSS(multi || lingual)}

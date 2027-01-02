@@ -74,7 +74,7 @@ export function LivePreview({ page, device, language, editing, picked, onPage, o
     page, x.name, x.themeIds.length > 1 && themesOf(x).map((own) => own.name + own.id),
     x.pages.length > 1 && x.pages.map((p) => [p.name, p.translation, p.path]),
     language, starts, fixedEdits(x, page, language),
-    ...(page !== 'library' ? [x.pages[page].templateId || x.pages[page].blocks] : [x.selectedComponents, x.selectedIcons, x.iconSize, x.iconStroke, x.iconColor, x.selectedBadges, x.badgeOptions]),
+    ...(page !== 'library' ? [x.pages[page].templateId || x.pages[page].blocks] : [x.selectedComponents, x.selectedIcons, x.iconSize, x.iconStroke, x.iconColor, x.selectedBadges, x.badgeOptions, x.selectedLogos]),
   ])
   const send = (message: object) => frame.current?.contentWindow?.postMessage(message, '*')
   const sendTheme = useEffectEvent(() => send({ previewTheme: shownTheme, ownThemes: ownThemesCss(config.customThemes) }))

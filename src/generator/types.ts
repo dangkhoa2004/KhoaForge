@@ -1,4 +1,5 @@
 import type { IconRecord } from '../lib/types.ts'
+import type { LogoTab } from '../lib/logos.ts'
 import type { NPM } from './catalog/versions.ts'
 
 export type FrameworkId =
@@ -128,6 +129,19 @@ export interface BadgeView extends Omit<BadgeOptions, 'icon'> {
 export interface PlanBadge extends BadgeView {
   id: string
 }
+export interface PlanLogo {
+  key: string
+  tab: LogoTab
+  id: string
+  name: string
+  subtitle: string
+  category: string
+  url: string
+  file: string
+  bin?: string
+  emoji?: string
+  bg?: string
+}
 
 export interface Config {
   framework: FrameworkId
@@ -149,6 +163,7 @@ export interface Config {
   iconColor: string
   selectedBadges: string[]
   badgeOptions: Record<string, BadgeOptions>
+  selectedLogos: string[]
   deps: string[]
   // The first language is the one that the markup holds.
   siteLanguages: SiteLanguage[]
@@ -227,6 +242,7 @@ export interface Plan {
   multi: boolean
   icons: IconRecord[]
   badges: PlanBadge[]
+  logos: PlanLogo[]
   pages: PlanPage[]
   home: PlanPage
   // Whether the project has several pages, and with them a menu.

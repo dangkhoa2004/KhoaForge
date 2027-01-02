@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom'
 import { TEMPLATES } from '../../generator/catalog/library'
 import { PRESETS } from '../../generator/catalog/presets'
 import { themeOf } from '../../generator/catalog/themes'
-import { check, generateBadges, generateIcons, generateProject } from '../../generator/core/generate'
+import { check, generateBadges, generateIcons, generateLogos, generateProject } from '../../generator/core/generate'
 import { fromParams, hasPictures, toParams } from '../../generator/core/share'
 import * as storage from '../../generator/core/storage'
 import { defaultConfig, validate } from '../../generator/core/validate'
@@ -25,6 +25,7 @@ import { DependencySection } from './dependency-section'
 import './generator.css'
 import { IconSection } from './icon-section'
 import { ComponentSection } from './library-section'
+import { LogoSection } from './logo-section'
 import { previewConfig, type PreviewPage } from './live-preview'
 import { LookDialog } from './look-dialog'
 import { PagesSection } from './pages-section'
@@ -85,7 +86,7 @@ function Section({ n, title, lead, children }: { n: number; title: string; lead?
     </section>
   )
 }
-const SECTION_OF: Record<string, string> = { pages: 'g-s2', selectedComponents: 'g-s3', selectedIcons: 'g-s5', iconColor: 'g-s5', selectedBadges: 'g-s6', themeIds: 'g-s4', defaultThemeId: 'g-s4' }
+const SECTION_OF: Record<string, string> = { pages: 'g-s2', selectedComponents: 'g-s3', selectedIcons: 'g-s5', iconColor: 'g-s5', selectedBadges: 'g-s6', selectedLogos: 'g-s7', themeIds: 'g-s4', defaultThemeId: 'g-s4' }
 
 function Workspace() {
   const [lang, setLang] = useState(readLang)
@@ -108,7 +109,7 @@ function Workspace() {
   })
   const badgeOptions = result.config?.badgeOptions ?? {}
   const shownTheme = lookTheme ?? config.defaultThemeId
-  const showcase = config.selectedComponents.length + config.selectedIcons.length + config.selectedBadges.length > 0
+  const showcase = config.selectedComponents.length + config.selectedIcons.length + config.selectedBadges.length + config.selectedLogos.length > 0
   const index = Math.min(edited, config.pages.length - 1)
   const page = showcase && wantedPage === 'library' ? 'library' : index
   const theme = useMemo(() => themeOf(shownTheme, config.customThemes), [shownTheme, config.customThemes])
@@ -147,7 +148,7 @@ function Workspace() {
     // The fields of another page first have to appear.
     if (typeof params?.index === 'number') flushSync(() => goTo(params.index as number))
     const invalid = field === 'pages' ? '#g-pages [aria-invalid=true]' : `.g-form [name="${field}"]`
-    const target = document.querySelector<HTMLElement>(invalid) ?? document.getElementById(SECTION_OF[field] ?? 'g-s7')!
+    const target = document.querySelector<HTMLElement>(invalid) ?? document.getElementById(SECTION_OF[field] ?? 'g-s8')!
     target.scrollIntoView({ block: 'center' })
     target.focus({ preventScroll: true })
   }
@@ -246,7 +247,10 @@ function Workspace() {
             <Section n={6} title={t('s6')} lead={t('s6d')}>
               <BadgeSection onDownload={() => download(() => generateBadges(kit()))} />
             </Section>
-            <Section n={7} title={t('s7')} lead={t('s7d')}>
+            <Section n={7} title={t('s7_logos')} lead={t('s7_logosd')}>
+              <LogoSection onDownload={() => download(() => generateLogos(kit()))} />
+            </Section>
+            <Section n={8} title={t('s7')} lead={t('s7d')}>
               <DependencySection />
             </Section>
           </form>

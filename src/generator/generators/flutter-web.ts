@@ -364,6 +364,7 @@ class LibraryPage extends StatelessWidget {
   const LibraryPage({super.key});
 
   ${components.length > 0 && `static const _components = [\n  ${components.map((c) => `('${itemDir(c).slice(4)}/index.html', ${string(c.name)}),`).join('\n  ')}\n];`}
+  ${plan.logos.length > 0 && `static const _logos = [\n  ${plan.logos.map((l) => `(${string(l.url)}, ${string(l.name)}),`).join('\n  ')}\n];`}
 
   @override
   Widget build(BuildContext context) {
@@ -405,6 +406,21 @@ class LibraryPage extends StatelessWidget {
                   ${badges.map((b) => `SiteBadge('${b.id}', ${string(b.text)}),`).join('\n                  ')}
                 ],
               ),
+            ),
+          ),`}
+          ${plan.logos.length > 0 && `SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            sliver: SliverToBoxAdapter(child: Text('Logos', style: text.headlineSmall)),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            sliver: SliverGrid.builder(
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 140, mainAxisExtent: 96),
+              itemCount: _logos.length,
+              itemBuilder: (context, index) {
+                final (url, name) = _logos[index];
+                return Column(children: [Image.network(url, height: 40, fit: BoxFit.contain), const SizedBox(height: 8), Text(name, overflow: TextOverflow.ellipsis)]);
+              },
             ),
           ),`}
           ${components.length > 0 && `SliverPadding(

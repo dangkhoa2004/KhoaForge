@@ -9,7 +9,7 @@ import { BADGES } from '../../src/generator/catalog/badges.ts'
 import { DEPENDENCIES, dependenciesOf } from '../../src/generator/catalog/dependencies.ts'
 import { FRAMEWORKS } from '../../src/generator/catalog/frameworks.ts'
 import { PRESETS } from '../../src/generator/catalog/presets.ts'
-import { check, ConfigError, generateBadges, generateIcons, generateProject, renderItem, renderPreview } from '../../src/generator/core/generate.ts'
+import { check, ConfigError, generateBadges, generateIcons, generateLogos, generateProject, renderItem, renderPreview } from '../../src/generator/core/generate.ts'
 import { fromParams, toParams } from '../../src/generator/core/share.ts'
 import { applyEdits, currentText, movePages, pictureOf, setLink, setPicture, setText, slotsOf, textKeys } from '../../src/generator/core/edits.ts'
 import { generateItem, registryBase, registryItem } from '../../src/generator/core/item.ts'
@@ -590,4 +590,31 @@ test('the registry has one entry for each design, as shadcn expects it', async (
       }
     }
   }
+})
+
+// ----- Logos -----
+test('selected logos appear in every framework, share links and standalone logo ZIP', async () => {
+  const chosen = ['brands:gs25', 'banks:vcb', 'dev:react', 'flags:flag-vn']
+  const config = valid(make('react-vite', { selectedLogos: chosen }))
+  assert.deepEqual(valid(fromParams(toParams(config))!.config as Config).selectedLogos, chosen)
+  assert.equal(validate(make('react-vite', { selectedLogos: ['brands:nope'] })).errors[0]?.code, 'unknownIds')
+
+  for (const id of IDS) {
+    const result = await generateProject(make(id, { selectedLogos: chosen }))
+    assertImports(result)
+    const content = all(result)
+    assert(content.includes('Vietcombank') && content.includes('banks/vcb.svg'), id)
+  }
+
+  const react = await generateProject(config)
+  assert(paths(react).includes('src/components/ui/logos.ts') && paths(react).includes('src/components/ui/Logo.tsx'))
+  assert(text(react, 'src/components/ui/logos.ts').includes('970436'))
+
+  const kit = await generateLogos(config)
+  assert(paths(kit).includes('logos.json') && paths(kit).includes('example.html') && paths(kit).includes('Logo.tsx'))
+  const manifest = JSON.parse(text(kit, 'logos.json')) as { logos: { key: string }[] }
+  assert.deepEqual(manifest.logos.map((l) => l.key), chosen)
+
+  const preview = await renderPreview(config, { page: 'library' })
+  assert(preview.includes('https://cdn.jsdelivr.net') && preview.includes('banks/vcb.svg'))
 })
